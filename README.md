@@ -1,13 +1,12 @@
 # ChipAgent
 
+English | [中文](README.zh.md)
+
 **Open-source post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
 
 ChipAgent turns open RTL corpora into verified code models: every lifecycle stage is
 reproducible from scripts in this repository, on a fully open-source stack with
 telemetry-first operations.
-
-面向 RTL (Verilog / SystemVerilog) 代码模型的开源后训练管线：生命周期每一阶段都可由本仓库
-脚本复现，全开源技术栈，运维以 telemetry 为本。
 
 data -> model -> training -> inference -> harness -> evaluation -> operations
 
@@ -67,19 +66,3 @@ Every doc has a Chinese counterpart (`*.zh.md`).
 
 `consumers/pi-demo/` shows a third-party coding agent (Pi, MIT) consuming the served endpoint
 as an ordinary OpenAI-compatible provider. The harness never depends on it.
-
-## 中文概览
-
-| 阶段 | 模块 | 技术栈 |
-|---|---|---|
-| 数据 | `data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, 双仿真验证；Ray Data 分布式漏斗 |
-| 模型 | `docs/model-selection.zh.md` | MiMo-V2.6-Flash（迭代线）/ MiMo-V2.6-Pro（生产线），MIT 开源权重 |
-| 训练 | `train/` | verl（Ray + FSDP 多节点，Pro 线 Megatron TP/PP/EP）, SFT 混合, 拒绝采样, 在线蒸馏（OPD）, GRPO / DAPO, 递进稠密 reward（语法 -> 功能 -> PPA） |
-| 推理 | `serve/` | vLLM OpenAI-compatible 服务（TP / PP / DP + 专家并行，mp 或 ray executor），rollout / 评测 / 消费者共用 |
-| Harness | `harness/`, `sandbox/` | 自研最小 Python harness，Docker EDA 沙盒 (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
-| 评测 | `eval/` | VerilogEval, RTLLM, CVDP（开源 split），pass@k reporter 带失败归因 |
-| 运维 | `telemetry/`, `dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, 数据/评测看板, 发布门 |
-
-数据 -> 模型 -> 训练 -> 推理 -> Harness -> 评测 -> 运维。快速开始与设计文档见上文
-（`make` 目标与 `docs/*.zh.md`）。以上均不需要商业 EDA license；商业工具经
-`docs/eda-semantic-delta.zh.md` 的适配器契约支持，而非依赖。
