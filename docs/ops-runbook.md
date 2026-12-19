@@ -1,0 +1,54 @@
+# Ops runbook
+
+> 中文版: [ops-runbook.zh.md](ops-runbook.zh.md)
+
+Operations is telemetry-first. The kanban (`dashboard/`) is an analytics layer over the same
+event store, not a separate source of truth.
+
+## Telemetry stack
+
+- OpenTelemetry SDK in harness, sandbox, serve and train (`telemetry/otel.py`): traces,
+  metrics, structured logs; OTLP -> collector (`telemetry/collector.yaml`).
+- Prometheus scrapes vLLM `/metrics`, sandbox and harness exporters, pushgateway (train),
+  collector (`telemetry/prometheus.yml`).
+- Grafana dashboards-as-code (`telemetry/grafana/`): rollout tok/s and TTFT, sandbox queue
+  depth and sim walltime p95, reward mean/std and gate pass rates, eval pass@k over time.
+- Trace store: span trees batched to Parquet (`artifacts/traces/`) for SQL bad-case mining.
+
+## SLOs and alerts (`telemetry/alerts.yml`)
+
+| Signal | SLO | Alert |
+|---|---|---|
+| sandbox sim walltime p95 | < 30 s | page |
+| sandbox timeout rate | < 2% | page |
+| rollout throughput | > 2k tok/s per GPU | ticket |
+| dual-sim disagreement rate | < 1% | ticket (reward-hacking watch) |
+| eval gate | no pass@k regression vs baseline | block release |
+
+## Retention
+
+metrics 30d, traces 7d, logs 14d; funnel counters and eval results retained forever (small).
+
+## Bad-case mining -> data rules
+
+```sql
+-- failures clustered by stage and source, from the trace store
+SELECT gate,
+       json_extract_string(attributes, 'source') AS source,
+       count(*) AS n
+FROM read_parquet('artifacts/traces/*.parquet')
+WHERE gate NOT IN ('sim_pass', 'ppa')
+GROUP BY 1, 2 ORDER BY n DESC;
+```
+
+Each cluster becomes a GitHub issue (template: repro, trace id, gate, hypothesis). Accepted
+issues add a regression test to `tests/` and a data rule to `data/`, then the funnel and eval
+gate rerun. This closes the loop from production behavior to data and training config.
+
+## Release gates and rollback
+
+1. `make test lint` green; sandbox smoke green.
+2. `make eval` beats or matches `artifacts/eval/baseline.json` (gate exits non-zero otherwise).
+3. Publish checkpoint + data card + model card; tag release; dashboard snapshot archived.
+4. Rollback = repoint `serve/launch_vllm.sh` MODEL to the previous registered checkpoint;
+   registry keeps last three promoted checkpoints with their eval reports.

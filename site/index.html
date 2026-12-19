@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ChipAgent: an open-source post-training pipeline for RTL code models - distributed data funnel (Ray Data), distillation and verifiable-reward RL (verl), distributed vLLM inference, gated evaluation, telemetry-first operations, full tutorial.">
+  <meta name="theme-color" content="#07111f">
+  <title>ChipAgent</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("ChipAgent-theme");
+      document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      const savedLanguage = localStorage.getItem("ChipAgent-language");
+      document.documentElement.lang = savedLanguage || "en";
+    } catch { document.documentElement.dataset.theme = "dark"; }
+  </script>
+  <style>
+    :root {
+      --paper: #f3f7fc;
+      --paper-soft: #e6eef8;
+      --panel: rgba(255,255,255,.72);
+      --ink: #0b1626;
+      --muted: #53657c;
+      --line: rgba(17,42,76,.18);
+      --accent: #6c7cff;
+      --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+      --reverse: #f7fbff;
+    }
+    :root[data-theme="dark"] {
+      --paper: #07111f;
+      --paper-soft: #0a192b;
+      --panel: rgba(12,29,50,.72);
+      --ink: #f2f7ff;
+      --muted: #9db0ca;
+      --line: rgba(207,225,255,.16);
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 17px; scroll-behavior: smooth; scroll-padding-top: 110px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 82% 0, color-mix(in srgb, var(--accent) 20%, transparent), transparent 30rem),
+        linear-gradient(145deg, var(--paper), var(--paper-soft));
+      font-family: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", "SimSun", serif;
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .shell { width: min(1380px, calc(100% - 96px)); margin: 0 auto; }
+    .topbar { position: fixed; z-index: 100; top: 0; left: 0; width: 100%; height: 88px; border-bottom: 1px solid transparent; transition: height 300ms ease, border-color 300ms ease, background-color 300ms ease; }
+    .topbar.is-scrolled { height: 72px; border-color: var(--line); background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(18px); }
+    .topbar-inner { width: 100%; height: 100%; margin: 0; padding-inline: max(48px, calc((100vw - 1380px) / 2)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; }
+    .brand { display: flex; align-items: center; justify-self: start; gap: 12px; text-decoration: none; }
+    .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--ink); color: var(--ink); font: 700 .82rem/1 "Consolas", monospace; }
+    .brand strong { display: block; font-family: "Constantia", "Iowan Old Style", Georgia, serif; font-size: 1.18rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.2; }
+    .nav { display: flex; justify-content: center; gap: 34px; }
+    .nav a { position: relative; color: var(--ink); font-family: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", "SimSun", serif; font-size: .82rem; font-weight: 550; letter-spacing: 0; text-decoration: none; text-transform: none; }
+    .nav a::after { position: absolute; right: 0; bottom: -7px; left: 0; height: 1px; content: ""; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 250ms ease; }
+    .nav a:hover::after, .nav a:focus-visible::after, .nav a.is-active::after { transform: scaleX(1); transform-origin: left; }
+    .controls { display: flex; align-items: center; justify-self: end; gap: 14px; }
+    .control { padding: 0; border: 0; color: var(--ink); background: transparent; cursor: pointer; font-family: "Aptos", "Segoe UI", sans-serif; }
+    .control[data-language] { display: flex; align-items: center; gap: 6px; padding: 8px 2px; font-family: "SFMono-Regular", "Cascadia Code", "Roboto Mono", "Liberation Mono", monospace; font-size: .82rem; font-weight: 600; }
+    .control[data-language] > span:not(.language-divider) { color: var(--muted); transition: color 180ms ease; }
+    .control[data-language] > span.is-current { color: var(--ink); }
+    .language-divider { color: color-mix(in srgb, var(--ink) 34%, transparent); }
+    .control[data-theme-toggle] { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-strong); transition: color 180ms ease, border-color 180ms ease, background 180ms ease, transform 220ms ease; }
+    .control[data-theme-toggle]:hover { color: var(--paper); border-color: var(--accent); background: var(--accent); transform: rotate(8deg); }
+    .theme-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+    .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 48px; align-items: center; padding-top: calc(88px + 72px); padding-bottom: 64px; }
+    .hero-copy { min-width: 0; }
+    .stage-index { color: var(--accent); font: 650 .72rem/1.4 "Consolas", monospace; letter-spacing: .12em; }
+    h1, h2, h3 { margin: 0; }
+    .hero-title { max-width: 1180px; font-family: "Constantia", "Iowan Old Style", Georgia, serif; font-size: clamp(3.8rem, 5.2vw, 5.8rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.08; }
+    .hero-title > span { display: block; }
+    html[lang="en"] .hero-title { font-size: clamp(3.2rem, 4.35vw, 4.9rem); letter-spacing: -.05em; }
+    .hero-title-accent { color: var(--accent); font-style: italic; }
+    html[lang="zh"] .hero-title { font-size: clamp(3.8rem, 5.2vw, 5.8rem); font-style: normal; letter-spacing: -.045em; line-height: 1.1; }
+    html[lang="zh"] .hero-title-accent { font-style: normal; }
+    .hero-title .is-streaming::after { display: inline-block; width: .06em; height: .82em; margin-left: .08em; background: var(--accent); content: ""; vertical-align: -.05em; animation: caret 720ms steps(1, end) infinite; }
+    @keyframes caret { 50% { opacity: 0; } }
+    .hero-subtitle { max-width: 910px; margin: 32px 0 0; color: var(--ink); font-family: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", "SimSun", serif; font-size: clamp(1.06rem, 1.2vw, 1.24rem); line-height: 1.78; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .action { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 22px; border: 1px solid var(--accent); text-decoration: none; font-family: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", "SimSun", serif; font-size: .95rem; font-weight: 600; letter-spacing: .01em; }
+    .action.primary { color: var(--reverse); background: var(--accent); }
+    .action:hover { transform: translateY(-2px); }
+    .github-icon { width: 20px; height: 20px; fill: currentColor; }
+    .github-arrow { margin-left: 4px; font-size: 1rem; line-height: 1; transform: translateY(-1px); }
+    .section { padding-block: clamp(64px, 8vw, 110px); border-top: 1px solid var(--line); }
+    .section-head { margin-bottom: 38px; }
+    .section-head h2 { font: 400 clamp(2.4rem, 4vw, 4.2rem)/1 Georgia, serif; letter-spacing: -.045em; }
+    .section-head p { max-width: 680px; margin: 12px 0 0; color: var(--muted); line-height: 1.7; }
+    .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .stage { min-height: 230px; padding: 25px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); }
+    .stage:nth-child(2), .stage:nth-child(5) { background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+    .stage h3 { margin-top: 28px; font: 400 1.5rem/1.15 Georgia, serif; }
+    .stage p { margin: 14px 0 0; color: var(--muted); line-height: 1.65; }
+    .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .principles article { min-height: 210px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
+    .principles span { color: var(--accent); font: 650 .75rem/1 "Consolas", monospace; }
+    .principles h3 { margin-top: 42px; font: 400 1.45rem/1.2 Georgia, serif; }
+    .principles p { color: var(--muted); line-height: 1.65; }
+    .tut-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .tut-nav a { padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 600 .74rem/1 "Consolas", monospace; text-decoration: none; }
+    .tut-nav a:hover { color: var(--ink); border-color: var(--accent); }
+    .tut-step { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-top: 1px solid var(--line); }
+    .tut-step:first-of-type { border-top: 0; }
+    .tut-index { color: var(--accent); font: 650 .8rem/1.5 "Consolas", monospace; letter-spacing: .1em; }
+    .tut-step h3 { font: 400 1.35rem/1.25 Georgia, serif; }
+    .tut-step p { margin: 10px 0 0; color: var(--muted); line-height: 1.7; }
+    .tut-step .check { color: var(--ink); font-size: .9rem; }
+    .codeblock { position: relative; margin: 14px 0 0; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-soft) 88%, black 5%); }
+    :root[data-theme="dark"] .codeblock { background: rgba(3, 10, 20, .6); }
+    .codeblock pre { margin: 0; padding: 16px 18px; overflow-x: auto; }
+    .codeblock code { font: .8rem/1.65 "SFMono-Regular", "Cascadia Code", "Roboto Mono", "Liberation Mono", monospace; white-space: pre; color: var(--ink); }
+    .copy { position: absolute; top: 8px; right: 8px; padding: 4px 10px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; font: 600 .68rem/1 "Consolas", monospace; }
+    .copy:hover { color: var(--ink); border-color: var(--accent); }
+    .tbl-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); }
+    table.tbl { width: 100%; border-collapse: collapse; background: var(--panel); font-size: .84rem; }
+    .tbl th, .tbl td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.55; }
+    .tbl th { color: var(--accent); font: 650 .72rem/1.4 "Consolas", monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .tbl td { color: var(--muted); }
+    .tbl td:first-child { color: var(--ink); }
+    .checklist { margin: 18px 0 0; padding: 0; list-style: none; }
+    .checklist li { position: relative; padding: 10px 0 10px 28px; border-bottom: 1px solid var(--line); color: var(--muted); line-height: 1.6; }
+    .checklist li::before { position: absolute; top: 10px; left: 0; content: "▢"; color: var(--accent); }
+    @media (max-width: 860px) {
+      .topbar { height: 76px; }
+      .topbar-inner { padding-inline: 24px; }
+      .hero { padding-top: calc(76px + 66px); }
+      .nav { display: none; }
+      .hero-subtitle { max-width: 680px; }
+      html[lang="en"] .hero-title { font-size: clamp(2.55rem, 8.5vw, 3.8rem); }
+      html[lang="zh"] .hero-title { font-size: clamp(3.2rem, 10.2vw, 5.1rem); line-height: 1.14; }
+      .section-head { grid-template-columns: 1fr; gap: 10px; }
+      .stages, .principles { grid-template-columns: 1fr 1fr; }
+      .tut-step { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 32px, 1380px); }
+      .control { padding-inline: 9px; }
+      html[lang="en"] .hero-title { font-size: clamp(2rem, 7.8vw, 3.05rem); line-height: 1.1; }
+      html[lang="zh"] .hero-title { font-size: clamp(2.7rem, 10.8vw, 3.75rem); line-height: 1.16; }
+      .hero-subtitle { margin-top: 26px; font-size: .94rem; }
+      .stages, .principles { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">CH</span>
+        <span><strong>Jialiang Li's ChipAgent</strong></span>
+      </a>
+      <nav class="nav" aria-label="Project navigation">
+        <a href="#principles" data-en="Design" data-zh="设计">Design</a>
+        <a href="#pipeline" data-en="Pipeline" data-zh="后训练管线">Pipeline</a>
+        <a href="#tutorial" data-en="Tutorial" data-zh="教程">Tutorial</a>
+        <a href="#distributed" data-en="Distributed" data-zh="分布式">Distributed</a>
+        <a href="#faq" data-en="FAQ" data-zh="排查">FAQ</a>
+      </nav>
+      <div class="controls">
+        <button class="control" type="button" data-language><span data-language-current="en">EN</span><span class="language-divider">/</span><span data-language-current="zh">中文</span></button>
+        <button class="control" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8 8.5 8.5 0 1 0 20.2 15.3Z"></path></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          <span data-en="Hi! I’m" data-zh="Hi！我是">Hi! I’m</span>
+          <span class="hero-title-accent" data-en="Jialiang Li’s ChipAgent" data-zh="李嘉梁的ChipAgent">Jialiang Li’s ChipAgent</span>
+          <span data-en="An Open-Source RTL Post-Training" data-zh="一个开源的 RTL 后训练" data-break-before="后">An Open-Source RTL Post-Training</span>
+          <span class="hero-title-accent" data-en="Pipeline Engine" data-zh="管线引擎">Pipeline Engine</span>
+        </h1>
+        <p class="hero-subtitle" data-en="ChipAgent turns open RTL corpora into verified code models: a sim-verified data funnel on Ray Data, frontier-teacher distillation, verifiable-reward RL on verl, distributed vLLM inference, a standardized harness, gated evaluation and telemetry-first operations." data-zh="ChipAgent 把开放 RTL 语料变成经过验证的代码模型：Ray Data 上的仿真验证数据漏斗、frontier 教师蒸馏、verl 上的可验证奖励 RL、分布式 vLLM 推理、标准化 harness、门控评测，以及以 telemetry 为本的运维。">ChipAgent turns open RTL corpora into verified code models: a sim-verified data funnel on Ray Data, frontier-teacher distillation, verifiable-reward RL on verl, distributed vLLM inference, a standardized harness, gated evaluation and telemetry-first operations.</p>
+        <div class="hero-actions">
+          <a class="action primary" href="https://github.com/jerrylitech/ChipAgent" target="_blank" rel="noreferrer">
+            <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7C5.7.7.7 5.7.7 12c0 5 3.3 9.2 7.8 10.7.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.5-1.5 7.8-5.7 7.8-10.7C23.3 5.7 18.3.7 12 .7z"/></svg><span>GitHub</span><span class="github-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="principles">
+      <div class="section-head">
+        <div>
+          <h2 data-en="Design" data-zh="设计">Design</h2>
+          <p data-en="A post-training pipeline is only as trustworthy as its verification, its stack and its observability." data-zh="后训练管线的可信度，取决于它的验证、技术栈与可观测性。">A post-training pipeline is only as trustworthy as its verification, its stack and its observability.</p>
+        </div>
+      </div>
+      <div class="principles">
+        <article>
+          <span>01</span>
+          <h3 data-en="Verification is the reward" data-zh="验证即奖励">Verification is the reward</h3>
+          <p data-en="A progressive syntax-function-PPA ladder with continuous partial credit; dual-simulator disagreement is never rewarded beyond syntax." data-zh="语法-功能-PPA 逐层递进、层内连续部分分；双仿真分歧绝不拿到语法层以上的奖励。">A progressive syntax-function-PPA ladder with continuous partial credit; dual-simulator disagreement is never rewarded beyond syntax.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3 data-en="Fully open stack" data-zh="全开源技术栈">Fully open stack</h3>
+          <p data-en="No commercial EDA license required; commercial tools plug in through an adapter contract." data-zh="不需要商业 EDA license；商业工具经适配器契约接入。">No commercial EDA license required; commercial tools plug in through an adapter contract.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3 data-en="Telemetry-first operations" data-zh="telemetry 为本的运维">Telemetry-first operations</h3>
+          <p data-en="Every rollout is a span tree; bad-case mining feeds data rules and regression tests." data-zh="每条 rollout 都是一棵 span 树；bad-case 挖掘回流数据规则与回归测试。">Every rollout is a span tree; bad-case mining feeds data rules and regression tests.</p>
+        </article></div>
+    </section>
+
+    <section class="section" id="pipeline">
+      <div class="section-head">
+        <div>
+          <h2 data-en="Post-training pipeline" data-zh="后训练管线">Post-training pipeline</h2>
+          <p data-en="The ChipAgent engine: every lifecycle stage reproducible from scripts, fully open-source stack, telemetry-first operations. No commercial EDA license required." data-zh="ChipAgent 引擎：生命周期每一阶段都可由脚本复现，全开源技术栈，运维以 telemetry 为本。不需要任何商业 EDA license。">The ChipAgent engine: every lifecycle stage reproducible from scripts, fully open-source stack, telemetry-first operations. No commercial EDA license required.</p>
+        </div>
+      </div>
+      <div class="stages">
+        <article class="stage">
+          <div class="stage-index">01 / DATA</div>
+          <h3 data-en="Verified corpus funnel" data-zh="可验证语料漏斗">Verified corpus funnel</h3>
+          <p data-en="Ingest, dedup, port alignment and dual-simulator self-equivalence; DuckDB funnel kanban." data-zh="ingest、去重、端口对齐与双仿真自等价；DuckDB 漏斗看板。">Ingest, dedup, port alignment and dual-simulator self-equivalence; DuckDB funnel kanban.</p>
+        </article>
+        <article class="stage">
+          <div class="stage-index">02 / MODELS</div>
+          <h3 data-en="Open code base, distilled reasoning" data-zh="开源代码基座，蒸馏推理">Open code base, distilled reasoning</h3>
+          <p data-en="MiMo-V2.6 Flash/Pro bases; Pro-to-Flash self-distillation plus frontier-teacher CoT and tool-use traces, sim-verified." data-zh="MiMo-V2.6 Flash/Pro 基座；Pro 到 Flash 自蒸馏，加 frontier 教师的 CoT 与工具使用链，经仿真验证。">MiMo-V2.6 Flash/Pro bases; Pro-to-Flash self-distillation plus frontier-teacher CoT and tool-use traces, sim-verified.</p>
+        </article>
+        <article class="stage">
+          <div class="stage-index">03 / TRAINING</div>
+          <h3 data-en="Distillation and verifiable-reward RL" data-zh="蒸馏与可验证奖励 RL">Distillation and verifiable-reward RL</h3>
+          <p data-en="verl FSDP: SFT mixture, rejection sampling, on-policy distillation (dense teacher KL), GRPO / DAPO with a progressive dense reward (syntax -> function -> PPA)." data-zh="verl FSDP：SFT 混合、拒绝采样、在线蒸馏（稠密教师 KL）、GRPO / DAPO 配递进稠密 reward（语法 -> 功能 -> PPA）。">verl FSDP: SFT mixture, rejection sampling, on-policy distillation (dense teacher KL), GRPO / DAPO with a progressive dense reward (syntax -> function -> PPA).</p>
+        </article>
+        <article class="stage">
+          <div class="stage-index">04 / INFERENCE</div>
+          <h3 data-en="One shared endpoint" data-zh="单一共享 endpoint">One shared endpoint</h3>
+          <p data-en="vLLM OpenAI-compatible server shared by rollout, evaluation and consumers." data-zh="vLLM OpenAI-compatible 服务，rollout、评测与消费者共用。">vLLM OpenAI-compatible server shared by rollout, evaluation and consumers.</p>
+        </article>
+        <article class="stage">
+          <div class="stage-index">05 / HARNESS</div>
+          <h3 data-en="Standardized tools, open sandbox" data-zh="标准化工具，开源沙盒">Standardized tools, open sandbox</h3>
+          <p data-en="Tool-call/return contract; Docker sandbox with Icarus, Verilator, cocotb, Yosys, OpenSTA." data-zh="tool-call/return 契约；Docker 沙盒含 Icarus、Verilator、cocotb、Yosys、OpenSTA。">Tool-call/return contract; Docker sandbox with Icarus, Verilator, cocotb, Yosys, OpenSTA.</p>
+        </article>
+        <article class="stage">
+          <div class="stage-index">06 / EVAL</div>
+          <h3 data-en="Gated benchmarks" data-zh="门控基准">Gated benchmarks</h3>
+          <p data-en="VerilogEval, RTLLM, CVDP open split; pass@k reporter with failure attribution and regression gate." data-zh="VerilogEval、RTLLM、CVDP 开源 split；pass@k reporter 带失败归因与回归门。">VerilogEval, RTLLM, CVDP open split; pass@k reporter with failure attribution and regression gate.</p>
+        </article>
+        <article class="stage">
+          <div class="stage-index">07 / OPERATIONS</div>
+          <h3 data-en="Telemetry-first ops" data-zh="telemetry 为本的运维">Telemetry-first ops</h3>
+          <p data-en="OpenTelemetry, Prometheus, Grafana; trace-store bad-case mining feeds data rules." data-zh="OpenTelemetry、Prometheus、Grafana；trace store bad-case 挖掘回流数据规则。">OpenTelemetry, Prometheus, Grafana; trace-store bad-case mining feeds data rules.</p>
+        </article>
+        <article class="stage">
+          <div class="stage-index">08 / CONSUMERS</div>
+          <h3 data-en="Real agent workloads" data-zh="真实 agent 负载">Real agent workloads</h3>
+          <p data-en="Pi (MIT) demo consumes the endpoint as an ordinary OpenAI-compatible provider." data-zh="Pi（MIT）演示把 endpoint 当作普通 OpenAI-compatible provider 消费。">Pi (MIT) demo consumes the endpoint as an ordinary OpenAI-compatible provider.</p>
+        </article></div>
+    </section>
+    <section class="section" id="tutorial">
+      <div class="section-head">
+        <div>
+          <h2 data-en="Tutorial" data-zh="教程">Tutorial</h2>
+          <p data-en="From a fresh clone to a production RL run, in order. Each step lists the command, the artifact it produces, and the check before moving on. Full version: docs/tutorial.md." data-zh="从全新 clone 到生产 RL run，按顺序走。每步给出命令、产物与进入下一步前的检查。完整版见 docs/tutorial.zh.md。">From a fresh clone to a production RL run, in order. Each step lists the command, the artifact it produces, and the check before moving on. Full version: docs/tutorial.md.</p>
+        </div>
+      </div>
+      <nav class="tut-nav" aria-label="Tutorial steps">
+        <a href="#t0">00</a><a href="#t1">01</a><a href="#t2">02</a><a href="#t3">03</a><a href="#t4">04</a><a href="#t5">05</a><a href="#t6">06</a><a href="#t7">07</a><a href="#t8">08</a><a href="#t9">09</a><a href="#t10">10</a>
+      </nav>
+
+      <article class="tut-step" id="t0">
+        <div class="tut-index">00</div>
+        <div>
+          <h3 data-en="Prerequisites and hardware profiles" data-zh="前置条件与硬件 profile">Prerequisites and hardware profiles</h3>
+          <p data-en="Python 3.12+, Docker compose v2, git. Smoke profile: one node with 1-8 GPUs (24 GB+). Production: Flash line 2 nodes x 8 H100-80G, Pro line 8 nodes x 8 H100-80G, a Ray cluster and a sandbox replica pool. PPA needs liberty files under sandbox/pdk/ (Nangate45 / sky130); without them run with REWARD_USE_PPA=0." data-zh="Python 3.12+、Docker compose v2、git。Smoke profile：单节点 1-8 卡（24 GB+）。生产：Flash 线 2 节点 x 8 H100-80G，Pro 线 8 节点 x 8 H100-80G，Ray 集群与沙盒副本池。PPA 需要 sandbox/pdk/ 下的 liberty（Nangate45 / sky130）；缺文件时用 REWARD_USE_PPA=0 运行。">Python 3.12+, Docker compose v2, git. Smoke profile: one node with 1-8 GPUs (24 GB+). Production: Flash line 2 nodes x 8 H100-80G, Pro line 8 nodes x 8 H100-80G, a Ray cluster and a sandbox replica pool. PPA needs liberty files under sandbox/pdk/ (Nangate45 / sky130); without them run with REWARD_USE_PPA=0.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>git clone https://github.com/jerrylitech/ChipAgent.git &amp;&amp; cd ChipAgent
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e ".[dev]"
+make test   # pure unit tests: reward ladder, OPD math, schema; no GPU, no network</code></pre></div>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t1">
+        <div class="tut-index">01</div>
+        <div>
+          <h3 data-en="Sandbox: build and scale the verification pool" data-zh="沙盒：构建并扩缩验证池">Sandbox: build and scale the verification pool</h3>
+          <p data-en="Verification is the throughput bottleneck of both the data funnel and RL rollout, so it scales horizontally and independently of the GPUs. Each replica is one Docker container with Icarus, Verilator, cocotb, Yosys and OpenSTA." data-zh="验证是数据漏斗与 RL rollout 共同的吞吐瓶颈，因此独立于 GPU 水平扩缩。每个副本是一个含 Icarus、Verilator、cocotb、Yosys、OpenSTA 的 Docker 容器。">Verification is the throughput bottleneck of both the data funnel and RL rollout, so it scales horizontally and independently of the GPUs. Each replica is one Docker container with Icarus, Verilator, cocotb, Yosys and OpenSTA.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make sandbox-build                  # chipagent/sim:0.1
+SANDBOX_REPLICAS=4 make sandbox-up  # host ports 8080-8083, metrics 9110-9113
+curl -s localhost:8080/healthz      # {"ok":true}
+export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost:8082,http://localhost:8083</code></pre></div>
+          <p class="check" data-en="Check: POST /compile with a trivial module returns ok=true plus parse_ok / elab_ok diagnostics — the syntax layer of the reward ladder reads those fields." data-zh="检查：用一个简单模块 POST /compile，返回 ok=true 及 parse_ok / elab_ok 诊断——reward 阶梯的语法层就读这些字段。">Check: POST /compile with a trivial module returns ok=true plus parse_ok / elab_ok diagnostics — the syntax layer of the reward ladder reads those fields.</p>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t2">
+        <div class="tut-index">02</div>
+        <div>
+          <h3 data-en="Telemetry before training" data-zh="先起遥测再训练">Telemetry before training</h3>
+          <p data-en="Every rollout is a span tree; every sandbox gate is a counter. Bring the observability stack up first so the first training run is already observable." data-zh="每条 rollout 是一棵 span 树，每个沙盒门是一个 counter。先把可观测栈起起来，第一次训练就天然可观测。">Every rollout is a span tree; every sandbox gate is a counter. Bring the observability stack up first so the first training run is already observable.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make telemetry-up
+# collector :4318  Prometheus :9090  pushgateway :9091  Grafana :3000 (admin/admin)
+curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[].health'</code></pre></div>
+          <p class="check" data-en="Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (telemetry/alerts.yml)." data-zh="检查：Grafana dashboard 'chipagent' 可打开；告警覆盖 sim p95、超时率、双仿真分歧、rollout 吞吐（telemetry/alerts.yml）。">Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (telemetry/alerts.yml).</p>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t3">
+        <div class="tut-index">03</div>
+        <div>
+          <h3 data-en="Data funnel: single-node smoke or Ray Data production" data-zh="数据漏斗：单机 smoke 或 Ray Data 生产">Data funnel: single-node smoke or Ray Data production</h3>
+          <p data-en="Both paths write the same artifacts/verified.jsonl contract. The Ray path runs normalize / dedup / annotate / align / verify as map_batches operators with per-stage concurrency; a shared DedupIndex actor keeps one near-dup view and a Stats actor aggregates funnel counters." data-zh="两条路径写同一份 artifacts/verified.jsonl 契约。Ray 路径把 normalize / dedup / annotate / align / verify 跑成 map_batches 算子，逐 stage 并发；共享 DedupIndex actor 保持单一近重视图，Stats actor 汇总漏斗计数。">Both paths write the same artifacts/verified.jsonl contract. The Ray path runs normalize / dedup / annotate / align / verify as map_batches operators with per-stage concurrency; a shared DedupIndex actor keeps one near-dup view and a Stats actor aggregates funnel counters.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# smoke: single node, small slice
+make data
+
+# production: Ray cluster + sandbox pool
+make cluster-up                     # KubeRay; or deploy/ray/node.sh on each VM
+export RAY_ADDRESS=http://&lt;head&gt;:8265
+export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
+make data-ray                       # ray job submit -m data.ray_pipeline
+ray job list --address "$RAY_ADDRESS"
+# tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY, RAY_DATA_IN" data-zh="# smoke：单机、小切片
+make data
+
+# 生产：Ray 集群 + 沙盒池
+make cluster-up                     # KubeRay；或每台 VM 跑 deploy/ray/node.sh
+export RAY_ADDRESS=http://&lt;head&gt;:8265
+export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
+make data-ray                       # ray job submit -m data.ray_pipeline
+ray job list --address "$RAY_ADDRESS"
+# 可调：RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY、RAY_DATA_IN"># smoke: single node, small slice
+make data
+
+# production: Ray cluster + sandbox pool
+make cluster-up                     # KubeRay; or deploy/ray/node.sh on each VM
+export RAY_ADDRESS=http://&lt;head&gt;:8265
+export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
+make data-ray                       # ray job submit -m data.ray_pipeline
+ray job list --address "$RAY_ADDRESS"
+# tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY, RAY_DATA_IN</code></pre></div>
+          <p class="check" data-en="Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. Sizing: throughput = replicas x in-flight / sim p95 (docs/distributed.md)." data-zh="检查：make dashboard 显示逐 stage kept/dropped；分歧为 0 或有解释。规模：吞吐 = 副本数 x 在途请求 / sim p95（docs/distributed.zh.md）。">Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. Sizing: throughput = replicas x in-flight / sim p95 (docs/distributed.md).</p>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t4">
+        <div class="tut-index">04</div>
+        <div>
+          <h3 data-en="Serve the student endpoint (TP / EP / multi-node)" data-zh="起学生 endpoint（TP / EP / 多节点）">Serve the student endpoint (TP / EP / multi-node)</h3>
+          <p data-en="One vLLM OpenAI-compatible endpoint serves rollout, eval and external consumers. Single node uses the mp executor; multi-node starts Ray on every node and switches to the ray executor. For MoE bases enable expert parallel (EP size = TP x DP)." data-zh="一个 vLLM OpenAI-compatible endpoint 服务 rollout、评测与外部消费者。单机用 mp executor；多节点在每节点起 Ray 后切 ray executor。MoE 基座开专家并行（EP 规模 = TP x DP）。">One vLLM OpenAI-compatible endpoint serves rollout, eval and external consumers. Single node uses the mp executor; multi-node starts Ray on every node and switches to the ray executor. For MoE bases enable expert parallel (EP size = TP x DP).</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# smoke: single GPU
+bash serve/launch_vllm.sh
+# Flash line: TP2 + expert parallel
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_vllm.sh
+# multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash serve/launch_vllm.sh" data-zh="# smoke：单卡
+bash serve/launch_vllm.sh
+# Flash 线：TP2 + 专家并行
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_vllm.sh
+# 多节点：每节点起 Ray（deploy/ray/node.sh），各节点导出 VLLM_HOST_IP
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash serve/launch_vllm.sh"># smoke: single GPU
+bash serve/launch_vllm.sh
+# Flash line: TP2 + expert parallel
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_vllm.sh
+# multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash serve/launch_vllm.sh</code></pre></div>
+          <p class="check" data-en="Check: a chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert." data-zh="检查：chat completion 返回 Verilog；/metrics 暴露 generation tokens 供吞吐告警使用。">Check: a chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert.</p>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t5">
+        <div class="tut-index">05</div>
+        <div>
+          <h3 data-en="SFT mixture and rejection sampling (RFT)" data-zh="SFT 混合与拒绝采样（RFT）">SFT mixture and rejection sampling (RFT)</h3>
+          <p data-en="Three sim-verified views feed SFT: plain instruction, chain-of-thought, and tool-use trajectories from the harness agent loop. RFT then fine-tunes on sim-verified best-of-n samples. Multi-node submits the same config as a Ray job." data-zh="三个经仿真验证的视图喂 SFT：plain 指令、思维链、以及 harness agent loop 的工具使用轨迹。RFT 再在仿真验证的 best-of-n 样本上微调。多节点把同一配置作为 Ray job 提交。">Three sim-verified views feed SFT: plain instruction, chain-of-thought, and tool-use trajectories from the harness agent loop. RFT then fine-tunes on sim-verified best-of-n samples. Multi-node submits the same config as a Ray job.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
+make train-rft      # build_rft + fine-tune   -> artifacts/ckpt/rft
+make ray-sft        # multi-node via ray job submit
+# Pro-line SFT alternative (ms-swift + DeepSpeed ZeRO-3, torchrun):
+NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash train/swift_sft.sh</code></pre></div>
+          <p class="check" data-en="Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting." data-zh="检查：logger 里的 loss 曲线；checkpoint config.json 存在；晋升前跑 50 prompt 的 eval 切片。">Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting.</p>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t6">
+        <div class="tut-index">06</div>
+        <div>
+          <h3 data-en="On-policy distillation: audit first, then train" data-zh="在线蒸馏：先审计，再训练">On-policy distillation: audit first, then train</h3>
+          <p data-en="The teacher scores the student's own tokens; the per-token reverse-KL estimate becomes a dense reward on top of the progressive outcome reward. Run the KL-gap audit before spending RL-scale compute: a near-zero gap means the teacher adds little." data-zh="教师给学生自己的 token 打分；逐 token 反向 KL 估计成为叠在递进结果 reward 之上的稠密奖励。花 RL 级算力前先跑 KL 差距审计：差距接近零说明教师增益有限。">The teacher scores the student's own tokens; the per-token reverse-KL estimate becomes a dense reward on top of the progressive outcome reward. Run the KL-gap audit before spending RL-scale compute: a near-zero gap means the teacher adds little.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_teacher.sh  # :8001
+export OPD_TEACHER_BASE_URL=http://localhost:8001/v1
+make opd-audit    # 64 prompts -> artifacts/opd/audit.parquet, prints mean_reverse_kl
+make train-opd    # only if the gap is meaningful</code></pre></div>
+          <p class="check" data-en="Check: opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa." data-zh="检查：opd span（teacher、mean KL、stage、reward）进入 trace store；KL 下行且 stage 分布移向 sim_pass / ppa。">Check: opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa.</p>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t7">
+        <div class="tut-index">07</div>
+        <div>
+          <h3 data-en="RL: GRPO, DAPO, and the Pro line" data-zh="RL：GRPO、DAPO 与 Pro 线">RL: GRPO, DAPO, and the Pro line</h3>
+          <p data-en="Reward is a progressive syntax-function-PPA ladder with continuous partial credit per layer, so even all-fail groups keep within-group variance. Disagreement caps reward at the syntax layer; PPA only runs after full functional pass. Knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA." data-zh="reward 是语法-功能-PPA 递进阶梯，层内连续部分分，因此全失败组也保有组内方差。分歧把 reward 封顶在语法层；PPA 只在功能全过后运行。旋钮：REWARD_USE_PPA、REWARD_W_SYN / _FUN / _PPA。">Reward is a progressive syntax-function-PPA ladder with continuous partial credit per layer, so even all-fail groups keep within-group variance. Disagreement caps reward at the syntax layer; PPA only runs after full functional pass. Knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make train-grpo      # sync, Flash line, 2 nodes x 8 GPUs
+make train-dapo      # async, clip-high, filter_groups, overlong buffer
+make train-grpo-pro  # Megatron TP4 x PP2 x EP8, 8 nodes x 8 GPUs
+make ray-grpo        # or submit any of them to the Ray cluster</code></pre></div>
+          <p class="check" data-en="Check: reward mean rises with disagree rate &lt; 1%; group advantage variance non-zero; async policy lag within max_policy_lag." data-zh="检查：reward 均值上升且分歧率 &lt; 1%；组内 advantage 方差非零；异步 policy lag 在 max_policy_lag 内。">Check: reward mean rises with disagree rate &lt; 1%; group advantage variance non-zero; async policy lag within max_policy_lag.</p>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t8">
+        <div class="tut-index">08</div>
+        <div>
+          <h3 data-en="Evaluation and the release gate" data-zh="评测与发布门">Evaluation and the release gate</h3>
+          <p data-en="pass@k over VerilogEval, RTLLM and the CVDP open split, with failure attribution per reward stage. The reporter exits non-zero on regression against the recorded baseline; any base, teacher or objective swap must beat it before promotion." data-zh="在 VerilogEval、RTLLM 与 CVDP 开源 split 上跑 pass@k，按 reward stage 做失败归因。reporter 相对记录基线回退时非零退出；任何基座、教师或目标更换必须先优于基线才能晋升。">pass@k over VerilogEval, RTLLM and the CVDP open split, with failure attribution per reward stage. The reporter exits non-zero on regression against the recorded baseline; any base, teacher or objective swap must beat it before promotion.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make eval   # -> artifacts/eval/latest.json, report.md; gate vs baseline.json</code></pre></div>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t9">
+        <div class="tut-index">09</div>
+        <div>
+          <h3 data-en="Operate: the bad-case closed loop" data-zh="运维：坏例闭环">Operate: the bad-case closed loop</h3>
+          <p data-en="Bad cases are traces whose stage is not sim_pass / ppa, clustered by stage and source. Each cluster becomes an issue with repro, trace id and hypothesis; accepted issues add a data rule and a regression test, then the funnel and eval gate rerun. Production behavior flows back into data and training config." data-zh="坏例是 stage 不为 sim_pass / ppa 的 trace，按 stage 与来源聚类。每个聚类成为一个带 repro、trace id、假设的 issue；被接受的 issue 加数据规则与回归测试，然后重跑漏斗与 eval gate。生产行为由此回流数据与训练配置。">Bad cases are traces whose stage is not sim_pass / ppa, clustered by stage and source. Each cluster becomes an issue with repro, trace id and hypothesis; accepted issues add a data rule and a regression test, then the funnel and eval gate rerun. Production behavior flows back into data and training config.</p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make dashboard   # funnel / eval leaderboard / bad cases
+make opd-audit   # periodic teacher-student KL check</code></pre></div>
+        </div>
+      </article>
+
+      <article class="tut-step" id="t10">
+        <div class="tut-index">10</div>
+        <div>
+          <h3 data-en="Production checklist" data-zh="生产 checklist">Production checklist</h3>
+          <ul class="checklist">
+            <li data-en="Liberty files present; /ppa smoke-tested on one known-good design." data-zh="liberty 文件就位；在一个已知正确设计上 smoke 过 /ppa。">Liberty files present; /ppa smoke-tested on one known-good design.</li>
+            <li data-en="artifacts/ on shared storage; checkpoint dirs writable by all ranks." data-zh="artifacts/ 在共享存储；checkpoint 目录对所有 rank 可写。">artifacts/ on shared storage; checkpoint dirs writable by all ranks.</li>
+            <li data-en="Teacher keys and endpoint secrets injected via env, never committed." data-zh="教师 key 与 endpoint 秘密经 env 注入，绝不提交。">Teacher keys and endpoint secrets injected via env, never committed.</li>
+            <li data-en="Alerts routed; SLOs reviewed (sim p95, timeout rate, disagreement, throughput)." data-zh="告警已路由；SLO 已评审（sim p95、超时率、分歧率、吞吐）。">Alerts routed; SLOs reviewed (sim p95, timeout rate, disagreement, throughput).</li>
+            <li data-en="Rollback kept: previous checkpoint + previous baseline.json; release gate blocks regressions." data-zh="保留回滚：上一 checkpoint + 上一 baseline.json；发布门阻断回退。">Rollback kept: previous checkpoint + previous baseline.json; release gate blocks regressions.</li>
+            <li data-en="Ray head GCS fault tolerance enabled, or a head-restart runbook documented." data-zh="Ray head GCS 容错开启，或 head 重启 runbook 已写明。">Ray head GCS fault tolerance enabled, or a head-restart runbook documented.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="distributed">
+      <div class="section-head">
+        <div>
+          <h2 data-en="Distributed architecture" data-zh="分布式架构">Distributed architecture</h2>
+          <p data-en="Data on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool. Single-node scripts remain the smoke profile. Details: docs/distributed.md." data-zh="数据用 Ray Data，训练用 verl（Ray + FSDP / Megatron），推理用 vLLM（TP / PP / DP / EP），验证用沙盒副本池。单机脚本保留为 smoke profile。细节见 docs/distributed.zh.md。">Data on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool. Single-node scripts remain the smoke profile. Details: docs/distributed.md.</p>
+        </div>
+      </div>
+      <div class="codeblock"><pre><code>Ray cluster (KubeRay / bare metal)
+  head: GCS + dashboard + job driver        gpu workers: verl actor / ref / rollout
+  cpu workers: Ray Data funnel              |
+                                            |  weight sync (verl native)
+sandbox pool  &lt;-- HTTP fan-out -------------+------------------&gt;  vLLM student (TP/PP/DP+EP)
+N x chipagent/sim                           |                     ray backend if multi-node
+Icarus / Verilator / cocotb / Yosys / STA   +-- OPD logprobs --&gt;  vLLM teacher (:8001)
+telemetry: OTel -&gt; Prometheus / Grafana; traces -&gt; Parquet; pushgateway (train)</code></pre></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th data-en="Stage" data-zh="阶段">Stage</th>
+            <th data-en="Framework" data-zh="框架">Framework</th>
+            <th data-en="Parallelism axis" data-zh="并行轴">Parallelism axis</th>
+            <th data-en="Configured in" data-zh="配置位置">Configured in</th>
+          </tr></thead>
+          <tbody>
+            <tr><td data-en="Data funnel" data-zh="数据漏斗">Data funnel</td><td>Ray Data map_batches</td><td data-en="per-stage actor concurrency" data-zh="逐 stage actor 并发">per-stage actor concurrency</td><td>data/ray_pipeline.py</td></tr>
+            <tr><td data-en="Dedup / counters" data-zh="去重 / 计数">Dedup / counters</td><td>Ray actors</td><td data-en="one shared view" data-zh="全局单一视图">one shared view</td><td>DedupIndex / Stats</td></tr>
+            <tr><td data-en="Verification / PPA" data-zh="验证 / PPA">Verification / PPA</td><td data-en="sandbox replica pool" data-zh="沙盒副本池">sandbox replica pool</td><td data-en="replicas x in-flight requests" data-zh="副本数 x 在途请求">replicas x in-flight requests</td><td>deploy/sandbox/compose.yml</td></tr>
+            <tr><td>SFT / RFT</td><td>verl fsdp_sft_trainer</td><td>FSDP shard DP</td><td>train/configs/sft.yaml, rft.yaml</td></tr>
+            <tr><td>RL / OPD (Flash)</td><td>verl main_ppo</td><td data-en="FSDP DP + rollout TP2/EP" data-zh="FSDP DP + rollout TP2/EP">FSDP DP + rollout TP2/EP</td><td>grpo.yaml, dapo.yaml, opd.yaml</td></tr>
+            <tr><td>RL (Pro)</td><td>verl main_ppo</td><td>Megatron TP4 x PP2 x EP8</td><td>train/configs/grpo_pro.yaml</td></tr>
+            <tr><td>SFT (Pro alt)</td><td>ms-swift + ZeRO-3</td><td>torchrun multi-node</td><td>train/swift_sft.sh</td></tr>
+            <tr><td data-en="Inference" data-zh="推理">Inference</td><td>vLLM</td><td data-en="TP / PP / DP + EP; mp or ray executor" data-zh="TP / PP / DP + EP；mp 或 ray executor">TP / PP / DP + EP; mp or ray executor</td><td>serve/launch_vllm.sh</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-en="Sizing: funnel throughput = min(teacher API, replicas x in-flight / sim p95). An RL step is 64 prompts x G=8 = 512 trajectories, each ending in dual-sim (+PPA): the sandbox pool, not the GPU, usually sets step time. Scale replicas before scaling Ray workers." data-zh="规模：漏斗吞吐 = min(教师 API, 副本数 x 在途请求 / sim p95)。RL 单步 = 64 prompt x G=8 = 512 条轨迹，每条以双仿真（+PPA）收尾：通常决定 step 时间的是沙盒池而非 GPU。先扩副本，再扩 Ray worker。">Sizing: funnel throughput = min(teacher API, replicas x in-flight / sim p95). An RL step is 64 prompts x G=8 = 512 trajectories, each ending in dual-sim (+PPA): the sandbox pool, not the GPU, usually sets step time. Scale replicas before scaling Ray workers.</p>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="section-head">
+        <div>
+          <h2 data-en="Troubleshooting" data-zh="故障排查">Troubleshooting</h2>
+          <p data-en="Symptom, first check, fix. The same table lives in docs/tutorial.md with the production checklist." data-zh="症状、先查什么、怎么修。同一张表与生产 checklist 也在 docs/tutorial.zh.md。">Symptom, first check, fix. The same table lives in docs/tutorial.md with the production checklist.</p>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th data-en="Symptom" data-zh="症状">Symptom</th>
+            <th data-en="First check" data-zh="先查">First check</th>
+            <th data-en="Fix" data-zh="修复">Fix</th>
+          </tr></thead>
+          <tbody>
+            <tr><td data-en="/compile always fails" data-zh="/compile 总失败">/compile always fails</td><td data-en="python TB mixed into HDL sources?" data-zh="HDL sources 混入 python TB？">python TB mixed into HDL sources?</td><td data-en="server filters HDL by extension; adapters must do the same" data-zh="server 按扩展名过滤 HDL；适配器也要同样做">server filters HDL by extension; adapters must do the same</td></tr>
+            <tr><td data-en="sim p95 alert" data-zh="sim p95 告警">sim p95 alert</td><td data-en="pool size vs corpus tail" data-zh="池子规模 vs 语料长尾">pool size vs corpus tail</td><td data-en="scale replicas; per-task timeout bounds stragglers" data-zh="扩副本；单任务 timeout 约束落后者">scale replicas; per-task timeout bounds stragglers</td></tr>
+            <tr><td data-en="disagreement alert" data-zh="分歧告警">disagreement alert</td><td data-en="TB semantic drift or reward hacking" data-zh="TB 语义漂移或 reward hacking">TB semantic drift or reward hacking</td><td data-en="quarantine the TB, re-verify dual-sim, inspect traces" data-zh="隔离 TB、双仿真重验、查 trace">quarantine the TB, re-verify dual-sim, inspect traces</td></tr>
+            <tr><td data-en="reward stuck at 0.2" data-zh="reward 卡在 0.2">reward stuck at 0.2</td><td data-en="compiles but sims disagree" data-zh="能编译但双仿真分歧">compiles but sims disagree</td><td data-en="fix the TB/design; never reward disagreement" data-zh="修 TB/设计；绝不奖励分歧">fix the TB/design; never reward disagreement</td></tr>
+            <tr><td data-en="all-zero advantages" data-zh="advantage 全零">all-zero advantages</td><td data-en="whole group fails at one stage" data-zh="全组同阶段失败">whole group fails at one stage</td><td data-en="ladder gives partial credit; if still zero use DAPO filter_groups" data-zh="阶梯给部分分；仍为零用 DAPO filter_groups">ladder gives partial credit; if still zero use DAPO filter_groups</td></tr>
+            <tr><td data-en="vLLM OOM at startup" data-zh="vLLM 启动 OOM">vLLM OOM at startup</td><td>MAX_MODEL_LEN x concurrency</td><td data-en="lower len / utilization, raise TP" data-zh="降 len / utilization，加 TP">lower len / utilization, raise TP</td></tr>
+            <tr><td data-en="NCCL hang" data-zh="NCCL 挂起">NCCL hang</td><td data-en="fabric or straggler rank" data-zh="网络或落后 rank">fabric or straggler rank</td><td>NCCL_ASYNC_ERROR_HANDLING=1; resume from checkpoint</td></tr>
+            <tr><td data-en="Ray object store spill" data-zh="Ray object store spill">Ray object store spill</td><td data-en="batch pressure" data-zh="batch 压力">batch pressure</td><td data-en="raise object_store_memory, lower concurrency" data-zh="提高 object_store_memory，降并发">raise object_store_memory, lower concurrency</td></tr>
+            <tr><td data-en="OPD KL near zero" data-zh="OPD KL 接近零">OPD KL near zero</td><td data-en="teacher already matches student" data-zh="教师已与学生一致">teacher already matches student</td><td data-en="skip OPD, spend compute on RL" data-zh="跳过 OPD，算力投 RL">skip OPD, spend compute on RL</td></tr>
+            <tr><td data-en="/ppa area = 0" data-zh="/ppa area = 0">/ppa area = 0</td><td data-en="liberty missing or synth failed" data-zh="liberty 缺失或综合失败">liberty missing or synth failed</td><td data-en="read the /ppa log; place liberty under sandbox/pdk/" data-zh="读 /ppa log；liberty 放 sandbox/pdk/">read the /ppa log; place liberty under sandbox/pdk/</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const languageButton = document.querySelector("[data-language]");
+      const themeButton = document.querySelector("[data-theme-toggle]");
+      const translatable = [...document.querySelectorAll("[data-en][data-zh]")];
+      let language = root.lang === "zh" ? "zh" : "en";
+      const heroLines = [...document.querySelectorAll(".hero-title > span")];
+      const heroSubtitle = document.querySelector(".hero-subtitle");
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const streamTimers = [];
+      let streamToken = 0;
+
+      function clearStreamTimers() {
+        streamToken += 1;
+        streamTimers.splice(0).forEach(clearTimeout);
+      }
+
+      function wait(ms, token) {
+        return new Promise((resolve) => {
+          const timer = setTimeout(() => resolve(token === streamToken), ms);
+          streamTimers.push(timer);
+        });
+      }
+
+      function renderBrokenText(element, text) {
+        const marker = element.dataset.breakBefore;
+        const breakIndex = marker ? text.indexOf(marker) : -1;
+        element.replaceChildren();
+        if (breakIndex <= 0) {
+          element.textContent = text;
+          return;
+        }
+        element.append(document.createTextNode(text.slice(0, breakIndex)));
+        element.append(document.createElement("br"));
+        element.append(document.createTextNode(text.slice(breakIndex)));
+      }
+
+      async function streamText(element, text, token, breakBefore = "") {
+        element.style.visibility = "visible";
+        element.classList.add("is-streaming");
+        element.replaceChildren();
+        let textNode = document.createTextNode("");
+        element.append(textNode);
+        let breakInserted = false;
+        for (const character of Array.from(text)) {
+          if (token !== streamToken) return false;
+          if (!breakInserted && breakBefore && character === breakBefore) {
+            element.append(document.createElement("br"));
+            textNode = document.createTextNode("");
+            element.append(textNode);
+            breakInserted = true;
+          }
+          textNode.appendData(character);
+          await wait(/[，。！？；：,.!?;:]/.test(character) ? 62 : 18, token);
+        }
+        element.classList.remove("is-streaming");
+        return token === streamToken;
+      }
+
+      async function streamHero() {
+        clearStreamTimers();
+        const token = streamToken;
+        const lineTexts = heroLines.map((line) => line.textContent.trim());
+        const breakMarkers = heroLines.map((line) => line.dataset.breakBefore || "");
+        const subtitleText = heroSubtitle.textContent.trim();
+        if (reduceMotion.matches) {
+          heroLines.forEach((line, index) => renderBrokenText(line, lineTexts[index]));
+          return;
+        }
+        heroLines.forEach((line) => {
+          line.textContent = "";
+          line.style.visibility = "hidden";
+        });
+        heroSubtitle.textContent = "";
+        heroSubtitle.style.visibility = "hidden";
+        for (const [index, line] of heroLines.entries()) {
+          if (!(await streamText(line, lineTexts[index], token, breakMarkers[index]))) return;
+          await wait(110, token);
+        }
+        await streamText(heroSubtitle, subtitleText, token);
+      }
+
+      function applyLanguage() {
+        root.lang = language;
+        document.documentElement.dataset.language = language;
+        translatable.forEach((node) => { node.textContent = node.dataset[language]; });
+        languageButton.querySelector('[data-language-current="en"]').classList.toggle("is-current", language === "en");
+        languageButton.querySelector('[data-language-current="zh"]').classList.toggle("is-current", language === "zh");
+        try { localStorage.setItem("ChipAgent-language", language); } catch {}
+      }
+      languageButton.addEventListener("click", () => { language = language === "en" ? "zh" : "en"; applyLanguage(); });
+      themeButton.addEventListener("click", () => {
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        themeButton.setAttribute("aria-pressed", String(next === "dark"));
+        try { localStorage.setItem("ChipAgent-theme", next); } catch {}
+      });
+      applyLanguage();
+      streamHero();
+      themeButton.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+
+      document.querySelectorAll(".copy").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const code = button.parentElement.querySelector("code");
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            button.textContent = "copied";
+            setTimeout(() => { button.textContent = "copy"; }, 1200);
+          } catch { button.textContent = "select"; }
+        });
+      });
+
+      const topbar = document.querySelector(".topbar");
+      const navLinks = [...document.querySelectorAll(".nav a")];
+      const sections = navLinks.map((link) => document.querySelector(link.getAttribute("href")));
+      const updateChrome = () => {
+        topbar.classList.toggle("is-scrolled", window.scrollY > 24);
+        const marker = 120;
+        let active = 0;
+        sections.forEach((section, index) => {
+          if (section && section.getBoundingClientRect().top <= marker) active = index;
+        });
+        navLinks.forEach((link, index) => link.classList.toggle("is-active", index === active));
+      };
+      window.addEventListener("scroll", updateChrome, { passive: true });
+      window.addEventListener("resize", updateChrome);
+      updateChrome();
+    })();
+  </script>
+</body>
+</html>

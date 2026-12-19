@@ -1,0 +1,15 @@
+# Ingest sources. Add entries here; ingest.py handles hf streaming and git shallow clones.
+hf:
+  - id: bigcode/the-stack-v2
+    kind: rtl_slice          # filter rows by language in {Verilog, SystemVerilog}
+  - id: nvidia/cvdp-benchmark-dataset
+    kind: eval_only          # never enters training pools
+git:
+  - url: https://github.com/hkust-zhiyao/RTLCoder
+    kind: sft_pool
+  - url: https://github.com/iprc-dip/CodeV-R1
+    kind: sft_pool
+  - url: https://github.com/NVlabs/verilog-eval
+    kind: eval_only
+  - url: https://github.com/hkust-zhiyao/RTLLM
+    kind: eval_only

@@ -1,0 +1,54 @@
+# KubeRay cluster for the distributed data funnel and verl training jobs.
+# Apply: kubectl apply -f deploy/ray/cluster.yaml   (namespace chipagent assumed)
+apiVersion: ray.io/v1
+kind: RayCluster
+metadata:
+  name: chipagent
+  namespace: chipagent
+spec:
+  rayVersion: "2.40.0"
+  headGroupSpec:
+    rayStartParams:
+      dashboard-host: "0.0.0.0"
+      num-cpus: "0"          # keep the head free of data/training tasks
+    template:
+      spec:
+        containers:
+          - name: ray-head
+            image: rayproject/ray:2.40.0-py312
+            resources:
+              limits: {cpu: "8", memory: 32Gi}
+              requests: {cpu: "8", memory: 32Gi}
+            ports:
+              - {containerPort: 6379, name: gcs}
+              - {containerPort: 8265, name: dashboard}
+              - {containerPort: 10001, name: client}
+  workerGroupSpecs:
+    - groupName: cpu-workers
+      replicas: 4
+      minReplicas: 2
+      maxReplicas: 16
+      rayStartParams:
+        num-cpus: "16"
+      template:
+        spec:
+          containers:
+            - name: ray-worker
+              image: rayproject/ray:2.40.0-py312
+              resources:
+                limits: {cpu: "16", memory: 64Gi}
+                requests: {cpu: "16", memory: 64Gi}
+    - groupName: gpu-workers
+      replicas: 2
+      minReplicas: 0
+      maxReplicas: 8
+      rayStartParams:
+        num-gpus: "8"
+      template:
+        spec:
+          containers:
+            - name: ray-worker
+              image: rayproject/ray:2.40.0-py312-gpu
+              resources:
+                limits: {cpu: "96", memory: 800Gi, nvidia.com/gpu: "8"}
+                requests: {cpu: "96", memory: 800Gi, nvidia.com/gpu: "8"}

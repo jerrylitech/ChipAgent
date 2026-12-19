@@ -1,0 +1,47 @@
+"""Multi-turn agent loop: model proposes tool calls, harness executes, observations feed back.
+
+Interface is compatible with verl's agent-loop rollout: run_episode returns an EpisodeTrace
+whose final_rtl and reward are consumed by the trainer.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+
+from openai import OpenAI
+
+from harness.schema import TOOL_SCHEMAS, EpisodeTrace, ToolCall
+from harness.tools import execute
+from train.reward import compute_reward
+
+SYSTEM = (
+    "You are an RTL design agent. Emit Verilog for the specification. You may call compile, "
+    "sim and ppa to check your candidate; iterate until tests pass, then answer with the "
+    "final Verilog module only."
+)
+
+
+def run_episode(client: OpenAI, model: str, task: dict, max_turns: int = 6) -> EpisodeTrace:
+    trace = EpisodeTrace(task_id=task["extra_info"]["id"])
+    messages = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": task["prompt"][0]["content"]},
+    ]
+    for _ in range(max_turns):
+        resp = client.chat.completions.create(
+            model=model, messages=messages, tools=TOOL_SCHEMAS,
+        )
+        msg = resp.choices[0].message
+        messages.append(msg.model_dump(exclude_none=True))
+        if not msg.tool_calls:
+            trace.final_rtl = msg.content or ""
+            break
+        for tc in msg.tool_calls:
+            call = ToolCall(id=tc.id or uuid.uuid4().hex, name=tc.function.name,
+                            arguments=json.loads(tc.function.arguments or "{}"))
+            ret = execute(call)
+            trace.turns.append({"call": call.model_dump(), "return": ret.model_dump()})
+            messages.append({"role": "tool", "tool_call_id": tc.id, "content": ret.content})
+    trace.reward, trace.gate = compute_reward(trace.final_rtl, task)
+    return trace

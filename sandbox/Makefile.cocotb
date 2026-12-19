@@ -1,0 +1,7 @@
+# cocotb makefile template; server.py copies it per request and overrides sources.
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+TOPLEVEL ?= dut
+MODULE ?= test_dut
+VERILOG_SOURCES ?= dut.v
+include $(shell cocotb-config --makefiles)/Makefile.sim
