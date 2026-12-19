@@ -16,7 +16,7 @@ def _wrap(call: ToolCall, fn) -> ToolReturn:
         return ToolReturn(id=call.id, name=call.name, status="ok",
                           content=json.dumps(result.__dict__), metrics=result.__dict__,
                           semantic_mode=getattr(result, "semantic_mode", ""))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - tool failures go back to the agent as error returns
         return ToolReturn(id=call.id, name=call.name, status="error", content=str(exc))
 
 

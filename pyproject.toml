@@ -25,6 +25,10 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["ruff>=0.6", "pytest>=8"]
 
+[tool.setuptools.packages.find]
+include = ["data*", "train*", "harness*", "sandbox*", "serve*", "eval*", "telemetry*", "dashboard*"]
+namespaces = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

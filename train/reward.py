@@ -29,10 +29,9 @@ W_PPA = float(os.environ.get("REWARD_W_PPA", "0.3"))
 
 
 def _weights(use_ppa: bool) -> tuple[float, float, float]:
-    if use_ppa:
-        return W_SYN, W_FUN, W_PPA
-    total = W_SYN + W_FUN
-    return W_SYN / total, W_FUN / total, 0.0
+    # No renormalization when PPA is off: R stays an absolute quality score (cap 0.7);
+    # GRPO normalizes advantages within each prompt group, so the scale is immaterial.
+    return W_SYN, W_FUN, W_PPA if use_ppa else 0.0
 
 
 def _syntax_score(comp) -> tuple[float, str]:

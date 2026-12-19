@@ -10,8 +10,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from openai import OpenAI
 
-from harness.tools import execute
 from harness.schema import ToolCall
+from harness.tools import execute
 from telemetry.otel import setup
 
 setup("eval-runner")

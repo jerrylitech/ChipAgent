@@ -43,7 +43,7 @@ def main() -> None:
                     model=model,
                     messages=[{"role": "user", "content": TB_PROMPT.format(rtl=rec["rtl"])}],
                 ).choices[0].message.content
-            except Exception:
+            except Exception:  # noqa: BLE001 - any teacher API failure drops the sample
                 dropped += 1
                 continue
             rec.update(spec=spec, tb=tb, tb_kind="cocotb")

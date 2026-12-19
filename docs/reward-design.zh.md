@@ -22,7 +22,8 @@
 ```
 R = w_syn * S_syn + w_fun * S_fun + w_ppa * S_ppa      # R 属于 [0, 1]
 默认: w_syn=0.2, w_fun=0.5, w_ppa=0.3                  # REWARD_W_SYN / _FUN / _PPA
-REWARD_USE_PPA=0: 权重归一化为 (0.25, 0.75, 0)
+REWARD_USE_PPA=0: w_ppa=0，R 封顶 0.7（不做重归一化；GRPO 在每个 prompt 组内
+归一化 advantage，绝对量纲不影响训练）
 ```
 
 层门控：L1 仅在 `S_syn == 1` 时运行；L2 仅在 `sim_pass`（且开启 PPA）时运行。默认权重下的
@@ -35,7 +36,7 @@ REWARD_USE_PPA=0: 权重归一化为 (0.25, 0.75, 0)
 | 可 elaborate，1 个编译错误 | `compile` | 0.125 |
 | 可编译，双仿真判定分歧 | `disagree` | 0.200 |
 | 双仿真均过 3/4 测试 | `sim_partial` | 0.575 |
-| 全过，PPA 关 | `sim_pass` | 1.000 |
+| 全过，PPA 关 | `sim_pass` | 0.700 |
 | 全过，PPA 分 0.967 | `ppa` | 0.990 |
 
 ## 反 reward-hacking 保证

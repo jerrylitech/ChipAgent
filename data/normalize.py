@@ -14,7 +14,7 @@ OUT = pathlib.Path("artifacts/normalized.jsonl")
 PORT_RE = re.compile(
     r"\b(input|output|inout)\s+(?:wire|reg|logic)?\s*(\[[^\]]+\])?\s*([A-Za-z_]\w*)"
 )
-COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.DOTALL)
 
 
 def parse_ports(rtl: str) -> list[dict]:

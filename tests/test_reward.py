@@ -60,10 +60,10 @@ def test_per_test_partial_credit():
     assert abs(r - (reward.W_SYN + reward.W_FUN * 0.75)) < 1e-9
 
 
-def test_full_pass_without_ppa_renormalizes():
+def test_full_pass_without_ppa_caps_at_syn_plus_fun():
     _with(FakeSandbox())
     r, gate = reward.compute_reward("x", TASK, use_ppa=False)
-    assert gate == "sim_pass" and abs(r - 1.0) < 1e-9
+    assert gate == "sim_pass" and abs(r - (reward.W_SYN + reward.W_FUN)) < 1e-9
 
 
 def test_ppa_is_target_relative_and_gated():

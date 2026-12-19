@@ -25,7 +25,8 @@ remain, so the group still produces a usable advantage ordering.
 ```
 R = w_syn * S_syn + w_fun * S_fun + w_ppa * S_ppa      # R in [0, 1]
 defaults: w_syn=0.2, w_fun=0.5, w_ppa=0.3              # REWARD_W_SYN / _FUN / _PPA
-REWARD_USE_PPA=0: weights renormalize to (0.25, 0.75, 0)
+REWARD_USE_PPA=0: w_ppa=0, R caps at 0.7 (no renormalization; GRPO normalizes
+advantages within each prompt group, so the absolute scale is immaterial)
 ```
 
 Layer gating: L1 runs only when `S_syn == 1`; L2 runs only when the sample is `sim_pass`
@@ -38,7 +39,7 @@ Layer gating: L1 runs only when `S_syn == 1`; L2 runs only when the sample is `s
 | elaborates, 1 compile error | `compile` | 0.125 |
 | compiles, simulators disagree | `disagree` | 0.200 |
 | 3 of 4 tests pass on both sims | `sim_partial` | 0.575 |
-| all tests pass, PPA off | `sim_pass` | 1.000 |
+| all tests pass, PPA off | `sim_pass` | 0.700 |
 | all tests pass, PPA score 0.967 | `ppa` | 0.990 |
 
 ## Anti-hacking guarantees

@@ -6,7 +6,6 @@ import json
 import os
 import pathlib
 import subprocess
-import tempfile
 
 CACHE = pathlib.Path("artifacts/benchmarks")
 

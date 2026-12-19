@@ -54,7 +54,8 @@ def _hdl(sources: dict[str, str]) -> list[str]:
 
 def _run(cmd: list[str], cwd: pathlib.Path, timeout: float) -> tuple[int, str]:
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                           check=False)
         return p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired:
         SIM_TIMEOUTS.labels(stage=cmd[0]).inc()
@@ -72,7 +73,7 @@ def compile_(req: CompileReq) -> dict:
     hdl = _hdl(req.sources)
     try:
         rc, log = _run(["iverilog", "-g2012", "-o", "dut.vvp", *hdl], wd, 30)
-        rc2, log2 = _run(["verilator", "--lint-only", "--top-module", req.top, *hdl], wd, 30)
+        _rc2, log2 = _run(["verilator", "--lint-only", "--top-module", req.top, *hdl], wd, 30)
         parse_errors = log.count("syntax error")
         compile_errors = log.count("error:")
         elab_errors = log2.count("%Error")
@@ -118,9 +119,9 @@ def ppa(req: PPAReq) -> dict:
     lib = PPA_DIR / req.liberty / "typical.lib"
     try:
         rc, log = _run(
-            ["yosys", "-p", f"read_verilog {' '.join(_hdl(req.sources))}; synth -top {req.top}; "
-             f"dfflibmap -liberty {lib}; abc -liberty {lib}; stat -liberty {lib}; "
-             f"write_verilog netlist.v"], wd, 120,
+            ["yosys", "-p", (f"read_verilog {' '.join(_hdl(req.sources))}; synth -top {req.top}; "
+                             f"dfflibmap -liberty {lib}; abc -liberty {lib}; stat -liberty {lib}; "
+                             f"write_verilog netlist.v")], wd, 120,
         )
         area = 0.0
         for line in log.splitlines():

@@ -131,7 +131,7 @@ class Annotate:
                 rec["spec"] = self._ask(SPEC_PROMPT.format(rtl=rec["rtl"]))
                 rec["tb"] = self._ask(TB_PROMPT.format(rtl=rec["rtl"]))
                 rec["tb_kind"] = "cocotb"
-            except Exception:
+            except Exception:  # noqa: BLE001 - any teacher API failure drops the sample
                 dropped += 1
                 continue
             kept += 1
