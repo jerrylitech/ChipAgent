@@ -2,11 +2,10 @@
 
 English | [中文](README.zh.md)
 
-**Open-source post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
+**Post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
 
 ChipAgent turns open RTL corpora into verified code models: every lifecycle stage is
-reproducible from scripts in this repository, on a fully open-source stack with
-telemetry-first operations.
+reproducible from scripts in this repository, with telemetry-first operations.
 
 data -> model -> training -> inference -> harness -> evaluation -> operations
 
@@ -68,12 +67,13 @@ Every doc has a Chinese counterpart (`*.zh.md`).
 
 ## References
 
-- MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement —
-  [arXiv:2610.11959](https://arxiv.org/abs/2610.11959). Public RL report cited for
-  groupwise agentic grading, multi-layer reward-hacking defense and async RL topology
+- Xiaomi LLM-Core Team. "MiMo-V2.6: Scaling Reinforcement Learning Towards
+  Self-Improvement." arXiv:2610.11959 (2026). Cited for groupwise agentic grading,
+  multi-layer reward-hacking defense and async RL topology
   (`docs/reward-design.md`, `docs/distributed.md`).
-- MOPD — [arXiv:2601.02780](https://arxiv.org/abs/2601.02780). Cited for on-policy
-  distillation objectives (`docs/training-objectives.md`).
+- Xiaomi LLM-Core Team. "MiMo-V2-Flash Technical Report." arXiv:2601.02780 (2026).
+  Cited for MOPD (multi-teacher on-policy distillation) objectives
+  (`docs/training-objectives.md`).
 
 ## Consumers
 

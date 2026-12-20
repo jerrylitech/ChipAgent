@@ -2,10 +2,10 @@
 
 [English](README.md) | 中文
 
-**面向 RTL (Verilog / SystemVerilog) 代码模型的开源后训练管线。**
+**面向 RTL (Verilog / SystemVerilog) 代码模型的后训练管线。**
 
 ChipAgent 把开放 RTL 语料变成经过验证的代码模型：生命周期每一阶段都可由本仓库脚本复现，
-全开源技术栈，运维以 telemetry 为本。
+运维以 telemetry 为本。
 
 数据 -> 模型 -> 训练 -> 推理 -> Harness -> 评测 -> 运维
 
@@ -66,12 +66,12 @@ make test lint         # 纯 CPU 检查
 
 ## 参考文献
 
-- MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement —
-  [arXiv:2610.11959](https://arxiv.org/abs/2610.11959)。公开 RL 报告，引用于分组 agentic
-  评分、多层 reward-hacking 防御与异步 RL 拓扑（`docs/reward-design.zh.md`、
+- Xiaomi LLM-Core Team. "MiMo-V2.6: Scaling Reinforcement Learning Towards
+  Self-Improvement." arXiv:2610.11959 (2026)。引用于分组 agentic 评分、多层
+  reward-hacking 防御与异步 RL 拓扑（`docs/reward-design.zh.md`、
   `docs/distributed.zh.md`）。
-- MOPD — [arXiv:2601.02780](https://arxiv.org/abs/2601.02780)。引用于 on-policy 蒸馏目标
-  （`docs/training-objectives.zh.md`）。
+- Xiaomi LLM-Core Team. "MiMo-V2-Flash Technical Report." arXiv:2601.02780 (2026)。
+  引用于 MOPD（多教师 on-policy 蒸馏）目标（`docs/training-objectives.zh.md`）。
 
 ## 消费者
 
