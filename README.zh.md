@@ -57,6 +57,10 @@ make test lint         # 纯 CPU 检查
 - `docs/scale-and-units.zh.md` - 单位口径与各阶段体量目标
 - `docs/eda-semantic-delta.zh.md` - 开源 vs 商业 EDA 语义、适配器契约
 - `docs/ops-runbook.zh.md` - telemetry、SLO、留存、坏例挖掘、发布门
+- `docs/ic-task-taxonomy.zh.md` - 流程到任务方法与 DE/DV/DFT/SYN/STA/PD/K库/IP 目录
+- `docs/context-ontology.zh.md` - 本体、Context pack、Skill 注册表、Tool 契约
+- `docs/eval-signoff.zh.md` - coverage instrumentation 与开源流程 signoff 代理门
+- `docs/trajectory-schema.zh.md` - 含工程师修正的六段轨迹
 
 每篇文档均有英文版（同名去掉 `.zh`）。
 

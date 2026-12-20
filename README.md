@@ -59,6 +59,10 @@ PrimeTime / UVM simulators) are supported through the adapter contract in
 - `docs/scale-and-units.md` - units doctrine and per-stage volume targets
 - `docs/eda-semantic-delta.md` - open vs commercial EDA semantics, adapter contract
 - `docs/ops-runbook.md` - telemetry, SLOs, retention, bad-case mining, release gates
+- `docs/ic-task-taxonomy.md` - flow-to-task method and the DE/DV/DFT/SYN/STA/PD/K-lib/IP catalog
+- `docs/context-ontology.md` - ontology, context packs, skill registry, tool contracts
+- `docs/eval-signoff.md` - coverage instrumentation and the open-flow signoff proxy gate
+- `docs/trajectory-schema.md` - six-segment trajectories incl. engineer corrections
 
 Every doc has a Chinese counterpart (`*.zh.md`).
 

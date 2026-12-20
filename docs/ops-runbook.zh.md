@@ -51,3 +51,20 @@ GROUP BY 1, 2 ORDER BY n DESC;
 3. 发布 checkpoint + data card + model card；打 release tag；归档看板快照。
 4. 回滚 = 将 `serve/launch_vllm.sh` 的 MODEL 指回上一个注册 checkpoint；registry 保留最近
    三个晋升 checkpoint 及其 eval 报告。
+
+## EDA license 与项管集成
+
+- **License 类别**：每份 tool 契约携带 `open` 或 `commercial-queued`
+  （`docs/context-ontology.zh.md`）。开源工具（yosys、OpenSTA、Icarus、Verilator、cocotb）
+  免 license，是默认路径。
+- **Checkout 队列**：商业适配器经每池配额队列申请 license，等待有界；超时则 job 回落到
+  开源工具路径，并在 tool feedback 记 `license_fallback=true`。遥测：
+  `LicenseWaitSeconds`、`LicenseFallbackRate`；1 h 内回落率 > 5% 告警（容量或配额问题，
+  不是模型问题）。
+- **项目管理**：仅 webhook 契约——task created/updated/closed 事件映射到 trace store 的
+  task 行；issue 记录映射到本体 `issue_record`；工程师修正映射到轨迹
+  `engineer_corrections`（`docs/trajectory-schema.zh.md`）。不假设任何 PM 厂商；连接器
+  留桩，契约即交付物。
+- **Git 与数据平台**：release tag 钉死 checkpoint + data card + 漏斗 release；context pack
+  中的 `data_version` 是 Git、漏斗与 trace store 之间的 join key，任何晋升结果可追溯到
+  一个 commit 与一次数据 release。

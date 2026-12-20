@@ -52,3 +52,21 @@ gate rerun. This closes the loop from production behavior to data and training c
 3. Publish checkpoint + data card + model card; tag release; dashboard snapshot archived.
 4. Rollback = repoint `serve/launch_vllm.sh` MODEL to the previous registered checkpoint;
    registry keeps last three promoted checkpoints with their eval reports.
+
+## EDA license and project-management integration
+
+- **License classes**: every tool contract carries `open` or `commercial-queued`
+  (`docs/context-ontology.md`). Open tools (yosys, OpenSTA, Icarus, Verilator, cocotb) need
+  no license and are the default path.
+- **Checkout queue**: commercial adapters request a license through a per-pool quota queue
+  with a bounded wait; on timeout the job falls back to the open-tool path and records
+  `license_fallback=true` in tool feedback. Telemetry: `LicenseWaitSeconds`,
+  `LicenseFallbackRate`; alert when fallback rate > 5% over 1 h (capacity or quota problem,
+  not a model problem).
+- **Project management**: webhook contract only — task created/updated/closed events map to
+  trace-store task rows; issue records map to ontology `issue_record`; engineer corrections
+  map to trajectory `engineer_corrections` (`docs/trajectory-schema.md`). No PM vendor is
+  assumed; the connector is stubbed and the contract is the deliverable.
+- **Git and data platform**: release tags pin checkpoint + data card + funnel release;
+  `data_version` in the context pack is the join key between Git, the funnel and the trace
+  store, so any promoted result is traceable to one commit and one data release.
