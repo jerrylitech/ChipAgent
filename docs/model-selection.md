@@ -83,6 +83,9 @@ license-clean, which is why they are the default teachers.
 - OPD on/off and teacher swap: `make train-opd` vs `make train-grpo`; `OPD_TEACHER_MODEL`
   Pro <-> Qwen3-Coder-480B; `make opd-audit` measures the KL gap before committing compute.
 - Smoke profile for cheap real validation (above).
+- MoE router freeze during RL: reported stabilizer in the MiMo-V2.6 report
+  ([arXiv:2610.11959](https://arxiv.org/abs/2610.11959)); candidate ablation, not yet a
+  config knob.
 
 Selection is re-validated by the eval gate: any base or teacher swap must rerun `make eval`
 and beat the recorded baseline before promotion.

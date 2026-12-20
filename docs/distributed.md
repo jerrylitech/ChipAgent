@@ -109,3 +109,21 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,...,http://local
 
 Exact verl / vLLM parallelism keys are pinned at kickoff against the installed versions
 (same convention as `train/configs/opd.yaml`); the topology and sizing above are version-independent.
+
+## Public reference: MiMo-V2.6 RL infrastructure
+
+The public MiMo-V2.6 report ([arXiv:2610.11959](https://arxiv.org/abs/2610.11959)) describes
+the large-scale end of the same architecture family we use:
+
+- **Async RL at scale**: 1,568 samples and 2.7–3.7B tokens per step at up to 1M context,
+  with decoupled control/data planes and multi-framework rollout. Our Ray + verl + vLLM
+  split mirrors the decoupling (rollout pool vs trainer vs sandbox pool) at a few orders
+  of magnitude smaller; the sizing table above is our budget, not theirs.
+- **Unified trajectory representation**: one schema across rollout frameworks. Our
+  rollout records carry the same fields regardless of which simulator or teacher produced
+  them, which is what makes the funnel counters and bad-case mining comparable.
+- **Training-inference consistency**: the report treats logprob drift between rollout and
+  trainer as a first-class failure mode. Our counterpart is the OPD audit
+  (`make opd-audit`) plus version pinning at kickoff.
+
+We cite it as public prior art for the topology; none of our configs assume their scale.

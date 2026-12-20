@@ -75,5 +75,7 @@
 - OPD 开关与教师更换：`make train-opd` vs `make train-grpo`；`OPD_TEACHER_MODEL`
   Pro <-> Qwen3-Coder-480B；投入算力前先 `make opd-audit` 测 KL 差距。
 - smoke profile 用于廉价真实验证（见上）。
+- RL 期间冻结 MoE router：MiMo-V2.6 报告（[arXiv:2610.11959](https://arxiv.org/abs/2610.11959)）
+  报告的训练稳定器；候选消融，尚未成为配置旋钮。
 
 选型由 eval gate 复核：任何基座或教师更换必须重跑 `make eval` 并优于记录基线方可晋升。

@@ -105,3 +105,18 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,...,http://local
 
 verl / vLLM 的精确并行键在 kickoff 时按安装版本钉死（与 `train/configs/opd.yaml` 同一约定）；
 上面的拓扑与规模估算与版本无关。
+
+## 公开参考：MiMo-V2.6 RL 基础设施
+
+公开的 MiMo-V2.6 报告（[arXiv:2610.11959](https://arxiv.org/abs/2610.11959)）描述了我们
+所用架构家族的大规模一端：
+
+- **规模化异步 RL**：每 step 1,568 条样本、2.7–3.7B tokens，上下文至 1M；控制面/数据面
+  解耦，多框架 rollout。我们的 Ray + verl + vLLM 划分在小几个数量级的规模上镜像同一解耦
+  （rollout 池 vs trainer vs sandbox 池）；上面的规模表是我们的预算，不是他们的。
+- **统一轨迹表示**：跨 rollout 框架单一 schema。我们的 rollout 记录无论由哪个仿真器或
+  教师产生都携带相同字段，这正是漏斗计数与坏例挖掘可比较的前提。
+- **训推一致性**：报告把 rollout 与 trainer 之间的 logprob 漂移当作一等故障模式。我们的
+  对应物是 OPD 审计（`make opd-audit`）加 kickoff 版本钉死。
+
+我们将其作为拓扑的公开先行工作引用；所有配置均不假设他们的规模。

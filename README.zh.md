@@ -60,6 +60,15 @@ make test lint         # 纯 CPU 检查
 
 每篇文档均有英文版（同名去掉 `.zh`）。
 
+## 参考文献
+
+- MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement —
+  [arXiv:2610.11959](https://arxiv.org/abs/2610.11959)。公开 RL 报告，引用于分组 agentic
+  评分、多层 reward-hacking 防御与异步 RL 拓扑（`docs/reward-design.zh.md`、
+  `docs/distributed.zh.md`）。
+- MOPD — [arXiv:2601.02780](https://arxiv.org/abs/2601.02780)。引用于 on-policy 蒸馏目标
+  （`docs/training-objectives.zh.md`）。
+
 ## 消费者
 
 `consumers/pi-demo/` 展示第三方编程 Agent（Pi，MIT）把本服务当作普通 OpenAI-compatible

@@ -69,3 +69,21 @@ reward 均值/方差。
   前在 val split 上标定：reward 必须与 pass@k、PPA 质量单调同序；调整权重/目标直到满足。
 - 与 OPD 的交互：稠密教师 KL 加成在 `parse`、`elab`、`compile`、`disagree` 阶段被阻断，
   蒸馏绝不为畸形或 hacking 轨迹付费。
+
+## 公开参考：MiMo-V2.6 RL 报告
+
+公开的 MiMo-V2.6 报告（[arXiv:2610.11959](https://arxiv.org/abs/2610.11959)，
+"Scaling Reinforcement Learning Towards Self-Improvement"）记录了我们与之对齐的奖励实践，
+只是规模小得多：
+
+- **分组 agentic 评分。** MiMo 对 agentic 轨迹按组评分，而非单一标量裁判。我们的逐测试
+  双仿真器部分分是同一思想在 RTL 域的落地：reward 按验证单元分解，全组在不同阶段失败时
+  仍能产生可用的 advantage 信号。
+- **多层 reward-hacking 防御。** 报告叠加多层防御而非信任单一门控。我们的层次：stage 门
+  （`parse`/`elab`/`compile`）、双仿真器分歧封顶（0.2）、PPA 仅在 `sim_pass` 计入、OPD
+  加成在畸形阶段被阻断。
+- **RL 期间冻结 MoE router。** 报告将其列为训练稳定器。是我们 MoE 基座的候选消融
+  （`docs/model-selection.zh.md`），尚未成为配置旋钮。
+
+刻意保留的差异：PPA 关闭时不做 reward 重归一（原始权重，封顶 0.7）；不做异步 1M 上下文
+规模——我们的规模估算见 `docs/distributed.zh.md`。

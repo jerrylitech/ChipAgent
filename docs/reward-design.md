@@ -76,3 +76,22 @@ the stage label. The kanban bad-case tab clusters everything with
   pass@k and PPA quality monotonically; adjust weights/targets until it does.
 - OPD interaction: the dense teacher-KL bonus is blocked on `parse`, `elab`, `compile` and
   `disagree` stages, so distillation never pays for malformed or hacking trajectories.
+
+## Public reference: MiMo-V2.6 RL report
+
+The public MiMo-V2.6 report ([arXiv:2610.11959](https://arxiv.org/abs/2610.11959),
+"Scaling Reinforcement Learning Towards Self-Improvement") documents reward practices we
+align with, at our much smaller scale:
+
+- **Groupwise agentic grading.** MiMo grades agentic trajectories groupwise instead of a
+  single scalar judge. Our per-test dual-simulator partial credit is the same idea in the
+  RTL domain: the reward decomposes per verification unit, so a group that fails at
+  different stages still produces a usable advantage signal.
+- **Multi-layer reward-hacking defense.** The report stacks defenses rather than trusting
+  one gate. Ours: stage gates (`parse`/`elab`/`compile`), dual-simulator disagreement cap
+  (0.2), PPA only counted on `sim_pass`, and the OPD bonus blocked on malformed stages.
+- **MoE router freeze during RL.** Reported as a training stabilizer. Candidate ablation
+  for our MoE bases (`docs/model-selection.md`), not yet a config knob.
+
+Differences we keep deliberately: no reward renormalization when PPA is off (raw weights,
+cap 0.7), and no async 1M-context scale — our sizing lives in `docs/distributed.md`.

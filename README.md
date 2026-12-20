@@ -62,6 +62,15 @@ PrimeTime / UVM simulators) are supported through the adapter contract in
 
 Every doc has a Chinese counterpart (`*.zh.md`).
 
+## References
+
+- MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement —
+  [arXiv:2610.11959](https://arxiv.org/abs/2610.11959). Public RL report cited for
+  groupwise agentic grading, multi-layer reward-hacking defense and async RL topology
+  (`docs/reward-design.md`, `docs/distributed.md`).
+- MOPD — [arXiv:2601.02780](https://arxiv.org/abs/2601.02780). Cited for on-policy
+  distillation objectives (`docs/training-objectives.md`).
+
 ## Consumers
 
 `consumers/pi-demo/` shows a third-party coding agent (Pi, MIT) consuming the served endpoint

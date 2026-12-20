@@ -54,7 +54,8 @@
     .brand { display: flex; align-items: center; justify-self: start; gap: 12px; text-decoration: none; }
     .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--ink); color: var(--ink); font: 700 .82rem/1 "Consolas", monospace; }
     .brand strong { display: block; font-family: "Constantia", "Iowan Old Style", Georgia, serif; font-size: 1.18rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.2; }
-    .nav { display: flex; justify-content: center; gap: 34px; }
+    .nav { display: flex; justify-content: center; gap: 24px; }
+    @media (max-width: 1100px) { .nav { display: none; } }
     .nav a { position: relative; color: var(--ink); font-family: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", "SimSun", serif; font-size: .82rem; font-weight: 550; letter-spacing: 0; text-decoration: none; text-transform: none; }
     .nav a::after { position: absolute; right: 0; bottom: -7px; left: 0; height: 1px; content: ""; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 250ms ease; }
     .nav a:hover::after, .nav a:focus-visible::after, .nav a.is-active::after { transform: scaleX(1); transform-origin: left; }
@@ -158,11 +159,14 @@
         <span><strong>Jialiang Li's ChipAgent</strong></span>
       </a>
       <nav class="nav" aria-label="Project navigation">
-        <a href="#principles" data-en="Design" data-zh="设计">Design</a>
-        <a href="#pipeline" data-en="Pipeline" data-zh="后训练管线">Pipeline</a>
-        <a href="#tutorial" data-en="Tutorial" data-zh="教程">Tutorial</a>
-        <a href="#distributed" data-en="Distributed" data-zh="分布式">Distributed</a>
-        <a href="#faq" data-en="FAQ" data-zh="排查">FAQ</a>
+        <a href="#data" data-en="Data" data-zh="数据">Data</a>
+        <a href="#model" data-en="Model" data-zh="模型">Model</a>
+        <a href="#training" data-en="Training" data-zh="训练">Training</a>
+        <a href="#inference" data-en="Inference" data-zh="推理">Inference</a>
+        <a href="#harness" data-en="Harness" data-zh="Harness">Harness</a>
+        <a href="#eval" data-en="Eval" data-zh="评测">Eval</a>
+        <a href="#safety" data-en="Safety" data-zh="安全">Safety</a>
+        <a href="#ops" data-en="Ops" data-zh="运维">Ops</a>
       </nav>
       <div class="controls">
         <button class="control" type="button" data-language><span data-language-current="en">EN</span><span class="language-divider">/</span><span data-language-current="zh">中文</span></button>
@@ -222,43 +226,48 @@
         </div>
       </div>
       <div class="stages">
-        <article class="stage">
+        <article class="stage" id="data">
           <div class="stage-index">01 / DATA</div>
           <h3 data-en="Verified corpus funnel" data-zh="可验证语料漏斗">Verified corpus funnel</h3>
           <p data-en="Ingest, dedup, port alignment and dual-simulator self-equivalence; DuckDB funnel kanban." data-zh="ingest、去重、端口对齐与双仿真自等价；DuckDB 漏斗看板。">Ingest, dedup, port alignment and dual-simulator self-equivalence; DuckDB funnel kanban.</p>
         </article>
-        <article class="stage">
+        <article class="stage" id="model">
           <div class="stage-index">02 / MODELS</div>
           <h3 data-en="Open code base, distilled reasoning" data-zh="开源代码基座，蒸馏推理">Open code base, distilled reasoning</h3>
           <p data-en="MiMo-V2.6 Flash/Pro bases; Pro-to-Flash self-distillation plus frontier-teacher CoT and tool-use traces, sim-verified." data-zh="MiMo-V2.6 Flash/Pro 基座；Pro 到 Flash 自蒸馏，加 frontier 教师的 CoT 与工具使用链，经仿真验证。">MiMo-V2.6 Flash/Pro bases; Pro-to-Flash self-distillation plus frontier-teacher CoT and tool-use traces, sim-verified.</p>
         </article>
-        <article class="stage">
+        <article class="stage" id="training">
           <div class="stage-index">03 / TRAINING</div>
           <h3 data-en="Distillation and verifiable-reward RL" data-zh="蒸馏与可验证奖励 RL">Distillation and verifiable-reward RL</h3>
           <p data-en="verl FSDP: SFT mixture, rejection sampling, on-policy distillation (dense teacher KL), GRPO / DAPO with a progressive dense reward (syntax -> function -> PPA)." data-zh="verl FSDP：SFT 混合、拒绝采样、在线蒸馏（稠密教师 KL）、GRPO / DAPO 配递进稠密 reward（语法 -> 功能 -> PPA）。">verl FSDP: SFT mixture, rejection sampling, on-policy distillation (dense teacher KL), GRPO / DAPO with a progressive dense reward (syntax -> function -> PPA).</p>
         </article>
-        <article class="stage">
+        <article class="stage" id="inference">
           <div class="stage-index">04 / INFERENCE</div>
           <h3 data-en="One shared endpoint" data-zh="单一共享 endpoint">One shared endpoint</h3>
           <p data-en="vLLM OpenAI-compatible server shared by rollout, evaluation and consumers." data-zh="vLLM OpenAI-compatible 服务，rollout、评测与消费者共用。">vLLM OpenAI-compatible server shared by rollout, evaluation and consumers.</p>
         </article>
-        <article class="stage">
+        <article class="stage" id="harness">
           <div class="stage-index">05 / HARNESS</div>
           <h3 data-en="Standardized tools, open sandbox" data-zh="标准化工具，开源沙盒">Standardized tools, open sandbox</h3>
           <p data-en="Tool-call/return contract; Docker sandbox with Icarus, Verilator, cocotb, Yosys, OpenSTA." data-zh="tool-call/return 契约；Docker 沙盒含 Icarus、Verilator、cocotb、Yosys、OpenSTA。">Tool-call/return contract; Docker sandbox with Icarus, Verilator, cocotb, Yosys, OpenSTA.</p>
         </article>
-        <article class="stage">
+        <article class="stage" id="eval">
           <div class="stage-index">06 / EVAL</div>
           <h3 data-en="Gated benchmarks" data-zh="门控基准">Gated benchmarks</h3>
           <p data-en="VerilogEval, RTLLM, CVDP open split; pass@k reporter with failure attribution and regression gate." data-zh="VerilogEval、RTLLM、CVDP 开源 split；pass@k reporter 带失败归因与回归门。">VerilogEval, RTLLM, CVDP open split; pass@k reporter with failure attribution and regression gate.</p>
         </article>
-        <article class="stage">
-          <div class="stage-index">07 / OPERATIONS</div>
+        <article class="stage" id="safety">
+          <div class="stage-index">07 / SAFETY</div>
+          <h3 data-en="Reward-hacking and Trojan red team" data-zh="奖励黑客与木马红队">Reward-hacking and Trojan red team</h3>
+          <p data-en="Red teams hunt verifier loopholes and hardware-Trojan insertions in generated RTL; blue teams add equivalence checks and security-property assertions before release." data-zh="红队挖掘验证器漏洞与生成 RTL 中的硬件木马插入；蓝队在发布前补充等价性检查与安全属性断言。">Red teams hunt verifier loopholes and hardware-Trojan insertions in generated RTL; blue teams add equivalence checks and security-property assertions before release.</p>
+        </article>
+        <article class="stage" id="ops">
+          <div class="stage-index">08 / OPERATIONS</div>
           <h3 data-en="Telemetry-first ops" data-zh="telemetry 为本的运维">Telemetry-first ops</h3>
           <p data-en="OpenTelemetry, Prometheus, Grafana; trace-store bad-case mining feeds data rules." data-zh="OpenTelemetry、Prometheus、Grafana；trace store bad-case 挖掘回流数据规则。">OpenTelemetry, Prometheus, Grafana; trace-store bad-case mining feeds data rules.</p>
         </article>
         <article class="stage">
-          <div class="stage-index">08 / CONSUMERS</div>
+          <div class="stage-index">09 / CONSUMERS</div>
           <h3 data-en="Real agent workloads" data-zh="真实 agent 负载">Real agent workloads</h3>
           <p data-en="Pi (MIT) demo consumes the endpoint as an ordinary OpenAI-compatible provider." data-zh="Pi（MIT）演示把 endpoint 当作普通 OpenAI-compatible provider 消费。">Pi (MIT) demo consumes the endpoint as an ordinary OpenAI-compatible provider.</p>
         </article></div>
