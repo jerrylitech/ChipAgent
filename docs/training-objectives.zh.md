@@ -34,10 +34,10 @@ r_t     = logp_T(y_t | x, y_<t) - logp_S(y_t | x, y_<t)     # 反向 KL 的单�
 R       = w_out * R_gated(y) + w_kl * mean_t(r_t)           # OPD_W_OUT=1.0, OPD_W_KL=0.5
 ```
 
-`R_gated` 即递进稠密 reward（`train/reward.py`、`docs/reward-design.zh.md`）：语法 -> 功能 ->
+`R_gated` 即递进稠密 reward（`chipagent/train/reward.py`、`docs/reward-design.zh.md`）：语法 -> 功能 ->
 PPA，逐层连续部分分。`parse`、`elab`、`compile`、`disagree` 阶段只返回纯结果 reward、
 **不给 KL 加成**，因此畸形代码与双仿真分歧（reward-hacking 信号）绝不会被蒸馏项奖励。
-`train/configs/opd.yaml` 中 `kl_coef` 为 0：reward 内的教师 KL
+`chipagent/train/configs/opd.yaml` 中 `kl_coef` 为 0：reward 内的教师 KL
 取代参考模型 KL 惩罚。
 
 ## 教师选择
@@ -72,7 +72,7 @@ Pro 与 Flash 是同家族兄弟而非官方父子蒸馏血缘（见 `docs/model
 - 教师服务：Pro（42B 激活）约 16x H100，或 MXFP4 下 8x H100；Qwen3-Coder-480B（A35B）约
   8x H100。一轮 OPD 约 1-2k H100 小时；KL 路径不需要仿真器，故单位监督 token 成本低于
   RLVR；结果项仍支付门控验证成本。
-- `make opd-audit`（`python -m train.opd`）采样学生 rollout，测量对教师的平均反向 KL，写
+- `make opd-audit`（`python -m chipagent.train.on_policy_distillation`）采样学生 rollout，测量对教师的平均反向 KL，写
   `artifacts/opd/audit.parquet`。差距大 -> 值得跑 OPD；差距小 -> 直接进 RLVR。
 - 每条打分 rollout 产生 `opd` span（teacher、mean_reverse_kl、gate、reward）进入 trace
   store；KL 曲线与门通过率与其他 reward span 一样是看板/Alertmanager 输入
@@ -83,4 +83,4 @@ Pro 与 Flash 是同家族兄弟而非官方父子蒸馏血缘（见 `docs/model
 SFT / SFT+RFT / SFT+OPD / SFT+RL / SFT+OPD+RL，全部在同一数据、harness 与 eval gate 上。
 RL 行另做 reward 形状消融：递进稠密阶梯（默认）vs 稀疏二值门控 vs 关 PPA，同数据同预算
 （`docs/reward-design.zh.md`）。
-晋升规则不变：任何目标或教师更换必须重跑 `make eval` 并优于记录基线（`eval/reporter.py`）。
+晋升规则不变：任何目标或教师更换必须重跑 `make eval` 并优于记录基线（`chipagent/eval/pass_at_k_reporter.py`）。

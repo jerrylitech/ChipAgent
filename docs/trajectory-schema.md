@@ -28,7 +28,7 @@ outcome: {gate: sim_pass, s_syn: 1.0, s_fun: 0.8, s_ppa: null, coverage: {line: 
   here, which is how `docs/eval-signoff.md` results join the trajectory.
 - **engineer_corrections**: type in {fix, reject, redirect}; diff hash + rationale + role.
   Corrections are the highest-value training signal: accepted fixes become RFT candidates
-  via `data/build_rft.py`, rejects become negative rows, redirects revise the skill
+  via `chipagent/data/build_rejection_sampling_data.py`, rejects become negative rows, redirects revise the skill
   registry — routing rules that activate once the correction hook lands.
 - **outcome**: stage gate + reward components + coverage/signoff + promotion decision.
 
@@ -41,7 +41,7 @@ one to mine, because the reward alone would have called it success.
 
 ## Honest gaps
 
-Correction capture is a harness CLI contract (`accept-correction` on `harness/runner.py`);
+Correction capture is a harness CLI contract (`accept-correction` on `chipagent/harness/pass_at_k_runner.py`);
 the hook lands with the runner revision. Until then corrections enter through the kanban
 issue template, and tracker-side auto-ingestion remains the stubbed webhook in
 `docs/ops-runbook.md`, not a shipped connector.

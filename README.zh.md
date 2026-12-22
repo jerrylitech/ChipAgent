@@ -1,5 +1,7 @@
 # ChipAgent
 
+[![CI](https://github.com/jerrylitech/ChipAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/jerrylitech/ChipAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+
 [English](README.md) | 中文
 
 **面向 RTL (Verilog / SystemVerilog) 代码模型的后训练管线。**
@@ -11,17 +13,19 @@ ChipAgent 把开放 RTL 语料变成经过验证的代码模型：生命周期�
 
 | 阶段 | 模块 | 技术栈 |
 |---|---|---|
-| 数据 | `data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, 双仿真验证；Ray Data 分布式漏斗 |
+| 数据 | `chipagent/data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, 双仿真验证；Ray Data 分布式漏斗 |
 | 模型 | `docs/model-selection.zh.md` | MiMo-V2.6-Flash（迭代线）/ MiMo-V2.6-Pro（生产线），MIT 开源权重 |
-| 训练 | `train/` | verl（Ray + FSDP 多节点，Pro 线 Megatron TP/PP/EP）, SFT 混合, 拒绝采样, 在线蒸馏（OPD）, GRPO / DAPO, 递进稠密 reward（语法 -> 功能 -> PPA） |
-| 推理 | `serve/` | vLLM OpenAI-compatible 服务（TP / PP / DP + 专家并行，mp 或 ray executor），rollout / 评测 / 消费者共用 |
-| Harness | `harness/`, `sandbox/` | 自研最小 Python harness，Docker EDA 沙盒 (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
-| 评测 | `eval/` | VerilogEval, RTLLM, CVDP（开源 split），pass@k reporter 带失败归因 |
-| 运维 | `telemetry/`, `dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, 数据/评测看板, 发布门 |
+| 训练 | `chipagent/train/` | verl（Ray + FSDP 多节点，Pro 线 Megatron TP/PP/EP）, SFT 混合, 拒绝采样, 在线蒸馏（OPD）, GRPO / DAPO, 递进稠密 reward（语法 -> 功能 -> PPA） |
+| 推理 | `chipagent/serve/` | vLLM OpenAI-compatible 服务（TP / PP / DP + 专家并行，mp 或 ray executor），rollout / 评测 / 消费者共用 |
+| Harness | `chipagent/harness/`, `chipagent/sandbox/` | 自研最小 Python harness，Docker EDA 沙盒 (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
+| 评测 | `chipagent/eval/` | VerilogEval, RTLLM, CVDP（开源 split），pass@k reporter 带失败归因 |
+| 运维 | `chipagent/telemetry/`, `chipagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, 数据/评测看板, 发布门 |
 
 ## 快速开始
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 make sandbox-build     # 构建 EDA 沙盒镜像
 SANDBOX_REPLICAS=4 make sandbox-up   # 验证副本池
 make telemetry-up      # collector + prometheus + pushgateway + grafana
@@ -36,7 +40,7 @@ make train-opd         # 在线蒸馏：稠密教师 KL + 递进结果 reward
 make train-grpo        # verl GRPO 可验证奖励（2 节点）；train-grpo-pro：Megatron 8 节点
 make eval              # pass@k 套件 + reporter + 回归门
 make dashboard         # Streamlit 看板：数据漏斗、评测榜、坏例
-make test lint         # 纯 CPU 检查
+make test lint typecheck   # 纯 CPU 检查：lint、类型、单元测试
 ```
 
 带检查点与故障排查的逐步教程见 `docs/tutorial.zh.md` 与项目主页；集群拓扑与容量估算见
@@ -77,3 +81,8 @@ make test lint         # 纯 CPU 检查
 
 `consumers/pi-demo/` 展示第三方编程 Agent（Pi，MIT）把本服务当作普通 OpenAI-compatible
 provider 消费。harness 从不依赖它。
+
+## 许可证
+
+MIT——见 [LICENSE](LICENSE)。引用的模型权重各自保留其原有许可证
+（见 `docs/model-selection.zh.md`）。

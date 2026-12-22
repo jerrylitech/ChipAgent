@@ -29,15 +29,15 @@
 
 基座没有原生思考模式，因此蒸馏并混合三个视图：
 
-- **plain IFT**：spec -> RTL（`data/split.py`）。
+- **plain IFT**：spec -> RTL（`chipagent/data/split.py`）。
 - **CoT-IFT**：spec -> 思考链 + RTL，来自 frontier 推理教师（`COT_TEACHER_MODEL`，默认
   DeepSeek-R1-0528；smoke profile 用 Qwen3-32B 开 `enable_thinking`）；仅保留产出 RTL 通过
-  双仿真验证者（`data/build_sft_views.py`）。
+  双仿真验证者（`chipagent/data/build_sft_views.py`）。
 - **TIR-IFT**：spec -> 工具调用/返回轨迹 -> RTL，来自 coder 教师跑 harness agent loop；
   仅保留 episode 终止于 `sim_pass` 或 `ppa` stage 者。序列化为带 `assistant.tool_calls` 与 `tool`
   角色的 `messages`。
 
-`artifacts/sft/mixture/train.jsonl` 拼接三个视图；`train/configs/sft.yaml` 在混合集上训练。
+`artifacts/sft/mixture/train.jsonl` 拼接三个视图；`chipagent/train/configs/sft.yaml` 在混合集上训练。
 每个视图都向漏斗写入 kept/dropped 计数。
 
 ## 验证门（漏斗）
@@ -48,12 +48,12 @@
 4. align：基于解析器的 spec/RTL/TB 端口对齐；逐级报告 ok 率。
 5. verify：双仿真自等价（Icarus 4-state + Verilator 2-state）。仅当 TB 在参考 RTL 上于两个
    仿真器下均通过且判定一致时保留。
-6. split：分层 train/val/test。
+6. split：分层 chipagent/train/val/test。
 
-每阶段经 `data/funnel.py` 向 `artifacts/funnel.duckdb` 写 kept/dropped/token 计数；看板只从
+每阶段经 `chipagent/data/funnel_counters.py` 向 `artifacts/funnel.duckdb` 写 kept/dropped/token 计数；看板只从
 该表渲染漏斗，故公开数字可复算。
 
 ## PPA 约束
 
-`ppa.liberty` 指定 `sandbox/pdk/` 下的 liberty 文件（nangate45 / sky130）。`ppa.activity` 为
+`ppa.liberty` 指定 `chipagent/sandbox/pdk/` 下的 liberty 文件（nangate45 / sky130）。`ppa.activity` 为
 仿真产出的 SAIF/VCD 路径；缺 activity 时用静态默认值，reward 会记录所用模式。

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ChipAgent: an open-source post-training pipeline for RTL code models - distributed data funnel (Ray Data), distillation and verifiable-reward RL (verl), distributed vLLM inference, gated evaluation, telemetry-first operations, full tutorial.">
+  <meta name="description" content="ChipAgent: a production-grade factory for chip-code agents - sim-verified data funnel, distillation and verifiable-reward RL, distributed vLLM inference, standardized harness, gated evaluation, safety red team and telemetry-first operations. Repository documentation with code-level links.">
   <meta name="theme-color" content="#07111f">
   <title>ChipAgent</title>
   <script>
@@ -93,26 +93,35 @@
     .section { padding-block: clamp(64px, 8vw, 110px); border-top: 1px solid var(--line); }
     .section-head { margin-bottom: 38px; }
     .section-head h2 { font: 400 clamp(2.4rem, 4vw, 4.2rem)/1 Georgia, serif; letter-spacing: -.045em; }
-    .section-head p { max-width: 680px; margin: 12px 0 0; color: var(--muted); line-height: 1.7; }
-    .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-    .stage { min-height: 230px; padding: 25px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); }
-    .stage:nth-child(2), .stage:nth-child(5) { background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
-    .stage h3 { margin-top: 28px; font: 400 1.5rem/1.15 Georgia, serif; }
-    .stage p { margin: 14px 0 0; color: var(--muted); line-height: 1.65; }
+    .section-head p { max-width: 860px; margin: 12px 0 0; color: var(--muted); line-height: 1.7; }
     .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .principles article { min-height: 210px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
     .principles span { color: var(--accent); font: 650 .75rem/1 "Consolas", monospace; }
-    .principles h3 { margin-top: 42px; font: 400 1.45rem/1.2 Georgia, serif; }
+    .principles h3 { margin-top: 26px; font: 400 1.45rem/1.2 Georgia, serif; }
     .principles p { color: var(--muted); line-height: 1.65; }
-    .tut-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-    .tut-nav a { padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 600 .74rem/1 "Consolas", monospace; text-decoration: none; }
-    .tut-nav a:hover { color: var(--ink); border-color: var(--accent); }
+    .stage-section { padding: 40px 0 46px; border-top: 1px solid var(--line); }
+    .stage-section:first-of-type { border-top: 0; padding-top: 8px; }
+    .stage-section h3 { margin-top: 14px; font: 400 clamp(1.7rem, 2.4vw, 2.3rem)/1.2 Georgia, serif; letter-spacing: -.02em; }
+    .stage-lead { max-width: 920px; margin: 18px 0 0; font-size: 1.06rem; line-height: 1.8; }
+    .stage-body { max-width: 920px; margin: 14px 0 0; color: var(--muted); line-height: 1.78; }
+    .cite { color: var(--accent); font: 600 .76em/1.4 "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace; text-decoration: none; border-bottom: 1px dotted color-mix(in srgb, var(--accent) 55%, transparent); transition: border-color 160ms ease; }
+    .cite:hover { border-bottom-style: solid; }
+    .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+    .roles article { padding: 18px 20px; border: 1px solid var(--line); background: var(--panel); }
+    .roles article > span { color: var(--accent); font: 650 .68rem/1.4 "Consolas", monospace; letter-spacing: .12em; }
+    .roles p { margin: 10px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.7; }
+    .repo { margin-top: 22px; padding: 20px; border: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 4%, var(--panel)); }
+    .repo-label { color: var(--accent); font: 650 .7rem/1.4 "Consolas", monospace; letter-spacing: .12em; }
+    .repo-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .repo-links a { max-width: 100%; overflow-wrap: anywhere; padding: 5px 10px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 600 .74rem/1.4 "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace; text-decoration: none; transition: color 160ms ease, border-color 160ms ease; }
+    .repo-links a:hover { color: var(--ink); border-color: var(--accent); }
+    .repo-links a::after { margin-left: 6px; content: "↗"; color: var(--accent); }
     .tut-step { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-top: 1px solid var(--line); }
     .tut-step:first-of-type { border-top: 0; }
     .tut-index { color: var(--accent); font: 650 .8rem/1.5 "Consolas", monospace; letter-spacing: .1em; }
     .tut-step h3 { font: 400 1.35rem/1.25 Georgia, serif; }
     .tut-step p { margin: 10px 0 0; color: var(--muted); line-height: 1.7; }
-    .tut-step .check { color: var(--ink); font-size: .9rem; }
+    .check { margin: 14px 0 0; color: var(--ink); font-size: .9rem; line-height: 1.7; }
     .codeblock { position: relative; margin: 14px 0 0; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper-soft) 88%, black 5%); }
     :root[data-theme="dark"] .codeblock { background: rgba(3, 10, 20, .6); }
     .codeblock pre { margin: 0; padding: 16px 18px; overflow-x: auto; }
@@ -137,7 +146,7 @@
       html[lang="en"] .hero-title { font-size: clamp(2.55rem, 8.5vw, 3.8rem); }
       html[lang="zh"] .hero-title { font-size: clamp(3.2rem, 10.2vw, 5.1rem); line-height: 1.14; }
       .section-head { grid-template-columns: 1fr; gap: 10px; }
-      .stages, .principles { grid-template-columns: 1fr 1fr; }
+      .principles { grid-template-columns: 1fr 1fr; }
       .tut-step { grid-template-columns: 1fr; gap: 6px; }
     }
     @media (max-width: 560px) {
@@ -146,7 +155,7 @@
       html[lang="en"] .hero-title { font-size: clamp(2rem, 7.8vw, 3.05rem); line-height: 1.1; }
       html[lang="zh"] .hero-title { font-size: clamp(2.7rem, 10.8vw, 3.75rem); line-height: 1.16; }
       .hero-subtitle { margin-top: 26px; font-size: .94rem; }
-      .stages, .principles { grid-template-columns: 1fr; }
+      .principles, .roles { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
   </style>
@@ -181,10 +190,10 @@
         <h1 class="hero-title">
           <span data-en="Hi! I’m" data-zh="Hi！我是">Hi! I’m</span>
           <span class="hero-title-accent" data-en="Jialiang Li’s ChipAgent" data-zh="李嘉梁的ChipAgent">Jialiang Li’s ChipAgent</span>
-          <span data-en="An Open-Source RTL Post-Training" data-zh="一个开源的 RTL 后训练" data-break-before="后">An Open-Source RTL Post-Training</span>
-          <span class="hero-title-accent" data-en="Pipeline Engine" data-zh="管线引擎">Pipeline Engine</span>
+          <span data-en="A Production-Grade Factory" data-zh="一个芯片代码 Agent 的">A Production-Grade Factory</span>
+          <span class="hero-title-accent" data-en="for Chip-Code Agents" data-zh="生产级工厂">for Chip-Code Agents</span>
         </h1>
-        <p class="hero-subtitle" data-en="ChipAgent turns open RTL corpora into verified code models: a sim-verified data funnel on Ray Data, frontier-teacher distillation, verifiable-reward RL on verl, distributed vLLM inference, a standardized harness, gated evaluation and telemetry-first operations." data-zh="ChipAgent 把开放 RTL 语料变成经过验证的代码模型：Ray Data 上的仿真验证数据漏斗、frontier 教师蒸馏、verl 上的可验证奖励 RL、分布式 vLLM 推理、标准化 harness、门控评测，以及以 telemetry 为本的运维。">ChipAgent turns open RTL corpora into verified code models: a sim-verified data funnel on Ray Data, frontier-teacher distillation, verifiable-reward RL on verl, distributed vLLM inference, a standardized harness, gated evaluation and telemetry-first operations.</p>
+        <p class="hero-subtitle" data-en="ChipAgent teaches code models to write chip hardware code that actually works: every training example is proven by two simulators, every reward comes from real tools rather than a judge model, and every release must beat a recorded baseline. This page is the repository's documentation — each stage below links to the code and configs that implement it." data-zh="ChipAgent 教代码模型写出真正能用的芯片硬件代码：每条训练样例都经两个仿真器证明，每个奖励都来自真实工具而非裁判模型，每次发布都必须优于记录在案的基线。本页就是仓库的文档——下面每个阶段都链接到实现它的代码与配置。">ChipAgent teaches code models to write chip hardware code that actually works: every training example is proven by two simulators, every reward comes from real tools rather than a judge model, and every release must beat a recorded baseline. This page is the repository's documentation — each stage below links to the code and configs that implement it.</p>
         <div class="hero-actions">
           <a class="action primary" href="https://github.com/jerrylitech/ChipAgent" target="_blank" rel="noreferrer">
             <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7C5.7.7.7 5.7.7 12c0 5 3.3 9.2 7.8 10.7.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.5-1.5 7.8-5.7 7.8-10.7C23.3 5.7 18.3.7 12 .7z"/></svg><span>GitHub</span><span class="github-arrow" aria-hidden="true">↗</span>
@@ -193,138 +202,147 @@
       </div>
     </section>
 
-    <section class="section" id="principles">
+    <section class="section" id="design">
       <div class="section-head">
         <div>
-          <h2 data-en="Design" data-zh="设计">Design</h2>
-          <p data-en="A post-training pipeline is only as trustworthy as its verification, its stack and its observability." data-zh="后训练管线的可信度，取决于它的验证、技术栈与可观测性。">A post-training pipeline is only as trustworthy as its verification, its stack and its observability.</p>
+          <h2 data-en="System Design" data-zh="系统设计">System Design</h2>
+          <p data-en="A pretrained model can write text that looks like Verilog. Post-training is the work of turning “looks like” into “provably works”: teaching the model with feedback from real compilers and simulators instead of human grades. Three commitments shape every stage that follows." data-zh="预训练模型能写出看起来像 Verilog 的文本。后训练要做的是把「看起来像」变成「证明能用」：用真实编译器与仿真器的反馈来教模型，而不是靠人工打分。三条承诺贯穿后面的每个阶段。">A pretrained model can write text that looks like Verilog. Post-training is the work of turning “looks like” into “provably works”: teaching the model with feedback from real compilers and simulators instead of human grades. Three commitments shape every stage that follows.</p>
         </div>
       </div>
       <div class="principles">
         <article>
           <span>01</span>
           <h3 data-en="Verification is the reward" data-zh="验证即奖励">Verification is the reward</h3>
-          <p data-en="A progressive syntax-function-PPA ladder with continuous partial credit; dual-simulator disagreement is never rewarded beyond syntax." data-zh="语法-功能-PPA 逐层递进、层内连续部分分；双仿真分歧绝不拿到语法层以上的奖励。">A progressive syntax-function-PPA ladder with continuous partial credit; dual-simulator disagreement is never rewarded beyond syntax.</p>
+          <p data-en="Humans cannot grade millions of samples, and a learned judge model can be fooled. So every training signal comes from running the code: does it parse (syntax), does it behave correctly (function), is it small / fast / low-power (PPA)? A progressive ladder gives continuous partial credit inside each layer, so two imperfect answers still rank — the learning signal never dies. Dual-simulator disagreement is never rewarded beyond syntax." data-zh="人不可能给几百万条样本打分，而学出来的裁判模型会被骗。所以每个训练信号都来自真正运行代码：能否解析（语法）、行为是否正确（功能）、是否更小更快更省电（PPA）。递进阶梯在每层内给连续部分分，两条不完美的答案也能排序——学习信号永不消失。双仿真分歧绝不拿到语法层以上的奖励。">Humans cannot grade millions of samples, and a learned judge model can be fooled. So every training signal comes from running the code: does it parse (syntax), does it behave correctly (function), is it small / fast / low-power (PPA)? A progressive ladder gives continuous partial credit inside each layer, so two imperfect answers still rank — the learning signal never dies. Dual-simulator disagreement is never rewarded beyond syntax.</p>
         </article>
         <article>
           <span>02</span>
-          <h3 data-en="Fully open stack" data-zh="全开源技术栈">Fully open stack</h3>
-          <p data-en="No commercial EDA license required; commercial tools plug in through an adapter contract." data-zh="不需要商业 EDA license；商业工具经适配器契约接入。">No commercial EDA license required; commercial tools plug in through an adapter contract.</p>
+          <h3 data-en="Open stack, adapter contract" data-zh="开放技术栈，适配器契约">Open stack, adapter contract</h3>
+          <p data-en="No commercial EDA license is required to reproduce any stage: Icarus, Verilator, cocotb, Yosys and OpenSTA do the verification. Every tool sits behind the same HTTP contract, so commercial tools plug in through an adapter without touching training code. Single-node scripts remain the smoke profile of every distributed path." data-zh="复现任何阶段都不需要商业 EDA license：Icarus、Verilator、cocotb、Yosys、OpenSTA 完成验证。每个工具都在同一份 HTTP 契约后面，商业工具经适配器接入，不碰训练代码。单机脚本保留为每条分布式路径的 smoke profile。">No commercial EDA license is required to reproduce any stage: Icarus, Verilator, cocotb, Yosys and OpenSTA do the verification. Every tool sits behind the same HTTP contract, so commercial tools plug in through an adapter without touching training code. Single-node scripts remain the smoke profile of every distributed path.</p>
         </article>
         <article>
           <span>03</span>
           <h3 data-en="Telemetry-first operations" data-zh="telemetry 为本的运维">Telemetry-first operations</h3>
-          <p data-en="Every rollout is a span tree; bad-case mining feeds data rules and regression tests." data-zh="每条 rollout 都是一棵 span 树；bad-case 挖掘回流数据规则与回归测试。">Every rollout is a span tree; bad-case mining feeds data rules and regression tests.</p>
-        </article></div>
-    </section>
-
-    <section class="section" id="pipeline">
-      <div class="section-head">
-        <div>
-          <h2 data-en="Post-training pipeline" data-zh="后训练管线">Post-training pipeline</h2>
-          <p data-en="The ChipAgent engine: every lifecycle stage reproducible from scripts, fully open-source stack, telemetry-first operations. No commercial EDA license required." data-zh="ChipAgent 引擎：生命周期每一阶段都可由脚本复现，全开源技术栈，运维以 telemetry 为本。不需要任何商业 EDA license。">The ChipAgent engine: every lifecycle stage reproducible from scripts, fully open-source stack, telemetry-first operations. No commercial EDA license required.</p>
-        </div>
+          <p data-en="You cannot debug reinforcement learning you cannot see. Every rollout is a span tree, every sandbox gate a counter, and the observability stack starts before the first training run. Bad-case mining turns production failures into data rules and regression tests — the loop that keeps the system improving after release." data-zh="看不见的强化学习无法调试。每条 rollout 是一棵 span 树，每个沙盒门是一个 counter，可观测栈在第一次训练之前就启动。坏例挖掘把生产失败变成数据规则与回归测试——这个闭环让系统在发布之后持续变好。">You cannot debug reinforcement learning you cannot see. Every rollout is a span tree, every sandbox gate a counter, and the observability stack starts before the first training run. Bad-case mining turns production failures into data rules and regression tests — the loop that keeps the system improving after release.</p>
+        </article>
       </div>
-      <div class="stages">
-        <article class="stage" id="data">
-          <div class="stage-index">01 / DATA</div>
-          <h3 data-en="Verified corpus funnel" data-zh="可验证语料漏斗">Verified corpus funnel</h3>
-          <p data-en="Ingest, dedup, port alignment and dual-simulator self-equivalence; DuckDB funnel kanban." data-zh="ingest、去重、端口对齐与双仿真自等价；DuckDB 漏斗看板。">Ingest, dedup, port alignment and dual-simulator self-equivalence; DuckDB funnel kanban.</p>
-        </article>
-        <article class="stage" id="model">
-          <div class="stage-index">02 / MODELS</div>
-          <h3 data-en="Open code base, distilled reasoning" data-zh="开源代码基座，蒸馏推理">Open code base, distilled reasoning</h3>
-          <p data-en="MiMo-V2.6 Flash/Pro bases; Pro-to-Flash self-distillation plus frontier-teacher CoT and tool-use traces, sim-verified." data-zh="MiMo-V2.6 Flash/Pro 基座；Pro 到 Flash 自蒸馏，加 frontier 教师的 CoT 与工具使用链，经仿真验证。">MiMo-V2.6 Flash/Pro bases; Pro-to-Flash self-distillation plus frontier-teacher CoT and tool-use traces, sim-verified.</p>
-        </article>
-        <article class="stage" id="training">
-          <div class="stage-index">03 / TRAINING</div>
-          <h3 data-en="Distillation and verifiable-reward RL" data-zh="蒸馏与可验证奖励 RL">Distillation and verifiable-reward RL</h3>
-          <p data-en="verl FSDP: SFT mixture, rejection sampling, on-policy distillation (dense teacher KL), GRPO / DAPO with a progressive dense reward (syntax -> function -> PPA)." data-zh="verl FSDP：SFT 混合、拒绝采样、在线蒸馏（稠密教师 KL）、GRPO / DAPO 配递进稠密 reward（语法 -> 功能 -> PPA）。">verl FSDP: SFT mixture, rejection sampling, on-policy distillation (dense teacher KL), GRPO / DAPO with a progressive dense reward (syntax -> function -> PPA).</p>
-        </article>
-        <article class="stage" id="inference">
-          <div class="stage-index">04 / INFERENCE</div>
-          <h3 data-en="One shared endpoint" data-zh="单一共享 endpoint">One shared endpoint</h3>
-          <p data-en="vLLM OpenAI-compatible server shared by rollout, evaluation and consumers." data-zh="vLLM OpenAI-compatible 服务，rollout、评测与消费者共用。">vLLM OpenAI-compatible server shared by rollout, evaluation and consumers.</p>
-        </article>
-        <article class="stage" id="harness">
-          <div class="stage-index">05 / HARNESS</div>
-          <h3 data-en="Standardized tools, open sandbox" data-zh="标准化工具，开源沙盒">Standardized tools, open sandbox</h3>
-          <p data-en="Tool-call/return contract; Docker sandbox with Icarus, Verilator, cocotb, Yosys, OpenSTA." data-zh="tool-call/return 契约；Docker 沙盒含 Icarus、Verilator、cocotb、Yosys、OpenSTA。">Tool-call/return contract; Docker sandbox with Icarus, Verilator, cocotb, Yosys, OpenSTA.</p>
-        </article>
-        <article class="stage" id="eval">
-          <div class="stage-index">06 / EVAL</div>
-          <h3 data-en="Gated benchmarks" data-zh="门控基准">Gated benchmarks</h3>
-          <p data-en="VerilogEval, RTLLM, CVDP open split; pass@k reporter with failure attribution and regression gate." data-zh="VerilogEval、RTLLM、CVDP 开源 split；pass@k reporter 带失败归因与回归门。">VerilogEval, RTLLM, CVDP open split; pass@k reporter with failure attribution and regression gate.</p>
-        </article>
-        <article class="stage" id="safety">
-          <div class="stage-index">07 / SAFETY</div>
-          <h3 data-en="Reward-hacking and Trojan red team" data-zh="奖励黑客与木马红队">Reward-hacking and Trojan red team</h3>
-          <p data-en="Red teams hunt verifier loopholes and hardware-Trojan insertions in generated RTL; blue teams add equivalence checks and security-property assertions before release." data-zh="红队挖掘验证器漏洞与生成 RTL 中的硬件木马插入；蓝队在发布前补充等价性检查与安全属性断言。">Red teams hunt verifier loopholes and hardware-Trojan insertions in generated RTL; blue teams add equivalence checks and security-property assertions before release.</p>
-        </article>
-        <article class="stage" id="ops">
-          <div class="stage-index">08 / OPERATIONS</div>
-          <h3 data-en="Telemetry-first ops" data-zh="telemetry 为本的运维">Telemetry-first ops</h3>
-          <p data-en="OpenTelemetry, Prometheus, Grafana; trace-store bad-case mining feeds data rules." data-zh="OpenTelemetry、Prometheus、Grafana；trace store bad-case 挖掘回流数据规则。">OpenTelemetry, Prometheus, Grafana; trace-store bad-case mining feeds data rules.</p>
-        </article>
-        <article class="stage">
-          <div class="stage-index">09 / CONSUMERS</div>
-          <h3 data-en="Real agent workloads" data-zh="真实 agent 负载">Real agent workloads</h3>
-          <p data-en="Pi (MIT) demo consumes the endpoint as an ordinary OpenAI-compatible provider." data-zh="Pi（MIT）演示把 endpoint 当作普通 OpenAI-compatible provider 消费。">Pi (MIT) demo consumes the endpoint as an ordinary OpenAI-compatible provider.</p>
-        </article></div>
-    </section>
-    <section class="section" id="tutorial">
-      <div class="section-head">
-        <div>
-          <h2 data-en="Tutorial" data-zh="教程">Tutorial</h2>
-          <p data-en="From a fresh clone to a production RL run, in order. Each step lists the command, the artifact it produces, and the check before moving on. Full version: docs/tutorial.md." data-zh="从全新 clone 到生产 RL run，按顺序走。每步给出命令、产物与进入下一步前的检查。完整版见 docs/tutorial.zh.md。">From a fresh clone to a production RL run, in order. Each step lists the command, the artifact it produces, and the check before moving on. Full version: docs/tutorial.md.</p>
-        </div>
-      </div>
-      <nav class="tut-nav" aria-label="Tutorial steps">
-        <a href="#t0">00</a><a href="#t1">01</a><a href="#t2">02</a><a href="#t3">03</a><a href="#t4">04</a><a href="#t5">05</a><a href="#t6">06</a><a href="#t7">07</a><a href="#t8">08</a><a href="#t9">09</a><a href="#t10">10</a>
-      </nav>
-
-      <article class="tut-step" id="t0">
-        <div class="tut-index">00</div>
-        <div>
-          <h3 data-en="Prerequisites and hardware profiles" data-zh="前置条件与硬件 profile">Prerequisites and hardware profiles</h3>
-          <p data-en="Python 3.12+, Docker compose v2, git. Smoke profile: one node with 1-8 GPUs (24 GB+). Production: Flash line 2 nodes x 8 H100-80G, Pro line 8 nodes x 8 H100-80G, a Ray cluster and a sandbox replica pool. PPA needs liberty files under sandbox/pdk/ (Nangate45 / sky130); without them run with REWARD_USE_PPA=0." data-zh="Python 3.12+、Docker compose v2、git。Smoke profile：单节点 1-8 卡（24 GB+）。生产：Flash 线 2 节点 x 8 H100-80G，Pro 线 8 节点 x 8 H100-80G，Ray 集群与沙盒副本池。PPA 需要 sandbox/pdk/ 下的 liberty（Nangate45 / sky130）；缺文件时用 REWARD_USE_PPA=0 运行。">Python 3.12+, Docker compose v2, git. Smoke profile: one node with 1-8 GPUs (24 GB+). Production: Flash line 2 nodes x 8 H100-80G, Pro line 8 nodes x 8 H100-80G, a Ray cluster and a sandbox replica pool. PPA needs liberty files under sandbox/pdk/ (Nangate45 / sky130); without them run with REWARD_USE_PPA=0.</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>git clone https://github.com/jerrylitech/ChipAgent.git &amp;&amp; cd ChipAgent
+      <div class="codeblock"><pre><code>Ray cluster (KubeRay / bare metal)
+  head: GCS + dashboard + job driver        gpu workers: verl actor / ref / rollout
+  cpu workers: Ray Data funnel              |
+                                            |  weight sync (verl native)
+sandbox pool  &lt;-- HTTP fan-out -------------+------------------&gt;  vLLM student (TP/PP/DP+EP)
+N x chipagent/sim                           |                     ray backend if multi-node
+Icarus / Verilator / cocotb / Yosys / STA   +-- OPD logprobs --&gt;  vLLM teacher (:8001)
+telemetry: OTel -&gt; Prometheus / Grafana; traces -&gt; Parquet; pushgateway (train)</code></pre></div>
+      <p class="stage-body"><span data-en="Data runs on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool — each stage scales on its own axis, detailed inside that stage below. " data-zh="数据用 Ray Data，训练用 verl（Ray + FSDP / Megatron），推理用 vLLM（TP / PP / DP / EP），验证用沙盒副本池——每个阶段沿自己的轴扩缩，细节在下面对应阶段内。">Data runs on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool — each stage scales on its own axis, detailed inside that stage below. </span><a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noreferrer" data-en="(verl / HybridFlow, arXiv:2409.19256) " data-zh="（verl / HybridFlow，arXiv:2409.19256）">(verl / HybridFlow, arXiv:2409.19256) </a><span data-en="Configs are plan artifacts: exact trainer keys are pinned at kickoff. What runs today on any CPU: lint, type checks and the unit tests for the reward ladder, OPD math and trajectory schema." data-zh="配置是计划产物：确切 trainer key 在启动时钉住。今天在任何 CPU 上能跑的：lint、类型检查，以及 reward 阶梯、OPD 数学与轨迹 schema 的单元测试。">Configs are plan artifacts: exact trainer keys are pinned at kickoff. What runs today on any CPU: lint, type checks and the unit tests for the reward ladder, OPD math and trajectory schema.</span></p>
+      <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>git clone https://github.com/jerrylitech/ChipAgent.git &amp;&amp; cd ChipAgent
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e ".[dev]"
 make test   # pure unit tests: reward ladder, OPD math, schema; no GPU, no network</code></pre></div>
-        </div>
-      </article>
+      <p class="check" data-en="Prerequisites: Python 3.12+, Docker compose v2, git. Smoke profile: one node with 1–8 GPUs (24 GB+). Production: Flash line 2 nodes × 8 H100-80G, Pro line 8 nodes × 8 H100-80G, a Ray cluster and a sandbox replica pool. Full walkthrough: docs/tutorial.md." data-zh="前置条件：Python 3.12+、Docker compose v2、git。Smoke profile：单节点 1–8 卡（24 GB+）。生产：Flash 线 2 节点 × 8 H100-80G，Pro 线 8 节点 × 8 H100-80G，Ray 集群与沙盒副本池。完整教程：docs/tutorial.zh.md。">Prerequisites: Python 3.12+, Docker compose v2, git. Smoke profile: one node with 1–8 GPUs (24 GB+). Production: Flash line 2 nodes × 8 H100-80G, Pro line 8 nodes × 8 H100-80G, a Ray cluster and a sandbox replica pool. Full walkthrough: docs/tutorial.md.</p>
+    </section>
 
-      <article class="tut-step" id="t1">
-        <div class="tut-index">01</div>
+    <section class="section" id="implementation">
+      <div class="section-head">
         <div>
-          <h3 data-en="Sandbox: build and scale the verification pool" data-zh="沙盒：构建并扩缩验证池">Sandbox: build and scale the verification pool</h3>
-          <p data-en="Verification is the throughput bottleneck of both the data funnel and RL rollout, so it scales horizontally and independently of the GPUs. Each replica is one Docker container with Icarus, Verilator, cocotb, Yosys and OpenSTA." data-zh="验证是数据漏斗与 RL rollout 共同的吞吐瓶颈，因此独立于 GPU 水平扩缩。每个副本是一个含 Icarus、Verilator、cocotb、Yosys、OpenSTA 的 Docker 容器。">Verification is the throughput bottleneck of both the data funnel and RL rollout, so it scales horizontally and independently of the GPUs. Each replica is one Docker container with Icarus, Verilator, cocotb, Yosys and OpenSTA.</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make sandbox-build                  # chipagent/sim:0.1
-SANDBOX_REPLICAS=4 make sandbox-up  # host ports 8080-8083, metrics 9110-9113
-curl -s localhost:8080/healthz      # {"ok":true}
-export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost:8082,http://localhost:8083</code></pre></div>
-          <p class="check" data-en="Check: POST /compile with a trivial module returns ok=true plus parse_ok / elab_ok diagnostics — the syntax layer of the reward ladder reads those fields." data-zh="检查：用一个简单模块 POST /compile，返回 ok=true 及 parse_ok / elab_ok 诊断——reward 阶梯的语法层就读这些字段。">Check: POST /compile with a trivial module returns ok=true plus parse_ok / elab_ok diagnostics — the syntax layer of the reward ladder reads those fields.</p>
+          <h2 data-en="System Implementation" data-zh="系统实现">System Implementation</h2>
+          <p data-en="Eight stages, safety before ops. Each stage states the core problem it solves, what humans own, where AI participates, the key design judgments and the expected outcome — then links to the repository files that implement it. Nothing ships until the safety playbook passes and the eval gate beats the baseline." data-zh="八个阶段，安全在运维之前。每个阶段讲清它解决的核心问题、人负责什么、AI 参与哪些环节、关键设计判断与期望结果——然后链接到实现它的仓库文件。安全 playbook 不过、评测门不优于基线，就不发布。">Eight stages, safety before ops. Each stage states the core problem it solves, what humans own, where AI participates, the key design judgments and the expected outcome — then links to the repository files that implement it. Nothing ships until the safety playbook passes and the eval gate beats the baseline.</p>
         </div>
-      </article>
+      </div>
 
-      <article class="tut-step" id="t2">
-        <div class="tut-index">02</div>
-        <div>
-          <h3 data-en="Telemetry before training" data-zh="先起遥测再训练">Telemetry before training</h3>
-          <p data-en="Every rollout is a span tree; every sandbox gate is a counter. Bring the observability stack up first so the first training run is already observable." data-zh="每条 rollout 是一棵 span 树，每个沙盒门是一个 counter。先把可观测栈起起来，第一次训练就天然可观测。">Every rollout is a span tree; every sandbox gate is a counter. Bring the observability stack up first so the first training run is already observable.</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make telemetry-up
-# collector :4318  Prometheus :9090  pushgateway :9091  Grafana :3000 (admin/admin)
-curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[].health'</code></pre></div>
-          <p class="check" data-en="Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (telemetry/alerts.yml)." data-zh="检查：Grafana dashboard 'chipagent' 可打开；告警覆盖 sim p95、超时率、双仿真分歧、rollout 吞吐（telemetry/alerts.yml）。">Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (telemetry/alerts.yml).</p>
+      <article class="stage-section" id="data">
+        <div class="stage-index">01 / DATA</div>
+        <h3 data-en="Verified corpus funnel" data-zh="可验证语料漏斗">Verified corpus funnel</h3>
+        <p class="stage-lead" data-en="A model learns whatever its examples teach. Public RTL corpora are full of duplicates, code that never compiled, and testbenches wired to the wrong ports — train on those and the model learns to produce plausible-looking garbage. This stage is a funnel that only lets an example through after real tools have proven it works." data-zh="模型从样例里学到什么，样例就教什么。公开 RTL 语料里满是重复、从未编译通过的代码、以及接错端口的 testbench——拿这些训练，模型学会的是生成看起来像样的垃圾。这一阶段是一个漏斗：只有被真实工具证明可用的样例才能通过。">A model learns whatever its examples teach. Public RTL corpora are full of duplicates, code that never compiled, and testbenches wired to the wrong ports — train on those and the model learns to produce plausible-looking garbage. This stage is a funnel that only lets an example through after real tools have proven it works.</p>
+        <p class="stage-body" data-en="The funnel runs ingest → normalize → dedup → annotate → port alignment → dual-simulator self-equivalence. Normalization separates design from testbench and fixes formatting. Near-duplicate removal matters twice: duplicates waste compute, and they leak evaluation answers into training. Port alignment checks that the testbench actually drives the design's real ports — a mismatched testbench “passes” while testing nothing. Self-equivalence then runs the same design and testbench in both Icarus Verilog and Verilator: if the two simulators disagree, the example is ambiguous, so it is quarantined, never trained on." data-zh="漏斗依次执行 ingest → normalize → dedup → annotate → 端口对齐 → 双仿真自等价。规范化把设计与 testbench 分离并统一格式。近重去除有两重意义：重复浪费算力，还会把评测答案泄漏进训练。端口对齐检查 testbench 是否真的驱动设计的实际端口——接错的 testbench 会「通过」，但其实什么都没测。自等价再把同一份设计与 testbench 放进 Icarus Verilog 和 Verilator 各跑一遍：两个仿真器若分歧，说明样例本身有歧义，隔离，绝不训练。">The funnel runs ingest → normalize → dedup → annotate → port alignment → dual-simulator self-equivalence. Normalization separates design from testbench and fixes formatting. Near-duplicate removal matters twice: duplicates waste compute, and they leak evaluation answers into training. Port alignment checks that the testbench actually drives the design's real ports — a mismatched testbench “passes” while testing nothing. Self-equivalence then runs the same design and testbench in both Icarus Verilog and Verilator: if the two simulators disagree, the example is ambiguous, so it is quarantined, never trained on.</p>
+        <p class="stage-body" data-en="At production scale the same funnel runs on Ray Data: each stage is a map_batches operator with its own concurrency, because verification is sandbox-bound while dedup is memory-bound. A shared DedupIndex actor keeps one global near-duplicate view; a Stats actor aggregates kept/dropped counters into a DuckDB kanban. Smoke and production write the same artifacts/verified.jsonl contract, so a laptop run and a cluster run are directly comparable. Funnel throughput = min(teacher API, replicas × in-flight / sim p95)." data-zh="生产规模下同一漏斗跑在 Ray Data 上：每个 stage 是一个 map_batches 算子、各自并发，因为验证受限于沙盒而去重受限于内存。共享 DedupIndex actor 保持全局单一近重视图；Stats actor 把 kept/dropped 计数汇总进 DuckDB 看板。单机与生产写同一份 artifacts/verified.jsonl 契约，笔记本跑与集群跑可直接对比。漏斗吞吐 = min(教师 API, 副本数 × 在途请求 / sim p95)。">At production scale the same funnel runs on Ray Data: each stage is a map_batches operator with its own concurrency, because verification is sandbox-bound while dedup is memory-bound. A shared DedupIndex actor keeps one global near-duplicate view; a Stats actor aggregates kept/dropped counters into a DuckDB kanban. Smoke and production write the same artifacts/verified.jsonl contract, so a laptop run and a cluster run are directly comparable. Funnel throughput = min(teacher API, replicas × in-flight / sim p95).</p>
+          <p class="stage-body"><span data-en="The contract is one JSONL record per sample — everything both training paradigms need lives in this schema, and every downstream view is generated from it:" data-zh="契约是每条样本一行 JSONL——两种训练范式所需的一切都在这份 schema 里，所有下游视图都由它生成：">The contract is one JSONL record per sample — everything both training paradigms need lives in this schema, and every downstream view is generated from it:</span></p>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# artifacts/verified.jsonl - one JSON record per line (docs/data-spec.md)
+{
+  &quot;id&quot;: &quot;org/dataset:42&quot;,        # stable id, independent of content edits
+  &quot;source&quot;: &quot;org/dataset&quot;,       # origin dataset / repo, license-audited
+  &quot;spec&quot;: &quot;...&quot;,                 # design spec, reverse-generated by the teacher
+  &quot;rtl&quot;: &quot;...&quot;,                  # reference (golden) RTL
+  &quot;tb&quot;: &quot;...&quot;,                   # black-box testbench, forward-generated
+  &quot;tb_kind&quot;: &quot;cocotb&quot;,           # cocotb = executable | uvm = generation track
+  &quot;port_meta&quot;: [                 # parsed ports; strict spec / RTL / TB alignment
+    { &quot;name&quot;: &quot;clk&quot;, &quot;direction&quot;: &quot;input&quot;, &quot;width&quot;: &quot;1&quot; }
+  ],
+  &quot;cot_teacher&quot;: &quot;...&quot;,          # teacher CoT from spec        (RFT line)
+  &quot;rtl_teacher&quot;: &quot;...&quot;,          # teacher RTL matching the CoT (RFT line)
+  &quot;is_filtered&quot;: true,           # RFT verdict: kept only if sim-verified
+  &quot;ppa&quot;: {                       # targets for the PPA reward layer
+    &quot;clock_ns&quot;: 10, &quot;liberty&quot;: &quot;nangate45&quot;, &quot;activity&quot;: &quot;sim.saif&quot;,
+    &quot;area_um2&quot;: 1200, &quot;power_mw&quot;: 0.8
+  }
+}
+# derived views, generated from the filtered pool, never hand-edited:
+#   SFT -&gt; messages: plain IFT / CoT-IFT / TIR-IFT mixture
+#   RL  -&gt; verl Parquet: data_source, prompt, ability, reward_model, extra_info" data-zh="# artifacts/verified.jsonl——每条样本一行 JSON 记录（docs/data-spec.zh.md）
+{
+  &quot;id&quot;: &quot;org/dataset:42&quot;,        # 稳定 id，与内容编辑无关
+  &quot;source&quot;: &quot;org/dataset&quot;,       # 来源数据集 / 仓库，经 license 审计
+  &quot;spec&quot;: &quot;...&quot;,                 # 设计规格，由教师反向生成
+  &quot;rtl&quot;: &quot;...&quot;,                  # 参考（golden）RTL
+  &quot;tb&quot;: &quot;...&quot;,                   # 黑盒 testbench，正向生成
+  &quot;tb_kind&quot;: &quot;cocotb&quot;,           # cocotb = 可执行 | uvm = 仅生成赛道
+  &quot;port_meta&quot;: [                 # 解析出的端口；spec / RTL / TB 严格对齐
+    { &quot;name&quot;: &quot;clk&quot;, &quot;direction&quot;: &quot;input&quot;, &quot;width&quot;: &quot;1&quot; }
+  ],
+  &quot;cot_teacher&quot;: &quot;...&quot;,          # 教师从 spec 出发的思维链     （RFT 线）
+  &quot;rtl_teacher&quot;: &quot;...&quot;,          # 与思维链匹配的教师 RTL     （RFT 线）
+  &quot;is_filtered&quot;: true,           # RFT 判定：仅仿真验证通过才保留
+  &quot;ppa&quot;: {                       # PPA 奖励层的目标值
+    &quot;clock_ns&quot;: 10, &quot;liberty&quot;: &quot;nangate45&quot;, &quot;activity&quot;: &quot;sim.saif&quot;,
+    &quot;area_um2&quot;: 1200, &quot;power_mw&quot;: 0.8
+  }
+}
+# 派生视图由过滤后的池生成，绝不手改：
+#   SFT -&gt; messages：plain IFT / CoT-IFT / TIR-IFT 混合
+#   RL  -&gt; verl Parquet：data_source、prompt、ability、reward_model、extra_info"># artifacts/verified.jsonl - one JSON record per line (docs/data-spec.md)
+{
+  "id": "org/dataset:42",        # stable id, independent of content edits
+  "source": "org/dataset",       # origin dataset / repo, license-audited
+  "spec": "...",                 # design spec, reverse-generated by the teacher
+  "rtl": "...",                  # reference (golden) RTL
+  "tb": "...",                   # black-box testbench, forward-generated
+  "tb_kind": "cocotb",           # cocotb = executable | uvm = generation track
+  "port_meta": [                 # parsed ports; strict spec / RTL / TB alignment
+    { "name": "clk", "direction": "input", "width": "1" }
+  ],
+  "cot_teacher": "...",          # teacher CoT from spec        (RFT line)
+  "rtl_teacher": "...",          # teacher RTL matching the CoT (RFT line)
+  "is_filtered": true,           # RFT verdict: kept only if sim-verified
+  "ppa": {                       # targets for the PPA reward layer
+    "clock_ns": 10, "liberty": "nangate45", "activity": "sim.saif",
+    "area_um2": 1200, "power_mw": 0.8
+  }
+}
+# derived views, generated from the filtered pool, never hand-edited:
+#   SFT -&gt; messages: plain IFT / CoT-IFT / TIR-IFT mixture
+#   RL  -&gt; verl Parquet: data_source, prompt, ability, reward_model, extra_info</code></pre></div>
+          <p class="stage-body"><span data-en="The RL view serializes to the verl Parquet contract — data_source, prompt, ability, reward_model, extra_info — the same task / environment shape as MiMo's open-sourced agentic RL environments, whose per-instance Docker images and rule-style verifiers are a public reference for our sandbox pool. " data-zh="RL 视图序列化为 verl Parquet 契约——data_source、prompt、ability、reward_model、extra_info——与 MiMo 开源的 agentic RL 环境是同一种任务/环境形状；其逐实例 Docker 镜像与规则式验证器是我们沙盒池的公开参照。">The RL view serializes to the verl Parquet contract — data_source, prompt, ability, reward_model, extra_info — the same task / environment shape as MiMo's open-sourced agentic RL environments, whose per-instance Docker images and rule-style verifiers are a public reference for our sandbox pool. </span><a class="cite" href="https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss" target="_blank" rel="noreferrer" data-en="(MiMo-V2.6-RL-oss, Apache-2.0) " data-zh="（MiMo-V2.6-RL-oss，Apache-2.0）">(MiMo-V2.6-RL-oss, Apache-2.0) </a><span data-en="Both views are generated, never edited." data-zh="两个视图都是生成的，绝不手改。">Both views are generated, never edited.</span></p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="Source selection and per-source license audit; funnel rules and thresholds; reviewing every disagreement cluster before it is explained or dropped." data-zh="来源选择与逐源 license 审计；漏斗规则与阈值；每个分歧聚类在被解释或丢弃前的人工审查。">Source selection and per-source license audit; funnel rules and thresholds; reviewing every disagreement cluster before it is explained or dropped.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="Teacher models annotate task type and synthesize specs, traces, code and tests — but every synthesized item passes the same deterministic gates. AI proposes; tools decide." data-zh="教师模型标注任务类型，合成规格、轨迹、代码与测试——但每条合成产物都过同样的确定性门。AI 提议，工具裁决。">Teacher models annotate task type and synthesize specs, traces, code and tests — but every synthesized item passes the same deterministic gates. AI proposes; tools decide.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Cheap filters before expensive verification; disagreement is a data-bug signal, not noise; one artifact contract for both scales; eval splits are contamination-checked before any training." data-zh="先跑便宜过滤再跑昂贵验证；分歧是数据 bug 信号而非噪声；两种规模共用一份产物契约；任何训练之前先做评测集污染检查。">Cheap filters before expensive verification; disagreement is a data-bug signal, not noise; one artifact contract for both scales; eval splits are contamination-checked before any training.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="A versioned verified.jsonl plus a funnel kanban where every drop has a reason — the only corpus any later stage is allowed to read." data-zh="版本化的 verified.jsonl，加一张每次丢弃都有理由的漏斗看板——这是后续所有阶段唯一允许读取的语料。">A versioned verified.jsonl plus a funnel kanban where every drop has a reason — the only corpus any later stage is allowed to read.</p></article>
         </div>
-      </article>
-
-      <article class="tut-step" id="t3">
-        <div class="tut-index">03</div>
-        <div>
-          <h3 data-en="Data funnel: single-node smoke or Ray Data production" data-zh="数据漏斗：单机 smoke 或 Ray Data 生产">Data funnel: single-node smoke or Ray Data production</h3>
-          <p data-en="Both paths write the same artifacts/verified.jsonl contract. The Ray path runs normalize / dedup / annotate / align / verify as map_batches operators with per-stage concurrency; a shared DedupIndex actor keeps one near-dup view and a Stats actor aggregates funnel counters." data-zh="两条路径写同一份 artifacts/verified.jsonl 契约。Ray 路径把 normalize / dedup / annotate / align / verify 跑成 map_batches 算子，逐 stage 并发；共享 DedupIndex actor 保持单一近重视图，Stats actor 汇总漏斗计数。">Both paths write the same artifacts/verified.jsonl contract. The Ray path runs normalize / dedup / annotate / align / verify as map_batches operators with per-stage concurrency; a shared DedupIndex actor keeps one near-dup view and a Stats actor aggregates funnel counters.</p>
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/ingest.py" target="_blank" rel="noreferrer">chipagent/data/ingest.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/normalize.py" target="_blank" rel="noreferrer">chipagent/data/normalize.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/deduplicate.py" target="_blank" rel="noreferrer">chipagent/data/deduplicate.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/annotate.py" target="_blank" rel="noreferrer">chipagent/data/annotate.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/align_ports.py" target="_blank" rel="noreferrer">chipagent/data/align_ports.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/verify_dual_sim_equivalence.py" target="_blank" rel="noreferrer">chipagent/data/verify_dual_sim_equivalence.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/funnel_counters.py" target="_blank" rel="noreferrer">chipagent/data/funnel_counters.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/ray_data_funnel.py" target="_blank" rel="noreferrer">chipagent/data/ray_data_funnel.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/sources.yaml" target="_blank" rel="noreferrer">chipagent/data/sources.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/split.py" target="_blank" rel="noreferrer">chipagent/data/split.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/data-spec.md" target="_blank" rel="noreferrer" data-en="docs/data-spec.md" data-zh="docs/data-spec.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/data-spec.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/data-spec.zh.md">docs/data-spec.md</a>
+          </div>
           <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# smoke: single node, small slice
 make data
 
@@ -332,119 +350,294 @@ make data
 make cluster-up                     # KubeRay; or deploy/ray/node.sh on each VM
 export RAY_ADDRESS=http://&lt;head&gt;:8265
 export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
-make data-ray                       # ray job submit -m data.ray_pipeline
-ray job list --address "$RAY_ADDRESS"
-# tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY, RAY_DATA_IN" data-zh="# smoke：单机、小切片
+make data-ray                       # ray job submit -m chipagent.data.ray_data_funnel
+# tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY" data-zh="# smoke：单机、小切片
 make data
 
 # 生产：Ray 集群 + 沙盒池
 make cluster-up                     # KubeRay；或每台 VM 跑 deploy/ray/node.sh
 export RAY_ADDRESS=http://&lt;head&gt;:8265
 export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
-make data-ray                       # ray job submit -m data.ray_pipeline
-ray job list --address "$RAY_ADDRESS"
-# 可调：RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY、RAY_DATA_IN"># smoke: single node, small slice
+make data-ray                       # ray job submit -m chipagent.data.ray_data_funnel
+# 可调：RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY"># smoke: single node, small slice
 make data
 
 # production: Ray cluster + sandbox pool
 make cluster-up                     # KubeRay; or deploy/ray/node.sh on each VM
 export RAY_ADDRESS=http://&lt;head&gt;:8265
 export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
-make data-ray                       # ray job submit -m data.ray_pipeline
-ray job list --address "$RAY_ADDRESS"
-# tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY, RAY_DATA_IN</code></pre></div>
-          <p class="check" data-en="Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. Sizing: throughput = replicas x in-flight / sim p95 (docs/distributed.md)." data-zh="检查：make dashboard 显示逐 stage kept/dropped；分歧为 0 或有解释。规模：吞吐 = 副本数 x 在途请求 / sim p95（docs/distributed.zh.md）。">Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. Sizing: throughput = replicas x in-flight / sim p95 (docs/distributed.md).</p>
+make data-ray                       # ray job submit -m chipagent.data.ray_data_funnel
+# tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY</code></pre></div>
+          <p class="check" data-en="Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. If Ray spills objects to disk, raise object_store_memory or lower per-stage concurrency — batch pressure, not a code bug." data-zh="检查：make dashboard 显示逐 stage kept/dropped；分歧为 0 或有解释。Ray object store 落盘时提高 object_store_memory 或降并发——是 batch 压力，不是代码 bug。">Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. If Ray spills objects to disk, raise object_store_memory or lower per-stage concurrency — batch pressure, not a code bug.</p>
         </div>
       </article>
 
-      <article class="tut-step" id="t4">
-        <div class="tut-index">04</div>
-        <div>
-          <h3 data-en="Serve the student endpoint (TP / EP / multi-node)" data-zh="起学生 endpoint（TP / EP / 多节点）">Serve the student endpoint (TP / EP / multi-node)</h3>
-          <p data-en="One vLLM OpenAI-compatible endpoint serves rollout, eval and external consumers. Single node uses the mp executor; multi-node starts Ray on every node and switches to the ray executor. For MoE bases enable expert parallel (EP size = TP x DP)." data-zh="一个 vLLM OpenAI-compatible endpoint 服务 rollout、评测与外部消费者。单机用 mp executor；多节点在每节点起 Ray 后切 ray executor。MoE 基座开专家并行（EP 规模 = TP x DP）。">One vLLM OpenAI-compatible endpoint serves rollout, eval and external consumers. Single node uses the mp executor; multi-node starts Ray on every node and switches to the ray executor. For MoE bases enable expert parallel (EP size = TP x DP).</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# smoke: single GPU
-bash serve/launch_vllm.sh
-# Flash line: TP2 + expert parallel
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_vllm.sh
-# multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash serve/launch_vllm.sh" data-zh="# smoke：单卡
-bash serve/launch_vllm.sh
-# Flash 线：TP2 + 专家并行
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_vllm.sh
-# 多节点：每节点起 Ray（deploy/ray/node.sh），各节点导出 VLLM_HOST_IP
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash serve/launch_vllm.sh"># smoke: single GPU
-bash serve/launch_vllm.sh
-# Flash line: TP2 + expert parallel
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_vllm.sh
-# multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash serve/launch_vllm.sh</code></pre></div>
-          <p class="check" data-en="Check: a chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert." data-zh="检查：chat completion 返回 Verilog；/metrics 暴露 generation tokens 供吞吐告警使用。">Check: a chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert.</p>
+      <article class="stage-section" id="model">
+        <div class="stage-index">02 / MODEL</div>
+        <h3 data-en="Open code base, distilled reasoning" data-zh="开放代码基座，蒸馏推理">Open code base, distilled reasoning</h3>
+        <p class="stage-lead" data-en="You do not train a chip-code model from scratch — you choose a pretrained open-weights base and decide what to teach it. The choice sets the ceiling: a small base gives cheap rollouts and fast iteration; a large base gives capacity but costs an order of magnitude more per experiment." data-zh="芯片代码模型不是从零训练的——你选一个开放权重的预训练基座，再决定教它什么。这个选择决定上限：小基座 rollout 便宜、迭代快；大基座容量高，但每次实验贵一个数量级。">You do not train a chip-code model from scratch — you choose a pretrained open-weights base and decide what to teach it. The choice sets the ceiling: a small base gives cheap rollouts and fast iteration; a large base gives capacity but costs an order of magnitude more per experiment.</p>
+        <p class="stage-body"><span data-en="Two lines share one recipe: MiMo-V2.6 Flash for fast iteration and MiMo-V2.6 Pro for the capacity ceiling. Pro-to-Flash self-distillation is our post-training choice — same family, MIT weights, compliant — not an official parent-child lineage. " data-zh="两条线共用一套配方：MiMo-V2.6 Flash 用于快速迭代，MiMo-V2.6 Pro 用于容量上限。Pro 到 Flash 的自蒸馏是我们的后训练选择——同家族、MIT 权重、合规——不是官方父子蒸馏血缘。">Two lines share one recipe: MiMo-V2.6 Flash for fast iteration and MiMo-V2.6 Pro for the capacity ceiling. Pro-to-Flash self-distillation is our post-training choice — same family, MIT weights, compliant — not an official parent-child lineage. </span><a class="cite" href="https://arxiv.org/abs/2610.11959" target="_blank" rel="noreferrer" data-en="(MiMo-V2.6, arXiv:2610.11959) " data-zh="（MiMo-V2.6，arXiv:2610.11959）">(MiMo-V2.6, arXiv:2610.11959) </a><span data-en="Teachers are picked by role: a domain teacher for RTL (e.g. Qwen3-Coder), a CoT reasoning teacher (e.g. DeepSeek-R1), and a general/agentic teacher (MiMo-V2.6-Pro). Every teacher's license is recorded; closed frontier models are excluded from training supervision by default. A teacher must also serve token logprobs, because on-policy distillation scores the student's own tokens rather than generating new text." data-zh="教师按角色挑选：RTL 领域教师（如 Qwen3-Coder）、CoT 推理教师（如 DeepSeek-R1）、通用/agentic 教师（MiMo-V2.6-Pro）。每个教师的 license 都记录在案；闭源 frontier 模型默认排除出训练监督。教师还必须提供 token logprobs，因为在线蒸馏是给学生的 token 打分，而不是生成新文本。">Teachers are picked by role: a domain teacher for RTL (e.g. Qwen3-Coder), a CoT reasoning teacher (e.g. DeepSeek-R1), and a general/agentic teacher (MiMo-V2.6-Pro). Every teacher's license is recorded; closed frontier models are excluded from training supervision by default. A teacher must also serve token logprobs, because on-policy distillation scores the student's own tokens rather than generating new text.</span><a class="cite" href="https://arxiv.org/abs/2601.02780" target="_blank" rel="noreferrer" data-en="(MOPD, MiMo-V2-Flash, arXiv:2601.02780) " data-zh="（MOPD，MiMo-V2-Flash，arXiv:2601.02780）">(MOPD, MiMo-V2-Flash, arXiv:2601.02780) </a><span data-en="" data-zh=""></span></p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="The base and teacher roster, license compliance, and the promotion veto: any base or teacher swap must re-run eval and beat the recorded baseline." data-zh="基座与教师名单、license 合规、晋升否决权：任何基座或教师更换必须重跑评测并优于记录基线。">The base and teacher roster, license compliance, and the promotion veto: any base or teacher swap must re-run eval and beat the recorded baseline.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="Teachers write chain-of-thought and tool-use traces (sim-verified before use) and score student tokens via logprobs during distillation." data-zh="教师撰写思维链与工具使用轨迹（使用前经仿真验证），并在蒸馏时经 logprobs 给学生 token 打分。">Teachers write chain-of-thought and tool-use traces (sim-verified before use) and score student tokens via logprobs during distillation.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Audit the teacher–student KL gap before paying for distillation — a near-zero gap means the teacher adds little. Family self-distillation is a choice, documented as such. License audit per teacher, not per project." data-zh="为蒸馏付费前先审计师生 KL 差距——差距接近零说明教师增益有限。家族自蒸馏是一个选择，如实记录。license 审计逐教师做，不是逐项目做。">Audit the teacher–student KL gap before paying for distillation — a near-zero gap means the teacher adds little. Family self-distillation is a choice, documented as such. License audit per teacher, not per project.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="A recorded base + teacher roster with licenses, and a sim-verified distillation corpus ready for the training ladder." data-zh="一份带 license 的基座 + 教师名单，以及一份经仿真验证、可直接进训练阶梯的蒸馏语料。">A recorded base + teacher roster with licenses, and a sim-verified distillation corpus ready for the training ladder.</p></article>
         </div>
-      </article>
-
-      <article class="tut-step" id="t5">
-        <div class="tut-index">05</div>
-        <div>
-          <h3 data-en="SFT mixture and rejection sampling (RFT)" data-zh="SFT 混合与拒绝采样（RFT）">SFT mixture and rejection sampling (RFT)</h3>
-          <p data-en="Three sim-verified views feed SFT: plain instruction, chain-of-thought, and tool-use trajectories from the harness agent loop. RFT then fine-tunes on sim-verified best-of-n samples. Multi-node submits the same config as a Ray job." data-zh="三个经仿真验证的视图喂 SFT：plain 指令、思维链、以及 harness agent loop 的工具使用轨迹。RFT 再在仿真验证的 best-of-n 样本上微调。多节点把同一配置作为 Ray job 提交。">Three sim-verified views feed SFT: plain instruction, chain-of-thought, and tool-use trajectories from the harness agent loop. RFT then fine-tunes on sim-verified best-of-n samples. Multi-node submits the same config as a Ray job.</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
-make train-rft      # build_rft + fine-tune   -> artifacts/ckpt/rft
-make ray-sft        # multi-node via ray job submit
-# Pro-line SFT alternative (ms-swift + DeepSpeed ZeRO-3, torchrun):
-NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash train/swift_sft.sh</code></pre></div>
-          <p class="check" data-en="Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting." data-zh="检查：logger 里的 loss 曲线；checkpoint config.json 存在；晋升前跑 50 prompt 的 eval 切片。">Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting.</p>
-        </div>
-      </article>
-
-      <article class="tut-step" id="t6">
-        <div class="tut-index">06</div>
-        <div>
-          <h3 data-en="On-policy distillation: audit first, then train" data-zh="在线蒸馏：先审计，再训练">On-policy distillation: audit first, then train</h3>
-          <p data-en="The teacher scores the student's own tokens; the per-token reverse-KL estimate becomes a dense reward on top of the progressive outcome reward. Run the KL-gap audit before spending RL-scale compute: a near-zero gap means the teacher adds little." data-zh="教师给学生自己的 token 打分；逐 token 反向 KL 估计成为叠在递进结果 reward 之上的稠密奖励。花 RL 级算力前先跑 KL 差距审计：差距接近零说明教师增益有限。">The teacher scores the student's own tokens; the per-token reverse-KL estimate becomes a dense reward on top of the progressive outcome reward. Run the KL-gap audit before spending RL-scale compute: a near-zero gap means the teacher adds little.</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash serve/launch_teacher.sh  # :8001
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/model-selection.md" target="_blank" rel="noreferrer" data-en="docs/model-selection.md" data-zh="docs/model-selection.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/model-selection.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/model-selection.zh.md">docs/model-selection.md</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/training-objectives.md" target="_blank" rel="noreferrer" data-en="docs/training-objectives.md" data-zh="docs/training-objectives.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/training-objectives.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/training-objectives.zh.md">docs/training-objectives.md</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/launch_teacher.sh" target="_blank" rel="noreferrer">chipagent/serve/launch_teacher.sh</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/on_policy_distillation.py" target="_blank" rel="noreferrer">chipagent/train/on_policy_distillation.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/opd.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/opd.yaml</a>
+          </div>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_teacher.sh  # :8001
 export OPD_TEACHER_BASE_URL=http://localhost:8001/v1
-make opd-audit    # 64 prompts -> artifacts/opd/audit.parquet, prints mean_reverse_kl
-make train-opd    # only if the gap is meaningful</code></pre></div>
-          <p class="check" data-en="Check: opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa." data-zh="检查：opd span（teacher、mean KL、stage、reward）进入 trace store；KL 下行且 stage 分布移向 sim_pass / ppa。">Check: opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa.</p>
+make opd-audit    # 64 prompts -> artifacts/opd/audit.parquet, prints mean_reverse_kl</code></pre></div>
+          <p class="check" data-en="Check: the audit parquet records mean reverse-KL per prompt; a meaningful gap justifies OPD, a near-zero gap sends compute straight to RL." data-zh="检查：audit parquet 记录逐 prompt 的平均反向 KL；差距显著才值得跑 OPD，接近零就把算力直接投 RL。">Check: the audit parquet records mean reverse-KL per prompt; a meaningful gap justifies OPD, a near-zero gap sends compute straight to RL.</p>
         </div>
       </article>
 
-      <article class="tut-step" id="t7">
-        <div class="tut-index">07</div>
-        <div>
-          <h3 data-en="RL: GRPO, DAPO, and the Pro line" data-zh="RL：GRPO、DAPO 与 Pro 线">RL: GRPO, DAPO, and the Pro line</h3>
-          <p data-en="Reward is a progressive syntax-function-PPA ladder with continuous partial credit per layer, so even all-fail groups keep within-group variance. Disagreement caps reward at the syntax layer; PPA only runs after full functional pass. Knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA." data-zh="reward 是语法-功能-PPA 递进阶梯，层内连续部分分，因此全失败组也保有组内方差。分歧把 reward 封顶在语法层；PPA 只在功能全过后运行。旋钮：REWARD_USE_PPA、REWARD_W_SYN / _FUN / _PPA。">Reward is a progressive syntax-function-PPA ladder with continuous partial credit per layer, so even all-fail groups keep within-group variance. Disagreement caps reward at the syntax layer; PPA only runs after full functional pass. Knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA.</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make train-grpo      # sync, Flash line, 2 nodes x 8 GPUs
-make train-dapo      # async, clip-high, filter_groups, overlong buffer
-make train-grpo-pro  # Megatron TP4 x PP2 x EP8, 8 nodes x 8 GPUs
-make ray-grpo        # or submit any of them to the Ray cluster</code></pre></div>
-          <p class="check" data-en="Check: reward mean rises with disagree rate &lt; 1%; group advantage variance non-zero; async policy lag within max_policy_lag." data-zh="检查：reward 均值上升且分歧率 &lt; 1%；组内 advantage 方差非零；异步 policy lag 在 max_policy_lag 内。">Check: reward mean rises with disagree rate &lt; 1%; group advantage variance non-zero; async policy lag within max_policy_lag.</p>
+      <article class="stage-section" id="training">
+        <div class="stage-index">03 / TRAINING</div>
+        <h3 data-en="Distillation and verifiable-reward RL" data-zh="蒸馏与可验证奖励 RL">Distillation and verifiable-reward RL</h3>
+        <p class="stage-lead" data-en="How do verified examples become a better model — without the model learning to cheat the grader? Imitation (SFT) teaches the average of good examples; reinforcement learning lets the model try, get scored, and improve. The danger: a model optimized against a score will find the score's loopholes before it finds the skill." data-zh="验证过的样例怎样变成更好的模型——同时不让模型学会骗过打分器？模仿（SFT）教的是好样例的平均；强化学习让模型尝试、被打分、再改进。危险在于：对着分数优化的模型，会先找到分数的漏洞，而不是先学会本领。">How do verified examples become a better model — without the model learning to cheat the grader? Imitation (SFT) teaches the average of good examples; reinforcement learning lets the model try, get scored, and improve. The danger: a model optimized against a score will find the score's loopholes before it finds the skill.</p>
+        <p class="stage-body" data-en="The ladder is SFT → RFT → OPD → RLVR, each rung fixing the previous one's blind spot. SFT imitates three sim-verified views: plain instruction, chain-of-thought, and tool-use trajectories from the harness agent loop. RFT (rejection-sampling fine-tuning) samples n answers per prompt and keeps only the simulator-verified ones — imitating your own best. But both are off-policy: the student never gets supervision on the states it actually reaches at inference time." data-zh="阶梯是 SFT → RFT → OPD → RLVR，每一级修上一级的盲区。SFT 模仿三个经仿真验证的视图：plain 指令、思维链、以及 harness agent loop 的工具使用轨迹。RFT（拒绝采样微调）对每个 prompt 采 n 条答案、只留仿真验证通过的——模仿自己最好的表现。但两者都是 off-policy：学生在推理时真正到达的状态，从未获得监督。">The ladder is SFT → RFT → OPD → RLVR, each rung fixing the previous one's blind spot. SFT imitates three sim-verified views: plain instruction, chain-of-thought, and tool-use trajectories from the harness agent loop. RFT (rejection-sampling fine-tuning) samples n answers per prompt and keeps only the simulator-verified ones — imitating your own best. But both are off-policy: the student never gets supervision on the states it actually reaches at inference time.</p>
+        <p class="stage-body"><span data-en="On-policy distillation (OPD) closes that gap: the student generates, and a teacher scores every token it wrote. The per-token reverse-KL estimate r_t = logp_T − logp_S becomes a dense reward added to the gated outcome reward: R = w_out·R_gated + w_kl·mean(r_t). Crucially, the KL term is blocked at the parse / elab / compile / disagree stages, so malformed code and simulator disagreement can never earn distillation credit. Dense token-level supervision on the student's own distribution transfers capability faster per token than one scalar per trajectory — and it relieves the seesaw effect when fusing several domain teachers." data-zh="在线蒸馏（OPD）补上这个缺口：学生生成，教师给它写下的每个 token 打分。逐 token 反向 KL 估计 r_t = logp_T − logp_S 成为叠在门控结果 reward 之上的稠密奖励：R = w_out·R_gated + w_kl·mean(r_t)。关键：parse / elab / compile / disagree 阶段不给 KL 加成，畸形代码与仿真分歧绝不可能拿到蒸馏信用。在学生自己的分布上做稠密 token 级监督，单位 token 的能力迁移快于每条轨迹一个标量——融合多个领域教师时还能缓解跷跷板效应。">On-policy distillation (OPD) closes that gap: the student generates, and a teacher scores every token it wrote. The per-token reverse-KL estimate r_t = logp_T − logp_S becomes a dense reward added to the gated outcome reward: R = w_out·R_gated + w_kl·mean(r_t). Crucially, the KL term is blocked at the parse / elab / compile / disagree stages, so malformed code and simulator disagreement can never earn distillation credit. Dense token-level supervision on the student's own distribution transfers capability faster per token than one scalar per trajectory — and it relieves the seesaw effect when fusing several domain teachers.</span><a class="cite" href="https://arxiv.org/abs/2601.02780" target="_blank" rel="noreferrer" data-en="(MOPD, MiMo-V2-Flash, arXiv:2601.02780) " data-zh="（MOPD，MiMo-V2-Flash，arXiv:2601.02780）">(MOPD, MiMo-V2-Flash, arXiv:2601.02780) </a><a class="cite" href="https://arxiv.org/abs/2306.13649" target="_blank" rel="noreferrer" data-en="(GKD, arXiv:2306.13649) " data-zh="（GKD，arXiv:2306.13649）">(GKD, arXiv:2306.13649) </a><span data-en="" data-zh=""></span></p>
+        <p class="stage-body"><span data-en="RLVR (GRPO / DAPO) samples a group of 8 rollouts per prompt and computes advantage relative to the group — no learned value model. " data-zh="RLVR（GRPO / DAPO）对每个 prompt 采一组 8 条 rollout，advantage 相对组内计算——不需要学出来的 value 模型。">RLVR (GRPO / DAPO) samples a group of 8 rollouts per prompt and computes advantage relative to the group — no learned value model. </span><a class="cite" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noreferrer" data-en="(GRPO / DeepSeekMath, arXiv:2402.03300) " data-zh="（GRPO / DeepSeekMath，arXiv:2402.03300）">(GRPO / DeepSeekMath, arXiv:2402.03300) </a><span data-en="The failure mode is zero variance: if all 8 fail identically, advantage is zero and the gradient vanishes. The reward is therefore a progressive ladder — syntax (0.2) → function (0.5) → PPA (0.3) — with continuous partial credit inside each layer (e.g. 1/(1+errors)), so two imperfect rollouts still rank. Layer gates keep it honest: dual-simulator disagreement caps reward at the syntax layer, and PPA (area / timing / power via Yosys + OpenSTA) only runs after a full functional pass. DAPO adds clip-high, dynamic group filtering and an overlong buffer for the async line. " data-zh="失败模式是零方差：8 条全以同样方式失败，advantage 为零，梯度消失。所以 reward 是递进阶梯——语法（0.2）→ 功能（0.5）→ PPA（0.3）——层内连续部分分（如 1/(1+errors)），两条不完美的 rollout 仍能排序。层门保持诚实：双仿真分歧把 reward 封顶在语法层；PPA（Yosys + OpenSTA 的面积/时序/功耗）只在功能全过后运行。DAPO 为异步线加 clip-high、动态组过滤与超长缓冲。">The failure mode is zero variance: if all 8 fail identically, advantage is zero and the gradient vanishes. The reward is therefore a progressive ladder — syntax (0.2) → function (0.5) → PPA (0.3) — with continuous partial credit inside each layer (e.g. 1/(1+errors)), so two imperfect rollouts still rank. Layer gates keep it honest: dual-simulator disagreement caps reward at the syntax layer, and PPA (area / timing / power via Yosys + OpenSTA) only runs after a full functional pass. DAPO adds clip-high, dynamic group filtering and an overlong buffer for the async line. </span><a class="cite" href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noreferrer" data-en="(DAPO, arXiv:2503.14476) " data-zh="（DAPO，arXiv:2503.14476）">(DAPO, arXiv:2503.14476) </a><span data-en="An RL step is 64 prompts × G=8 = 512 trajectories, each ending in dual-sim (+PPA): the sandbox pool, not the GPU, usually sets step time." data-zh="RL 单步 = 64 prompt × G=8 = 512 条轨迹，每条以双仿真（+PPA）收尾：通常决定 step 时间的是沙盒池而非 GPU。">An RL step is 64 prompts × G=8 = 512 trajectories, each ending in dual-sim (+PPA): the sandbox pool, not the GPU, usually sets step time.</span></p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="Reward weights and gates, the curriculum, and calibration on a validation set before production — the weights here are contract defaults, not measured values. Promotion happens only through the eval gate." data-zh="reward 权重与门、课程安排、以及生产前在校验集上的校准——这里的权重是契约默认值，不是实测值。晋升只走评测门。">Reward weights and gates, the curriculum, and calibration on a validation set before production — the weights here are contract defaults, not measured values. Promotion happens only through the eval gate.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="The student generates rollouts; teachers score tokens during OPD. Deterministic verifiers — compilers, simulators, synthesis — decide every reward. No learned judge sits in the reward path." data-zh="学生生成 rollout；OPD 时教师给 token 打分。每个奖励由确定性验证器——编译器、仿真器、综合——裁决。reward 路径上没有学出来的裁判。">The student generates rollouts; teachers score tokens during OPD. Deterministic verifiers — compilers, simulators, synthesis — decide every reward. No learned judge sits in the reward path.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Verifiable reward over a learned judge; dense partial credit keeps group variance alive; KL never rewards malformed code; synchronous rollout first, async topology a candidate once steps stall; scale sandbox replicas before Ray workers." data-zh="可验证奖励优先于学习型裁判；稠密部分分保住组内方差；KL 绝不奖励畸形代码；先同步 rollout，单步停滞后异步拓扑才是候选；先扩沙盒副本，再扩 Ray worker。">Verifiable reward over a learned judge; dense partial credit keeps group variance alive; KL never rewards malformed code; synchronous rollout first, async topology a candidate once steps stall; scale sandbox replicas before Ray workers.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="Reward mean rises with disagreement rate &lt; 1%, group advantage variance stays non-zero, async policy lag stays within max_policy_lag — and the checkpoint beats the recorded baseline before promotion." data-zh="reward 均值上升且分歧率 &lt; 1%，组内 advantage 方差非零，异步 policy lag 在 max_policy_lag 内——checkpoint 先优于记录基线才晋升。">Reward mean rises with disagreement rate &lt; 1%, group advantage variance stays non-zero, async policy lag stays within max_policy_lag — and the checkpoint beats the recorded baseline before promotion.</p></article>
+        </div>
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/reward.py" target="_blank" rel="noreferrer">chipagent/train/reward.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/on_policy_distillation.py" target="_blank" rel="noreferrer">chipagent/train/on_policy_distillation.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/sft.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/sft.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/rft.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/rft.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/opd.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/opd.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/grpo.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/grpo.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/dapo.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/dapo.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/grpo_pro.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/grpo_pro.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/swift_sft.sh" target="_blank" rel="noreferrer">chipagent/train/swift_sft.sh</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/build_sft_views.py" target="_blank" rel="noreferrer">chipagent/data/build_sft_views.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/build_rejection_sampling_data.py" target="_blank" rel="noreferrer">chipagent/data/build_rejection_sampling_data.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/build_rl_task_pool.py" target="_blank" rel="noreferrer">chipagent/data/build_rl_task_pool.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/tests/test_reward.py" target="_blank" rel="noreferrer">tests/test_reward.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/tests/test_on_policy_distillation.py" target="_blank" rel="noreferrer">tests/test_on_policy_distillation.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" target="_blank" rel="noreferrer" data-en="docs/reward-design.md" data-zh="docs/reward-design.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.zh.md">docs/reward-design.md</a>
+          </div>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
+make train-rft      # build_rejection_sampling_data + fine-tune   -> artifacts/ckpt/rft
+make train-opd      # only if the KL audit gap is meaningful
+make train-grpo     # sync, Flash line, 2 nodes x 8 GPUs
+make train-dapo     # async, clip-high, filter_groups, overlong buffer
+make train-grpo-pro # Megatron TP4 x PP2 x EP8, 8 nodes x 8 GPUs
+make ray-grpo       # or submit any of them to the Ray cluster
+# Pro-line SFT alternative (ms-swift + DeepSpeed ZeRO-3, torchrun):
+NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash chipagent/train/swift_sft.sh
+# reward knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA" data-zh="make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
+make train-rft      # build_rejection_sampling_data + fine-tune   -> artifacts/ckpt/rft
+make train-opd      # 仅当 KL 审计差距显著时
+make train-grpo     # 同步，Flash 线，2 节点 x 8 卡
+make train-dapo     # 异步，clip-high、filter_groups、超长缓冲
+make train-grpo-pro # Megatron TP4 x PP2 x EP8，8 节点 x 8 卡
+make ray-grpo       # 或把任意一个提交到 Ray 集群
+# Pro 线 SFT 备选（ms-swift + DeepSpeed ZeRO-3，torchrun）：
+NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash chipagent/train/swift_sft.sh
+# reward 旋钮：REWARD_USE_PPA、REWARD_W_SYN / _FUN / _PPA">make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
+make train-rft      # build_rejection_sampling_data + fine-tune   -> artifacts/ckpt/rft
+make train-opd      # only if the KL audit gap is meaningful
+make train-grpo     # sync, Flash line, 2 nodes x 8 GPUs
+make train-dapo     # async, clip-high, filter_groups, overlong buffer
+make train-grpo-pro # Megatron TP4 x PP2 x EP8, 8 nodes x 8 GPUs
+make ray-grpo       # or submit any of them to the Ray cluster
+# Pro-line SFT alternative (ms-swift + DeepSpeed ZeRO-3, torchrun):
+NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash chipagent/train/swift_sft.sh
+# reward knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA</code></pre></div>
+          <p class="check" data-en="Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting. opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa." data-zh="检查：logger 里的 loss 曲线；checkpoint config.json 存在；晋升前跑 50 prompt 的 eval 切片。opd span（teacher、mean KL、stage、reward）进入 trace store；KL 下行且 stage 分布移向 sim_pass / ppa。">Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting. opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th data-en="Symptom" data-zh="症状">Symptom</th>
+                <th data-en="First check" data-zh="先查">First check</th>
+                <th data-en="Fix" data-zh="修复">Fix</th>
+              </tr></thead>
+              <tbody>
+                <tr><td data-en="reward stuck at 0.2" data-zh="reward 卡在 0.2">reward stuck at 0.2</td><td data-en="compiles but sims disagree" data-zh="能编译但双仿真分歧">compiles but sims disagree</td><td data-en="fix the TB/design; never reward disagreement" data-zh="修 TB/设计；绝不奖励分歧">fix the TB/design; never reward disagreement</td></tr>
+                <tr><td data-en="all-zero advantages" data-zh="advantage 全零">all-zero advantages</td><td data-en="whole group fails at one stage" data-zh="全组同阶段失败">whole group fails at one stage</td><td data-en="ladder gives partial credit; if still zero use DAPO filter_groups" data-zh="阶梯给部分分；仍为零用 DAPO filter_groups">ladder gives partial credit; if still zero use DAPO filter_groups</td></tr>
+                <tr><td data-en="OPD KL near zero" data-zh="OPD KL 接近零">OPD KL near zero</td><td data-en="teacher already matches student" data-zh="教师已与学生一致">teacher already matches student</td><td data-en="skip OPD, spend compute on RL" data-zh="跳过 OPD，算力投 RL">skip OPD, spend compute on RL</td></tr>
+                <tr><td data-en="NCCL hang" data-zh="NCCL 挂起">NCCL hang</td><td data-en="fabric or straggler rank" data-zh="网络或落后 rank">fabric or straggler rank</td><td>NCCL_ASYNC_ERROR_HANDLING=1; resume from checkpoint</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </article>
 
-      <article class="tut-step" id="t8">
-        <div class="tut-index">08</div>
-        <div>
-          <h3 data-en="Evaluation and the release gate" data-zh="评测与发布门">Evaluation and the release gate</h3>
-          <p data-en="pass@k over VerilogEval, RTLLM and the CVDP open split, with failure attribution per reward stage. The reporter exits non-zero on regression against the recorded baseline; any base, teacher or objective swap must beat it before promotion." data-zh="在 VerilogEval、RTLLM 与 CVDP 开源 split 上跑 pass@k，按 reward stage 做失败归因。reporter 相对记录基线回退时非零退出；任何基座、教师或目标更换必须先优于基线才能晋升。">pass@k over VerilogEval, RTLLM and the CVDP open split, with failure attribution per reward stage. The reporter exits non-zero on regression against the recorded baseline; any base, teacher or objective swap must beat it before promotion.</p>
+      <article class="stage-section" id="inference">
+        <div class="stage-index">04 / INFERENCE</div>
+        <h3 data-en="One shared endpoint" data-zh="单一共享 endpoint">One shared endpoint</h3>
+        <p class="stage-lead" data-en="Generation sits inside every loop — RL rollout, evaluation and external consumers all need fast, cheap tokens. And the model you serve must be exactly the model you evaluated, or your numbers describe a system nobody runs." data-zh="生成位于每个循环内部——RL rollout、评测与外部消费者都需要又快又便宜的 token。而且你服务的模型必须恰好是你评测过的模型，否则你的数字描述的是一个没人运行的系统。">Generation sits inside every loop — RL rollout, evaluation and external consumers all need fast, cheap tokens. And the model you serve must be exactly the model you evaluated, or your numbers describe a system nobody runs.</p>
+        <p class="stage-body"><span data-en="One vLLM OpenAI-compatible endpoint serves rollout, eval and consumers, with weight sync from the trainer (verl native). " data-zh="一个 vLLM OpenAI-compatible endpoint 服务 rollout、评测与消费者，权重由 trainer 同步（verl 原生）。">One vLLM OpenAI-compatible endpoint serves rollout, eval and consumers, with weight sync from the trainer (verl native). </span><a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noreferrer" data-en="(verl / HybridFlow, arXiv:2409.19256) " data-zh="（verl / HybridFlow，arXiv:2409.19256）">(verl / HybridFlow, arXiv:2409.19256) </a><span data-en="Single node uses the mp executor; multi-node starts Ray on every node and switches to the ray executor. MoE bases enable expert parallel (EP size = TP × DP). The teacher lives on a separate endpoint (:8001) with prompt_logprobs, so it scores student continuations without generating — scoring never competes with rollout for throughput. External consumers need no special integration: the Pi (MIT) demo treats the endpoint as an ordinary OpenAI-compatible provider." data-zh="单机用 mp executor；多节点在每节点起 Ray 后切 ray executor。MoE 基座开专家并行（EP 规模 = TP × DP）。教师独立 endpoint（:8001）开 prompt_logprobs，无需生成即可给学生续接打分——打分绝不与 rollout 抢吞吐。外部消费者无需特殊集成：Pi（MIT）演示把 endpoint 当作普通 OpenAI-compatible provider。">Single node uses the mp executor; multi-node starts Ray on every node and switches to the ray executor. MoE bases enable expert parallel (EP size = TP × DP). The teacher lives on a separate endpoint (:8001) with prompt_logprobs, so it scores student continuations without generating — scoring never competes with rollout for throughput. External consumers need no special integration: the Pi (MIT) demo treats the endpoint as an ordinary OpenAI-compatible provider.</span></p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="Parallelism sizing (TP / PP / DP / EP), latency and throughput SLOs, and endpoint secrets — injected via env, never committed." data-zh="并行规模（TP / PP / DP / EP）、延迟与吞吐 SLO、endpoint 秘密——经 env 注入，绝不提交。">Parallelism sizing (TP / PP / DP / EP), latency and throughput SLOs, and endpoint secrets — injected via env, never committed.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="The served model generates; sampling parameters are the only knob RL turns. The teacher scores tokens on its own endpoint." data-zh="被服务的模型负责生成；sampling 参数是 RL 唯一转动的旋钮。教师在自己的 endpoint 上给 token 打分。">The served model generates; sampling parameters are the only knob RL turns. The teacher scores tokens on its own endpoint.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="One endpoint, not three — no chipagent/train/serve skew. Teacher separated so scoring never competes with rollout. OOM is solved by context length / utilization / TP, never by dropping quality mid-run." data-zh="一个 endpoint 而非三个——没有训推偏差。教师分离，打分不与 rollout 竞争。OOM 靠上下文长度 / utilization / TP 解决，绝不在运行中降质量。">One endpoint, not three — no chipagent/train/serve skew. Teacher separated so scoring never competes with rollout. OOM is solved by context length / utilization / TP, never by dropping quality mid-run.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="A chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert; an external agent consumes the endpoint unmodified." data-zh="chat completion 返回 Verilog；/metrics 暴露 generation tokens 供吞吐告警；外部 agent 零改动消费 endpoint。">A chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert; an external agent consumes the endpoint unmodified.</p></article>
+        </div>
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/launch_vllm.sh" target="_blank" rel="noreferrer">chipagent/serve/launch_vllm.sh</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/launch_teacher.sh" target="_blank" rel="noreferrer">chipagent/serve/launch_teacher.sh</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/benchmark_throughput.py" target="_blank" rel="noreferrer">chipagent/serve/benchmark_throughput.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/deploy/ray/node.sh" target="_blank" rel="noreferrer">deploy/ray/node.sh</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/models.json" target="_blank" rel="noreferrer">consumers/pi-demo/models.json</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/README.md" target="_blank" rel="noreferrer" data-en="consumers/pi-demo/README.md" data-zh="consumers/pi-demo/README.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/README.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/README.zh.md">consumers/pi-demo/README.md</a>
+          </div>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# smoke: single GPU
+bash chipagent/serve/launch_vllm.sh
+# Flash line: TP2 + expert parallel
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+# multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh" data-zh="# smoke：单卡
+bash chipagent/serve/launch_vllm.sh
+# Flash 线：TP2 + 专家并行
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+# 多节点：每节点起 Ray（deploy/ray/node.sh），各节点导出 VLLM_HOST_IP
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh"># smoke: single GPU
+bash chipagent/serve/launch_vllm.sh
+# Flash line: TP2 + expert parallel
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+# multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh</code></pre></div>
+          <p class="check" data-en="Check: a chat completion returns Verilog; /metrics exposes generation tokens. If vLLM OOMs at startup, the cause is MAX_MODEL_LEN × concurrency — lower length / utilization or raise TP." data-zh="检查：chat completion 返回 Verilog；/metrics 暴露 generation tokens。vLLM 启动 OOM 的根因是 MAX_MODEL_LEN × 并发——降长度 / utilization 或加 TP。">Check: a chat completion returns Verilog; /metrics exposes generation tokens. If vLLM OOMs at startup, the cause is MAX_MODEL_LEN × concurrency — lower length / utilization or raise TP.</p>
+        </div>
+      </article>
+
+      <article class="stage-section" id="harness">
+        <div class="stage-index">05 / HARNESS</div>
+        <h3 data-en="Standardized tools, open sandbox" data-zh="标准化工具，开源沙盒">Standardized tools, open sandbox</h3>
+        <p class="stage-lead" data-en="A code model that only answers text cannot fix its own mistakes. The harness is the standardized world the agent acts in — compile, simulate, read diagnostics, edit, retry — and the sandbox is the referee that scores every attempt with real tools, not opinions." data-zh="只会回答文本的代码模型无法修正自己的错误。harness 是 agent 行动的标准化世界——编译、仿真、读诊断、修改、重试——沙盒则是裁判，用真实工具而非观点给每次尝试打分。">A code model that only answers text cannot fix its own mistakes. The harness is the standardized world the agent acts in — compile, simulate, read diagnostics, edit, retry — and the sandbox is the referee that scores every attempt with real tools, not opinions.</p>
+        <p class="stage-body" data-en="Every tool obeys one tool-call/return contract, and every episode is recorded in a trajectory schema that the reward and the SFT views both read. The sandbox is an HTTP service (/compile, /sim, /ppa) replicated as Docker containers with Icarus, Verilator, cocotb, Yosys and OpenSTA. Verification is the throughput bottleneck of both the data funnel and RL rollout, so the pool scales horizontally and independently of the GPUs. Details that bite in practice: HDL sources are filtered by extension (a Python testbench mixed into HDL fails every compile), per-task timeouts bound stragglers, and PPA needs liberty files under chipagent/sandbox/pdk/ (Nangate45 / sky130) — without them, run with REWARD_USE_PPA=0." data-zh="每个工具遵守同一份 tool-call/return 契约，每个 episode 记录进轨迹 schema，reward 与 SFT 视图都读它。沙盒是 HTTP 服务（/compile、/sim、/ppa），以 Docker 容器副本化，内含 Icarus、Verilator、cocotb、Yosys、OpenSTA。验证是数据漏斗与 RL rollout 共同的吞吐瓶颈，所以副本池独立于 GPU 水平扩缩。实践中会咬人的细节：HDL 源按扩展名过滤（Python testbench 混进 HDL 会让每次编译失败）、单任务 timeout 约束落后者、PPA 需要 chipagent/sandbox/pdk/ 下的 liberty（Nangate45 / sky130）——缺文件时用 REWARD_USE_PPA=0 运行。">Every tool obeys one tool-call/return contract, and every episode is recorded in a trajectory schema that the reward and the SFT views both read. The sandbox is an HTTP service (/compile, /sim, /ppa) replicated as Docker containers with Icarus, Verilator, cocotb, Yosys and OpenSTA. Verification is the throughput bottleneck of both the data funnel and RL rollout, so the pool scales horizontally and independently of the GPUs. Details that bite in practice: HDL sources are filtered by extension (a Python testbench mixed into HDL fails every compile), per-task timeouts bound stragglers, and PPA needs liberty files under chipagent/sandbox/pdk/ (Nangate45 / sky130) — without them, run with REWARD_USE_PPA=0.</p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="The tool contract and trajectory schema, sandbox isolation and security, timeout budgets, and the PDK files behind PPA." data-zh="工具契约与轨迹 schema、沙盒隔离与安全、timeout 预算、以及 PPA 背后的 PDK 文件。">The tool contract and trajectory schema, sandbox isolation and security, timeout budgets, and the PDK files behind PPA.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="The agent chooses tools, reads compiler and simulator diagnostics, and iterates on its own code. Its verified trajectories become training data — the harness feeds the funnel." data-zh="agent 选择工具、读编译器与仿真器诊断、迭代自己的代码。它经验证的轨迹成为训练数据——harness 反哺漏斗。">The agent chooses tools, reads compiler and simulator diagnostics, and iterates on its own code. Its verified trajectories become training data — the harness feeds the funnel.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Verification scales separately from GPUs because it is the bottleneck; deterministic diagnostics feed the reward's syntax layer; open and commercial tools share one adapter contract; sampling is decoupled from chipagent.sandbox compile/sim." data-zh="验证独立于 GPU 扩缩，因为它是瓶颈；确定性诊断喂 reward 的语法层；开源与商业工具共用一份适配器契约；sampling 与沙盒编译/仿真解耦。">Verification scales separately from GPUs because it is the bottleneck; deterministic diagnostics feed the reward's syntax layer; open and commercial tools share one adapter contract; sampling is decoupled from chipagent.sandbox compile/sim.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="/healthz returns ok; /compile returns parse_ok / elab_ok diagnostics the reward reads; every episode is a replayable trace with standardized tool calls and returns." data-zh="/healthz 返回 ok；/compile 返回 reward 读取的 parse_ok / elab_ok 诊断；每个 episode 都是可重放 trace，工具调用与返回标准化。">/healthz returns ok; /compile returns parse_ok / elab_ok diagnostics the reward reads; every episode is a replayable trace with standardized tool calls and returns.</p></article>
+        </div>
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/tool_call_schema.py" target="_blank" rel="noreferrer">chipagent/harness/tool_call_schema.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/tool_registry.py" target="_blank" rel="noreferrer">chipagent/harness/tool_registry.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/agent_loop.py" target="_blank" rel="noreferrer">chipagent/harness/agent_loop.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/pass_at_k_runner.py" target="_blank" rel="noreferrer">chipagent/harness/pass_at_k_runner.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/sandbox/server.py" target="_blank" rel="noreferrer">chipagent/sandbox/server.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/sandbox/client.py" target="_blank" rel="noreferrer">chipagent/sandbox/client.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/deploy/sandbox/compose.yml" target="_blank" rel="noreferrer">deploy/sandbox/compose.yml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/tests/test_tool_call_schema.py" target="_blank" rel="noreferrer">tests/test_tool_call_schema.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/trajectory-schema.md" target="_blank" rel="noreferrer" data-en="docs/trajectory-schema.md" data-zh="docs/trajectory-schema.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/trajectory-schema.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/trajectory-schema.zh.md">docs/trajectory-schema.md</a>
+          </div>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make sandbox-build                  # chipagent/sim:0.1
+SANDBOX_REPLICAS=4 make sandbox-up  # host ports 8080-8083, metrics 9110-9113
+curl -s localhost:8080/healthz      # {"ok":true}
+export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost:8082,http://localhost:8083</code></pre></div>
+          <p class="check" data-en="Check: POST /compile with a trivial module returns ok=true plus parse_ok / elab_ok diagnostics — the syntax layer of the reward ladder reads those fields." data-zh="检查：用一个简单模块 POST /compile，返回 ok=true 及 parse_ok / elab_ok 诊断——reward 阶梯的语法层就读这些字段。">Check: POST /compile with a trivial module returns ok=true plus parse_ok / elab_ok diagnostics — the syntax layer of the reward ladder reads those fields.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th data-en="Symptom" data-zh="症状">Symptom</th>
+                <th data-en="First check" data-zh="先查">First check</th>
+                <th data-en="Fix" data-zh="修复">Fix</th>
+              </tr></thead>
+              <tbody>
+                <tr><td data-en="/compile always fails" data-zh="/compile 总失败">/compile always fails</td><td data-en="python TB mixed into HDL sources?" data-zh="HDL sources 混入 python TB？">python TB mixed into HDL sources?</td><td data-en="server filters HDL by extension; adapters must do the same" data-zh="server 按扩展名过滤 HDL；适配器也要同样做">server filters HDL by extension; adapters must do the same</td></tr>
+                <tr><td data-en="/ppa area = 0" data-zh="/ppa area = 0">/ppa area = 0</td><td data-en="liberty missing or synth failed" data-zh="liberty 缺失或综合失败">liberty missing or synth failed</td><td data-en="read the /ppa log; place liberty under chipagent/sandbox/pdk/" data-zh="读 /ppa log；liberty 放 chipagent/sandbox/pdk/">read the /ppa log; place liberty under chipagent/sandbox/pdk/</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="stage-section" id="eval">
+        <div class="stage-index">06 / EVAL</div>
+        <h3 data-en="Gated benchmarks" data-zh="门控基准">Gated benchmarks</h3>
+        <p class="stage-lead" data-en="How do you know the new model is actually better — and not just better at the training grader? Evaluation answers with held-out benchmarks, a statistic that rewards reliability, and a gate that blocks any regression." data-zh="怎么知道新模型真的更好——而不只是更会应付训练打分器？评测用留出基准、一个奖励可靠性的统计量、以及一道阻断任何回退的门来回答。">How do you know the new model is actually better — and not just better at the training grader? Evaluation answers with held-out benchmarks, a statistic that rewards reliability, and a gate that blocks any regression.</p>
+        <p class="stage-body" data-en="The headline metric is pass@k: the probability that at least one of k sampled answers passes the tests — reliability, not a lucky single shot — computed with the unbiased estimator over n ≥ k samples. Suites: VerilogEval, RTLLM and the CVDP open split, all contamination-checked against the training pool. Every failure is attributed to a reward stage (parse / elab / compile / sim / ppa), so a regression tells you where to look, not just that something broke. The reporter exits non-zero on regression against the recorded baseline.json: any base, teacher or objective swap must beat it before promotion. The gate is an exit code, not a dashboard." data-zh="头号指标是 pass@k：k 条采样答案中至少一条通过测试的概率——要的是可靠性，不是单次运气——用 n ≥ k 条样本的无偏估计计算。基准：VerilogEval、RTLLM 与 CVDP 开源 split，全部对训练池做污染检查。每个失败归因到 reward stage（parse / elab / compile / sim / ppa），回退告诉你去哪里查，而不只是「坏了」。reporter 相对记录基线 baseline.json 回退时非零退出：任何基座、教师或目标更换必须先优于基线才能晋升。门是退出码，不是看板。">The headline metric is pass@k: the probability that at least one of k sampled answers passes the tests — reliability, not a lucky single shot — computed with the unbiased estimator over n ≥ k samples. Suites: VerilogEval, RTLLM and the CVDP open split, all contamination-checked against the training pool. Every failure is attributed to a reward stage (parse / elab / compile / sim / ppa), so a regression tells you where to look, not just that something broke. The reporter exits non-zero on regression against the recorded baseline.json: any base, teacher or objective swap must beat it before promotion. The gate is an exit code, not a dashboard.</p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="Baseline sign-off, gate decisions, and reading the failure attribution. Humans decide what “better” means; the gate enforces it." data-zh="基线签核、门决策、阅读失败归因。人定义什么叫「更好」，门负责执行。">Baseline sign-off, gate decisions, and reading the failure attribution. Humans decide what “better” means; the gate enforces it.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="The model generates k samples per problem. Scoring, attribution and the gate itself are deterministic code." data-zh="模型对每题生成 k 条样本。打分、归因与门本身都是确定性代码。">The model generates k samples per problem. Scoring, attribution and the gate itself are deterministic code.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Held-out suites never enter training; pass@k over pass@1; a hard exit-code gate over a soft dashboard; attribution per reward stage so regressions are diagnosable." data-zh="留出基准绝不进训练；pass@k 优先于 pass@1；硬退出码门优先于软看板；按 reward stage 归因，让回退可诊断。">Held-out suites never enter training; pass@k over pass@1; a hard exit-code gate over a soft dashboard; attribution per reward stage so regressions are diagnosable.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="artifacts/eval/latest.json plus report.md on every run; promotion only when the new checkpoint beats the recorded baseline." data-zh="每次运行产出 artifacts/eval/latest.json 与 report.md；只有新 checkpoint 优于记录基线才晋升。">artifacts/eval/latest.json plus report.md on every run; promotion only when the new checkpoint beats the recorded baseline.</p></article>
+        </div>
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/eval/pass_at_k_reporter.py" target="_blank" rel="noreferrer">chipagent/eval/pass_at_k_reporter.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/eval/benchmark_adapters.py" target="_blank" rel="noreferrer">chipagent/eval/benchmark_adapters.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/split.py" target="_blank" rel="noreferrer">chipagent/data/split.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/eval-signoff.md" target="_blank" rel="noreferrer" data-en="docs/eval-signoff.md" data-zh="docs/eval-signoff.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/eval-signoff.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/eval-signoff.zh.md">docs/eval-signoff.md</a>
+          </div>
           <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make eval   # -> artifacts/eval/latest.json, report.md; gate vs baseline.json</code></pre></div>
         </div>
       </article>
 
-      <article class="tut-step" id="t9">
-        <div class="tut-index">09</div>
-        <div>
-          <h3 data-en="Operate: the bad-case closed loop" data-zh="运维：坏例闭环">Operate: the bad-case closed loop</h3>
-          <p data-en="Bad cases are traces whose stage is not sim_pass / ppa, clustered by stage and source. Each cluster becomes an issue with repro, trace id and hypothesis; accepted issues add a data rule and a regression test, then the funnel and eval gate rerun. Production behavior flows back into data and training config." data-zh="坏例是 stage 不为 sim_pass / ppa 的 trace，按 stage 与来源聚类。每个聚类成为一个带 repro、trace id、假设的 issue；被接受的 issue 加数据规则与回归测试，然后重跑漏斗与 eval gate。生产行为由此回流数据与训练配置。">Bad cases are traces whose stage is not sim_pass / ppa, clustered by stage and source. Each cluster becomes an issue with repro, trace id and hypothesis; accepted issues add a data rule and a regression test, then the funnel and eval gate rerun. Production behavior flows back into data and training config.</p>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make dashboard   # funnel / eval leaderboard / bad cases
-make opd-audit   # periodic teacher-student KL check</code></pre></div>
+      <article class="stage-section" id="safety">
+        <div class="stage-index">07 / SAFETY</div>
+        <h3 data-en="Reward-hacking and Trojan red team" data-zh="奖励黑客与木马红队">Reward-hacking and Trojan red team</h3>
+        <p class="stage-lead" data-en="Two adversaries live in this pipeline: the model learning to game its own grader (reward hacking), and dangerous code shipping into real hardware (hardware Trojans). Safety is the stage that hunts both before anything releases." data-zh="这条管线里有两个对手：学会骗过自己打分器的模型（reward hacking），以及流入真实硬件的危险代码（硬件木马）。安全阶段在一切发布之前猎杀这两者。">Two adversaries live in this pipeline: the model learning to game its own grader (reward hacking), and dangerous code shipping into real hardware (hardware Trojans). Safety is the stage that hunts both before anything releases.</p>
+        <p class="stage-body"><span data-en="Red teams hunt verifier loopholes and hardware-Trojan insertions in generated RTL; blue teams answer with equivalence checks and security-property assertions before release. The defenses are layered, not a single filter: stage gates before scoring, the disagreement cap, PPA gated behind functional pass, contamination checks on every training pool, and reward telemetry that clusters high-reward failures — a cluster of samples that score well but fail real tests is a hacking signal, not a win. " data-zh="红队挖掘验证器漏洞与生成 RTL 中的硬件木马插入；蓝队在发布前以等价性检查与安全属性断言回应。防御是分层的，不是单一过滤器：打分前的阶段门、分歧封顶、PPA 以功能全过为门、每个训练池的污染检查、以及奖励遥测对高奖励失败的聚类——一批分数高却过不了真实测试的样本是 hacking 信号，不是胜利。">Red teams hunt verifier loopholes and hardware-Trojan insertions in generated RTL; blue teams answer with equivalence checks and security-property assertions before release. The defenses are layered, not a single filter: stage gates before scoring, the disagreement cap, PPA gated behind functional pass, contamination checks on every training pool, and reward telemetry that clusters high-reward failures — a cluster of samples that score well but fail real tests is a hacking signal, not a win. </span><a class="cite" href="https://arxiv.org/abs/1606.06565" target="_blank" rel="noreferrer" data-en="(Concrete Problems in AI Safety, arXiv:1606.06565) " data-zh="（Concrete Problems in AI Safety，arXiv:1606.06565）">(Concrete Problems in AI Safety, arXiv:1606.06565) </a><a class="cite" href="https://arxiv.org/abs/2610.11959" target="_blank" rel="noreferrer" data-en="(MiMo-V2.6, arXiv:2610.11959) " data-zh="（MiMo-V2.6，arXiv:2610.11959）">(MiMo-V2.6, arXiv:2610.11959) </a><span data-en="Every accepted attack becomes a regression test, so the same hole never opens twice." data-zh="每个被接受的攻击都变成回归测试，同一个洞绝不打开第二次。">Every accepted attack becomes a regression test, so the same hole never opens twice.</span></p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="The red/blue playbooks, the release veto, and quarantine decisions. Nothing ships until the playbook passes." data-zh="红蓝 playbook、发布否决权、隔离决策。playbook 不过就不发布。">The red/blue playbooks, the release veto, and quarantine decisions. Nothing ships until the playbook passes.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="Red-team models propose attacks and surface suspicious samples; deterministic checks — equivalence, assertions, dual-sim — decide what is actually dangerous." data-zh="红队模型提议攻击、浮现可疑样本；确定性检查——等价性、断言、双仿真——裁决什么真正危险。">Red-team models propose attacks and surface suspicious samples; deterministic checks — equivalence, assertions, dual-sim — decide what is actually dangerous.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Never reward disagreement; high-reward failure clusters are hacking signals; security assertions before release, not after; layered gates because any single filter will eventually be gamed." data-zh="绝不奖励分歧；高奖励失败聚类是 hacking 信号；安全断言在发布前而非发布后；分层门，因为任何单一过滤器终将被骗过。">Never reward disagreement; high-reward failure clusters are hacking signals; security assertions before release, not after; layered gates because any single filter will eventually be gamed.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="The playbook passes before any release; every accepted attack is a regression test; disagreement alerts are investigated, never silenced." data-zh="任何发布前 playbook 通过；每个被接受的攻击都是回归测试；分歧告警被调查，绝不被静音。">The playbook passes before any release; every accepted attack is a regression test; disagreement alerts are investigated, never silenced.</p></article>
+        </div>
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/reward.py" target="_blank" rel="noreferrer">chipagent/train/reward.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/verify_dual_sim_equivalence.py" target="_blank" rel="noreferrer">chipagent/data/verify_dual_sim_equivalence.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/alerts.yml" target="_blank" rel="noreferrer">chipagent/telemetry/alerts.yml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" target="_blank" rel="noreferrer" data-en="docs/reward-design.md" data-zh="docs/reward-design.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.zh.md">docs/reward-design.md</a>
+          </div>
+          <p class="check" data-en="Disagreement alert fires: suspect testbench semantic drift or reward hacking. Quarantine the TB, re-verify dual-sim, inspect the traces — fix the data, never reward the disagreement." data-zh="分歧告警触发：怀疑 testbench 语义漂移或 reward hacking。隔离 TB、双仿真重验、查 trace——修数据，绝不奖励分歧。">Disagreement alert fires: suspect testbench semantic drift or reward hacking. Quarantine the TB, re-verify dual-sim, inspect the traces — fix the data, never reward the disagreement.</p>
         </div>
       </article>
 
-      <article class="tut-step" id="t10">
-        <div class="tut-index">10</div>
-        <div>
-          <h3 data-en="Production checklist" data-zh="生产 checklist">Production checklist</h3>
+      <article class="stage-section" id="ops">
+        <div class="stage-index">08 / OPERATIONS</div>
+        <h3 data-en="Telemetry-first ops" data-zh="telemetry 为本的运维">Telemetry-first ops</h3>
+        <p class="stage-lead" data-en="A training run lasts days, and a production model meets inputs nobody planned for. Operations makes both visible early and turns every production failure into better data — the loop that makes the system improve after release." data-zh="一次训练跑好几天，生产模型会遇到没人预料过的输入。运维让两者都尽早可见，并把每次生产失败变成更好的数据——这个闭环让系统在发布之后持续变好。">A training run lasts days, and a production model meets inputs nobody planned for. Operations makes both visible early and turns every production failure into better data — the loop that makes the system improve after release.</p>
+        <p class="stage-body" data-en="The observability stack starts before the first training run: OpenTelemetry spans per rollout, Prometheus counters per sandbox gate, Grafana dashboards, and alerts on sim p95, timeout rate, dual-sim disagreement and rollout throughput. The bad-case closed loop is the heart of it: bad cases are traces whose stage is not sim_pass / ppa, clustered by stage and source. Each cluster becomes an issue with repro, trace id and hypothesis; accepted issues add a data rule and a regression test, then the funnel and eval gate rerun. Production behavior flows back into data and training config — deliberately, with a human accepting each issue." data-zh="可观测栈在第一次训练之前启动：每条 rollout 的 OpenTelemetry span、每个沙盒门的 Prometheus counter、Grafana 看板，以及 sim p95、超时率、双仿真分歧、rollout 吞吐的告警。坏例闭环是核心：坏例是 stage 不为 sim_pass / ppa 的 trace，按 stage 与来源聚类。每个聚类成为一个带 repro、trace id、假设的 issue；被接受的 issue 加数据规则与回归测试，然后重跑漏斗与 eval gate。生产行为由此回流数据与训练配置——刻意地、由人接受每个 issue。">The observability stack starts before the first training run: OpenTelemetry spans per rollout, Prometheus counters per sandbox gate, Grafana dashboards, and alerts on sim p95, timeout rate, dual-sim disagreement and rollout throughput. The bad-case closed loop is the heart of it: bad cases are traces whose stage is not sim_pass / ppa, clustered by stage and source. Each cluster becomes an issue with repro, trace id and hypothesis; accepted issues add a data rule and a regression test, then the funnel and eval gate rerun. Production behavior flows back into data and training config — deliberately, with a human accepting each issue.</p>
+        <div class="roles">
+          <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="On-call, SLO review, issue acceptance and rollback calls. Rollback keeps the previous checkpoint plus the previous baseline.json; the release gate blocks regressions." data-zh="on-call、SLO 评审、issue 接受与回滚决策。回滚保留上一 checkpoint 与上一 baseline.json；发布门阻断回退。">On-call, SLO review, issue acceptance and rollback calls. Rollback keeps the previous checkpoint plus the previous baseline.json; the release gate blocks regressions.</p></article>
+          <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="None in the decision path: clustering is deterministic, humans write hypotheses and accept issues. The model's production behavior is the input, not the operator." data-zh="决策路径上没有 AI：聚类是确定性的，人写假设、接受 issue。模型的生产行为是输入，不是操作者。">None in the decision path: clustering is deterministic, humans write hypotheses and accept issues. The model's production behavior is the input, not the operator.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Observability before training, not after the first incident; every accepted bad case becomes a regression test; sim p95 alerts mean scale replicas and bound stragglers with per-task timeouts." data-zh="可观测先于训练，而不是第一次事故之后；每个被接受的坏例都变成回归测试；sim p95 告警意味着扩副本、用单任务 timeout 约束落后者。">Observability before training, not after the first incident; every accepted bad case becomes a regression test; sim p95 alerts mean scale replicas and bound stragglers with per-task timeouts.</p></article>
+          <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="A live funnel / eval / bad-case dashboard, routed alerts, and a documented loop from production trace to data rule to regression test." data-zh="实时的漏斗 / 评测 / 坏例看板、已路由的告警、以及一条从生产 trace 到数据规则再到回归测试的成文闭环。">A live funnel / eval / bad-case dashboard, routed alerts, and a documented loop from production trace to data rule to regression test.</p></article>
+        </div>
+        <div class="repo">
+          <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
+          <div class="repo-links">
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/opentelemetry_tracing.py" target="_blank" rel="noreferrer">chipagent/telemetry/opentelemetry_tracing.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/alerts.yml" target="_blank" rel="noreferrer">chipagent/telemetry/alerts.yml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/prometheus.yml" target="_blank" rel="noreferrer">chipagent/telemetry/prometheus.yml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/collector.yaml" target="_blank" rel="noreferrer">chipagent/telemetry/collector.yaml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/compose.yml" target="_blank" rel="noreferrer">chipagent/telemetry/compose.yml</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/dashboard/app.py" target="_blank" rel="noreferrer">chipagent/dashboard/app.py</a>
+            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/ops-runbook.md" target="_blank" rel="noreferrer" data-en="docs/ops-runbook.md" data-zh="docs/ops-runbook.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/ops-runbook.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/ops-runbook.zh.md">docs/ops-runbook.md</a>
+          </div>
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make telemetry-up
+# collector :4318  Prometheus :9090  pushgateway :9091  Grafana :3000 (admin/admin)
+curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[].health'
+make dashboard   # funnel / eval leaderboard / bad cases
+make opd-audit   # periodic teacher-student KL check</code></pre></div>
+          <p class="check" data-en="Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (chipagent/telemetry/alerts.yml)." data-zh="检查：Grafana dashboard 'chipagent' 可打开；告警覆盖 sim p95、超时率、双仿真分歧、rollout 吞吐（chipagent/telemetry/alerts.yml）。">Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (chipagent/telemetry/alerts.yml).</p>
           <ul class="checklist">
             <li data-en="Liberty files present; /ppa smoke-tested on one known-good design." data-zh="liberty 文件就位；在一个已知正确设计上 smoke 过 /ppa。">Liberty files present; /ppa smoke-tested on one known-good design.</li>
             <li data-en="artifacts/ on shared storage; checkpoint dirs writable by all ranks." data-zh="artifacts/ 在共享存储；checkpoint 目录对所有 rank 可写。">artifacts/ on shared storage; checkpoint dirs writable by all ranks.</li>
@@ -456,74 +649,6 @@ make opd-audit   # periodic teacher-student KL check</code></pre></div>
         </div>
       </article>
     </section>
-
-    <section class="section" id="distributed">
-      <div class="section-head">
-        <div>
-          <h2 data-en="Distributed architecture" data-zh="分布式架构">Distributed architecture</h2>
-          <p data-en="Data on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool. Single-node scripts remain the smoke profile. Details: docs/distributed.md." data-zh="数据用 Ray Data，训练用 verl（Ray + FSDP / Megatron），推理用 vLLM（TP / PP / DP / EP），验证用沙盒副本池。单机脚本保留为 smoke profile。细节见 docs/distributed.zh.md。">Data on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool. Single-node scripts remain the smoke profile. Details: docs/distributed.md.</p>
-        </div>
-      </div>
-      <div class="codeblock"><pre><code>Ray cluster (KubeRay / bare metal)
-  head: GCS + dashboard + job driver        gpu workers: verl actor / ref / rollout
-  cpu workers: Ray Data funnel              |
-                                            |  weight sync (verl native)
-sandbox pool  &lt;-- HTTP fan-out -------------+------------------&gt;  vLLM student (TP/PP/DP+EP)
-N x chipagent/sim                           |                     ray backend if multi-node
-Icarus / Verilator / cocotb / Yosys / STA   +-- OPD logprobs --&gt;  vLLM teacher (:8001)
-telemetry: OTel -&gt; Prometheus / Grafana; traces -&gt; Parquet; pushgateway (train)</code></pre></div>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr>
-            <th data-en="Stage" data-zh="阶段">Stage</th>
-            <th data-en="Framework" data-zh="框架">Framework</th>
-            <th data-en="Parallelism axis" data-zh="并行轴">Parallelism axis</th>
-            <th data-en="Configured in" data-zh="配置位置">Configured in</th>
-          </tr></thead>
-          <tbody>
-            <tr><td data-en="Data funnel" data-zh="数据漏斗">Data funnel</td><td>Ray Data map_batches</td><td data-en="per-stage actor concurrency" data-zh="逐 stage actor 并发">per-stage actor concurrency</td><td>data/ray_pipeline.py</td></tr>
-            <tr><td data-en="Dedup / counters" data-zh="去重 / 计数">Dedup / counters</td><td>Ray actors</td><td data-en="one shared view" data-zh="全局单一视图">one shared view</td><td>DedupIndex / Stats</td></tr>
-            <tr><td data-en="Verification / PPA" data-zh="验证 / PPA">Verification / PPA</td><td data-en="sandbox replica pool" data-zh="沙盒副本池">sandbox replica pool</td><td data-en="replicas x in-flight requests" data-zh="副本数 x 在途请求">replicas x in-flight requests</td><td>deploy/sandbox/compose.yml</td></tr>
-            <tr><td>SFT / RFT</td><td>verl fsdp_sft_trainer</td><td>FSDP shard DP</td><td>train/configs/sft.yaml, rft.yaml</td></tr>
-            <tr><td>RL / OPD (Flash)</td><td>verl main_ppo</td><td data-en="FSDP DP + rollout TP2/EP" data-zh="FSDP DP + rollout TP2/EP">FSDP DP + rollout TP2/EP</td><td>grpo.yaml, dapo.yaml, opd.yaml</td></tr>
-            <tr><td>RL (Pro)</td><td>verl main_ppo</td><td>Megatron TP4 x PP2 x EP8</td><td>train/configs/grpo_pro.yaml</td></tr>
-            <tr><td>SFT (Pro alt)</td><td>ms-swift + ZeRO-3</td><td>torchrun multi-node</td><td>train/swift_sft.sh</td></tr>
-            <tr><td data-en="Inference" data-zh="推理">Inference</td><td>vLLM</td><td data-en="TP / PP / DP + EP; mp or ray executor" data-zh="TP / PP / DP + EP；mp 或 ray executor">TP / PP / DP + EP; mp or ray executor</td><td>serve/launch_vllm.sh</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p data-en="Sizing: funnel throughput = min(teacher API, replicas x in-flight / sim p95). An RL step is 64 prompts x G=8 = 512 trajectories, each ending in dual-sim (+PPA): the sandbox pool, not the GPU, usually sets step time. Scale replicas before scaling Ray workers." data-zh="规模：漏斗吞吐 = min(教师 API, 副本数 x 在途请求 / sim p95)。RL 单步 = 64 prompt x G=8 = 512 条轨迹，每条以双仿真（+PPA）收尾：通常决定 step 时间的是沙盒池而非 GPU。先扩副本，再扩 Ray worker。">Sizing: funnel throughput = min(teacher API, replicas x in-flight / sim p95). An RL step is 64 prompts x G=8 = 512 trajectories, each ending in dual-sim (+PPA): the sandbox pool, not the GPU, usually sets step time. Scale replicas before scaling Ray workers.</p>
-    </section>
-
-    <section class="section" id="faq">
-      <div class="section-head">
-        <div>
-          <h2 data-en="Troubleshooting" data-zh="故障排查">Troubleshooting</h2>
-          <p data-en="Symptom, first check, fix. The same table lives in docs/tutorial.md with the production checklist." data-zh="症状、先查什么、怎么修。同一张表与生产 checklist 也在 docs/tutorial.zh.md。">Symptom, first check, fix. The same table lives in docs/tutorial.md with the production checklist.</p>
-        </div>
-      </div>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr>
-            <th data-en="Symptom" data-zh="症状">Symptom</th>
-            <th data-en="First check" data-zh="先查">First check</th>
-            <th data-en="Fix" data-zh="修复">Fix</th>
-          </tr></thead>
-          <tbody>
-            <tr><td data-en="/compile always fails" data-zh="/compile 总失败">/compile always fails</td><td data-en="python TB mixed into HDL sources?" data-zh="HDL sources 混入 python TB？">python TB mixed into HDL sources?</td><td data-en="server filters HDL by extension; adapters must do the same" data-zh="server 按扩展名过滤 HDL；适配器也要同样做">server filters HDL by extension; adapters must do the same</td></tr>
-            <tr><td data-en="sim p95 alert" data-zh="sim p95 告警">sim p95 alert</td><td data-en="pool size vs corpus tail" data-zh="池子规模 vs 语料长尾">pool size vs corpus tail</td><td data-en="scale replicas; per-task timeout bounds stragglers" data-zh="扩副本；单任务 timeout 约束落后者">scale replicas; per-task timeout bounds stragglers</td></tr>
-            <tr><td data-en="disagreement alert" data-zh="分歧告警">disagreement alert</td><td data-en="TB semantic drift or reward hacking" data-zh="TB 语义漂移或 reward hacking">TB semantic drift or reward hacking</td><td data-en="quarantine the TB, re-verify dual-sim, inspect traces" data-zh="隔离 TB、双仿真重验、查 trace">quarantine the TB, re-verify dual-sim, inspect traces</td></tr>
-            <tr><td data-en="reward stuck at 0.2" data-zh="reward 卡在 0.2">reward stuck at 0.2</td><td data-en="compiles but sims disagree" data-zh="能编译但双仿真分歧">compiles but sims disagree</td><td data-en="fix the TB/design; never reward disagreement" data-zh="修 TB/设计；绝不奖励分歧">fix the TB/design; never reward disagreement</td></tr>
-            <tr><td data-en="all-zero advantages" data-zh="advantage 全零">all-zero advantages</td><td data-en="whole group fails at one stage" data-zh="全组同阶段失败">whole group fails at one stage</td><td data-en="ladder gives partial credit; if still zero use DAPO filter_groups" data-zh="阶梯给部分分；仍为零用 DAPO filter_groups">ladder gives partial credit; if still zero use DAPO filter_groups</td></tr>
-            <tr><td data-en="vLLM OOM at startup" data-zh="vLLM 启动 OOM">vLLM OOM at startup</td><td>MAX_MODEL_LEN x concurrency</td><td data-en="lower len / utilization, raise TP" data-zh="降 len / utilization，加 TP">lower len / utilization, raise TP</td></tr>
-            <tr><td data-en="NCCL hang" data-zh="NCCL 挂起">NCCL hang</td><td data-en="fabric or straggler rank" data-zh="网络或落后 rank">fabric or straggler rank</td><td>NCCL_ASYNC_ERROR_HANDLING=1; resume from checkpoint</td></tr>
-            <tr><td data-en="Ray object store spill" data-zh="Ray object store spill">Ray object store spill</td><td data-en="batch pressure" data-zh="batch 压力">batch pressure</td><td data-en="raise object_store_memory, lower concurrency" data-zh="提高 object_store_memory，降并发">raise object_store_memory, lower concurrency</td></tr>
-            <tr><td data-en="OPD KL near zero" data-zh="OPD KL 接近零">OPD KL near zero</td><td data-en="teacher already matches student" data-zh="教师已与学生一致">teacher already matches student</td><td data-en="skip OPD, spend compute on RL" data-zh="跳过 OPD，算力投 RL">skip OPD, spend compute on RL</td></tr>
-            <tr><td data-en="/ppa area = 0" data-zh="/ppa area = 0">/ppa area = 0</td><td data-en="liberty missing or synth failed" data-zh="liberty 缺失或综合失败">liberty missing or synth failed</td><td data-en="read the /ppa log; place liberty under sandbox/pdk/" data-zh="读 /ppa log；liberty 放 sandbox/pdk/">read the /ppa log; place liberty under sandbox/pdk/</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
   </main>
 
   <script>
@@ -532,6 +657,7 @@ telemetry: OTel -&gt; Prometheus / Grafana; traces -&gt; Parquet; pushgateway (t
       const languageButton = document.querySelector("[data-language]");
       const themeButton = document.querySelector("[data-theme-toggle]");
       const translatable = [...document.querySelectorAll("[data-en][data-zh]")];
+      const localizedLinks = [...document.querySelectorAll("[data-en-href][data-zh-href]")];
       let language = root.lang === "zh" ? "zh" : "en";
       const heroLines = [...document.querySelectorAll(".hero-title > span")];
       const heroSubtitle = document.querySelector(".hero-subtitle");
@@ -613,6 +739,7 @@ telemetry: OTel -&gt; Prometheus / Grafana; traces -&gt; Parquet; pushgateway (t
         root.lang = language;
         document.documentElement.dataset.language = language;
         translatable.forEach((node) => { node.textContent = node.dataset[language]; });
+        localizedLinks.forEach((node) => { node.href = language === "zh" ? node.dataset.zhHref : node.dataset.enHref; });
         languageButton.querySelector('[data-language-current="en"]').classList.toggle("is-current", language === "en");
         languageButton.querySelector('[data-language-current="zh"]').classList.toggle("is-current", language === "zh");
         try { localStorage.setItem("ChipAgent-language", language); } catch {}

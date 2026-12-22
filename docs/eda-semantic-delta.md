@@ -3,7 +3,7 @@
 > 中文版: [eda-semantic-delta.zh.md](eda-semantic-delta.zh.md)
 
 The pipeline runs fully open-source. Commercial tools are optional adapters behind the same
-HTTP contract (`sandbox/server.py`), never a dependency.
+HTTP contract (`chipagent/sandbox/server.py`), never a dependency.
 
 | Capability | Open implementation | Commercial counterpart | Semantic delta to document |
 |---|---|---|---|

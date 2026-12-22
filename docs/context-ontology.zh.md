@@ -46,7 +46,7 @@ skill 像代码一样版本化；skill 变更须重跑 eval gate 方可晋升。
 
 每 tool 一份 MCP 风格 schema：name、类型化 args、类型化 returns、timeout、license 类别
 （`open` | `commercial-queued`）。EDA 二进制绝不在 driver 上跑：沙箱
-（`sandbox/server.py`）执行并返回结构化反馈（exit、stdout 摘要、产物 hash、coverage/STA
+（`chipagent/sandbox/server.py`）执行并返回结构化反馈（exit、stdout 摘要、产物 hash、coverage/STA
 摘要）。tool 反馈是轨迹的一段，不是日志 blob，这正是过程奖励与信用分配可行的前提
 （`docs/reward-design.zh.md`）。
 

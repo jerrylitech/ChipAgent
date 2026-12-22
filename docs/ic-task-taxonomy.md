@@ -14,7 +14,7 @@ sandbox (`docs/eval-signoff.md`).
    human-rubric eval rows instead).
 3. **Define the criterion**: a sandbox-executable check (sim pass, coverage delta, STA clean,
    lint clean, protocol check). No criterion, no task.
-4. **Admit**: the task joins `data/sources.yaml` only after the criterion reproduces on three
+4. **Admit**: the task joins `chipagent/data/sources.yaml` only after the criterion reproduces on three
    historical cases and fails on one known-bad case.
 5. **Capture**: every execution writes a full trajectory (`docs/trajectory-schema.md`),
    including engineer corrections, so the task definition itself can be revised from evidence.

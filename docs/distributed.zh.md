@@ -30,14 +30,14 @@
 
 | 阶段 | 框架 | 并行轴 | 配置位置 |
 |---|---|---|---|
-| 数据漏斗 | Ray Data `map_batches` | 逐 stage actor 并发，自动扩缩 | `data/ray_pipeline.py`、`RAY_CONCURRENCY_*` |
-| 近重去重 / 计数 | Ray actor（`DedupIndex`、`Stats`） | 全局单一视图，所有 worker 查询 | `data/ray_pipeline.py` |
+| 数据漏斗 | Ray Data `map_batches` | 逐 stage actor 并发，自动扩缩 | `chipagent/data/ray_data_funnel.py`、`RAY_CONCURRENCY_*` |
+| 近重去重 / 计数 | Ray actor（`DedupIndex`、`Stats`） | 全局单一视图，所有 worker 查询 | `chipagent/data/ray_data_funnel.py` |
 | 验证 / PPA | 沙盒副本池 | 水平副本数 x 在途请求数 | `deploy/sandbox/compose.yml`、`SANDBOX_URLS` |
-| SFT / RFT | verl `fsdp_sft_trainer` | FSDP 分片 DP，`trainer.nnodes` | `train/configs/sft.yaml`、`rft.yaml` |
-| RL / OPD（Flash） | verl `main_ppo` | FSDP DP + vLLM rollout TP2/EP | `train/configs/grpo.yaml`、`dapo.yaml`、`opd.yaml` |
-| RL（Pro） | verl `main_ppo` | Megatron TP4 x PP2 x EP8，8 节点 | `train/configs/grpo_pro.yaml` |
-| SFT（Pro 备选） | ms-swift + DeepSpeed ZeRO-3 | torchrun 多节点 | `train/swift_sft.sh`、`train/configs/zero3.json` |
-| 推理 | vLLM | TP / PP / DP，MoE 开 EP；单机 `mp`、多节点 `ray` | `serve/launch_vllm.sh`、`serve/launch_teacher.sh` |
+| SFT / RFT | verl `fsdp_sft_trainer` | FSDP 分片 DP，`trainer.nnodes` | `chipagent/train/configs/sft.yaml`、`rft.yaml` |
+| RL / OPD（Flash） | verl `main_ppo` | FSDP DP + vLLM rollout TP2/EP | `chipagent/train/configs/grpo.yaml`、`dapo.yaml`、`opd.yaml` |
+| RL（Pro） | verl `main_ppo` | Megatron TP4 x PP2 x EP8，8 节点 | `chipagent/train/configs/grpo_pro.yaml` |
+| SFT（Pro 备选） | ms-swift + DeepSpeed ZeRO-3 | torchrun 多节点 | `chipagent/train/swift_sft.sh`、`chipagent/train/configs/zero3.json` |
+| 推理 | vLLM | TP / PP / DP，MoE 开 EP；单机 `mp`、多节点 `ray` | `chipagent/serve/launch_vllm.sh`、`chipagent/serve/launch_teacher.sh` |
 
 ## 集群拉起
 
@@ -59,8 +59,8 @@ RAY_ROLE=worker RAY_HEAD_IP=10.0.0.1 bash deploy/ray/node.sh   # 每个 worker
 把任意入口作为 Ray job 提交（driver 在 head，worker 分布全集群）：
 
 ```bash
-make data-ray        # ray job submit ... python -m data.ray_pipeline
-make ray-grpo        # ray job submit ... python -m verl.trainer.main_ppo --config train/configs/grpo.yaml
+make data-ray        # ray job submit ... python -m chipagent.data.ray_data_funnel
+make ray-grpo        # ray job submit ... python -m verl.trainer.main_ppo --config chipagent/train/configs/grpo.yaml
 ```
 
 沙盒池（验证是吞吐瓶颈，独立扩缩）：
@@ -100,10 +100,10 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,...,http://local
 ## 刻意不做分布式的部分
 
 - 单候选 PPA：一个容器 job（yosys + STA）；并行发生在候选之间（池子），不在单次综合内部。
-- 漏斗计数存储：DuckDB 单写者在 driver（`data/funnel.py`）；worker 经 `Stats` actor 上报。
+- 漏斗计数存储：DuckDB 单写者在 driver（`chipagent/data/funnel_counters.py`）；worker 经 `Stats` actor 上报。
 - eval reporter：单进程消费共享 endpoint；pass@k 采样并发是请求级，不另起集群。
 
-verl / vLLM 的精确并行键在 kickoff 时按安装版本钉死（与 `train/configs/opd.yaml` 同一约定）；
+verl / vLLM 的精确并行键在 kickoff 时按安装版本钉死（与 `chipagent/train/configs/opd.yaml` 同一约定）；
 上面的拓扑与规模估算与版本无关。
 
 ## 公开参考：MiMo-V2.6 RL 基础设施

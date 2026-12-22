@@ -12,7 +12,7 @@
 3. **定义标准**：沙箱可执行的检查（仿真通过、coverage 增量、STA clean、lint clean、协议
    检查）。没有标准，就没有任务。
 4. **准入**：标准在三个历史案例上复现、在一个已知坏例上失败后，任务才进入
-   `data/sources.yaml`。
+   `chipagent/data/sources.yaml`。
 5. **捕获**：每次执行写完整轨迹（`docs/trajectory-schema.zh.md`），含工程师修正，使任务
    定义本身也能被证据修订。
 

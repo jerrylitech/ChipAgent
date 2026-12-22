@@ -1,5 +1,7 @@
 # ChipAgent
 
+[![CI](https://github.com/jerrylitech/ChipAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/jerrylitech/ChipAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+
 English | [中文](README.zh.md)
 
 **Post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
@@ -11,17 +13,19 @@ data -> model -> training -> inference -> harness -> evaluation -> operations
 
 | Stage | Module | Stack |
 |---|---|---|
-| Data | `data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, dual-sim verification; Ray Data distributed funnel |
+| Data | `chipagent/data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, dual-sim verification; Ray Data distributed funnel |
 | Model | `docs/model-selection.md` | MiMo-V2.6-Flash (iteration) / MiMo-V2.6-Pro (production), MIT open weights |
-| Training | `train/` | verl (Ray + FSDP multi-node, Megatron TP/PP/EP for Pro), SFT mixture, rejection sampling, on-policy distillation (OPD), GRPO / DAPO, progressive dense rewards (syntax -> function -> PPA) |
-| Inference | `serve/` | vLLM OpenAI-compatible server (TP / PP / DP + expert parallel, mp or ray executor), shared by rollout / eval / consumers |
-| Harness | `harness/`, `sandbox/` | self-built minimal Python harness, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
-| Evaluation | `eval/` | VerilogEval, RTLLM, CVDP (open split), pass@k reporter with failure attribution |
-| Operations | `telemetry/`, `dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, data/eval kanban, release gates |
+| Training | `chipagent/train/` | verl (Ray + FSDP multi-node, Megatron TP/PP/EP for Pro), SFT mixture, rejection sampling, on-policy distillation (OPD), GRPO / DAPO, progressive dense rewards (syntax -> function -> PPA) |
+| Inference | `chipagent/serve/` | vLLM OpenAI-compatible server (TP / PP / DP + expert parallel, mp or ray executor), shared by rollout / eval / consumers |
+| Harness | `chipagent/harness/`, `chipagent/sandbox/` | self-built minimal Python harness, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
+| Evaluation | `chipagent/eval/` | VerilogEval, RTLLM, CVDP (open split), pass@k reporter with failure attribution |
+| Operations | `chipagent/telemetry/`, `chipagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, chipagent/data / eval kanban, release gates |
 
 ## Quickstart
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 make sandbox-build     # build the EDA sandbox image
 SANDBOX_REPLICAS=4 make sandbox-up   # verification replica pool
 make telemetry-up      # collector + prometheus + pushgateway + grafana
@@ -36,7 +40,7 @@ make train-opd         # on-policy distillation: dense teacher KL + progressive 
 make train-grpo        # verl GRPO with verifiable rewards (2 nodes); train-grpo-pro: Megatron 8 nodes
 make eval              # pass@k suites + reporter + regression gate
 make dashboard         # Streamlit kanban: data funnel, eval leaderboard, bad cases
-make test lint         # CPU-only checks
+make test lint typecheck   # CPU-only checks: lint, types, unit tests
 ```
 
 Step-by-step walkthrough with checks and troubleshooting: `docs/tutorial.md` and the
@@ -79,3 +83,8 @@ Every doc has a Chinese counterpart (`*.zh.md`).
 
 `consumers/pi-demo/` shows a third-party coding agent (Pi, MIT) consuming the served endpoint
 as an ordinary OpenAI-compatible provider. The harness never depends on it.
+
+## License
+
+MIT - see [LICENSE](LICENSE). Referenced model weights keep their own licenses
+(see `docs/model-selection.md`).

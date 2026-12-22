@@ -36,7 +36,7 @@
 ## 适配器插槽，诚实留空
 
 tool 契约预留 `drc`、`lvs`、`atpg`、`spice` 插槽，带类型化契约与 adapter-missing 反馈
-（`docs/context-ontology.zh.md`）；`sandbox/server.py` 今天只实现开源 sim/syn/sta 路径。
+（`docs/context-ontology.zh.md`）；`chipagent/sandbox/server.py` 今天只实现开源 sim/syn/sta 路径。
 商业或缺失开源适配器（PD 用 OpenROAD、K库 用 ngspice）插在那里；在此之前这些任务在分类
 学中保持 `roadmap`，标准可评审但不可执行。
 

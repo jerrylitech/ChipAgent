@@ -29,16 +29,16 @@ One sample carries everything both training paradigms need:
 
 The base model has no native thinking mode, so three views are distilled and mixed:
 
-- **plain IFT**: spec -> RTL (`data/split.py`).
+- **plain IFT**: spec -> RTL (`chipagent/data/split.py`).
 - **CoT-IFT**: spec -> thinking trace + RTL, from a frontier reasoning teacher
   (`COT_TEACHER_MODEL`, default DeepSeek-R1-0528; Qwen3-32B with `enable_thinking` in the
   smoke profile); kept only if the emitted RTL passes dual-sim verification
-  (`data/build_sft_views.py`).
+  (`chipagent/data/build_sft_views.py`).
 - **TIR-IFT**: spec -> tool-call/return trajectory -> RTL, from the coder teacher running the
   harness agent loop; kept only if the episode ends at the `sim_pass` or `ppa` stage. Serialized as
   `messages` with `assistant.tool_calls` and `tool` roles.
 
-`artifacts/sft/mixture/train.jsonl` concatenates the three views; `train/configs/sft.yaml`
+`artifacts/sft/mixture/train.jsonl` concatenates the three views; `chipagent/train/configs/sft.yaml`
 trains on the mixture. Every view records kept/dropped counters in the funnel.
 
 ## Verification gates (funnel)
@@ -49,13 +49,13 @@ trains on the mixture. Every view records kept/dropped counters in the funnel.
 4. align: parser-based port alignment between spec, RTL and TB; ok-rate reported per stage.
 5. verify: dual-simulator self-equivalence (Icarus 4-state + Verilator 2-state). A sample is
    kept only if its TB passes on the reference RTL under both simulators with agreeing verdicts.
-6. split: stratified train/val/test.
+6. split: stratified chipagent/train/val/test.
 
-Every stage writes kept/dropped/token counters to `artifacts/funnel.duckdb` via `data/funnel.py`;
+Every stage writes kept/dropped/token counters to `artifacts/funnel.duckdb` via `chipagent/data/funnel_counters.py`;
 the dashboard renders the funnel from that table only, so published numbers are recomputable.
 
 ## PPA constraints
 
-`ppa.liberty` names a liberty file shipped under `sandbox/pdk/` (nangate45 / sky130).
+`ppa.liberty` names a liberty file shipped under `chipagent/sandbox/pdk/` (nangate45 / sky130).
 `ppa.activity` is a SAIF/VCD path produced by simulation; absent activity means static
 activity defaults, and the reward records which mode was used.

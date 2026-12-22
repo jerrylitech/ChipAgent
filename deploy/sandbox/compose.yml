@@ -1,6 +1,6 @@
 # Sandbox replica pool: verification is the throughput bottleneck of the data funnel and of
 # RL rollout, so scale it horizontally. Port ranges give each replica a distinct host port.
-#   docker build -t chipagent/sim:0.1 sandbox
+#   docker build -t chipagent/sim:0.1 -f chipagent/sandbox/Dockerfile .
 #   docker compose -f deploy/sandbox/compose.yml up -d --scale sandbox=4
 # Then point the funnel / reward at all replicas:
 #   export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost:8082,http://localhost:8083

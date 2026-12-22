@@ -1,6 +1,6 @@
 # Reward design: progressive dense verification reward
 
-`train/reward.py` scores every rollout with a three-layer ladder — **syntax -> function ->
+`chipagent/train/reward.py` scores every rollout with a three-layer ladder — **syntax -> function ->
 PPA** — where each layer is gated by the previous one but emits *continuous partial credit*
 inside the deepest level the sample reaches. The old binary/sign/linear mode taxonomy is
 gone; there is one principled reward with ablation knobs.

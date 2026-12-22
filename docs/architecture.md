@@ -34,7 +34,7 @@
   GPU nodes and lets sandbox capacity scale independently of GPU capacity.
 - One vLLM endpoint serves rollout sampling, evaluation and external consumers. Weight sync
   between trainer and rollout follows verl's native mechanism.
-- The harness owns the tool-call/return contract (`harness/schema.py`). Sandboxes and agents
+- The harness owns the tool-call/return contract (`chipagent/harness/tool_call_schema.py`). Sandboxes and agents
   are interchangeable behind it.
 - OPD adds a second vLLM endpoint for the teacher (`OPD_TEACHER_BASE_URL`): the student
   rolls out on-policy, the teacher scores the student's tokens, and the dense reverse-KL
@@ -44,7 +44,7 @@
 
 - Sync (default): generate batch -> verify -> update. Strictly on-policy, stable; long-tail
   simulations are bounded by per-task timeouts and batch-level deadline.
-- Async (optional, `train/configs/dapo.yaml` rollout mode): pipeline generation and training
+- Async (optional, `chipagent/train/configs/dapo.yaml` rollout mode): pipeline generation and training
   for higher GPU utilization; staleness bounded by max policy lag, documented in the config.
 - EDA walltime spans seconds to minutes; timeouts, caching by (code hash, constraints) and
   the progressive reward (syntax -> function -> PPA) keeps verification cost bounded.

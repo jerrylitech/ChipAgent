@@ -38,11 +38,11 @@ r_t     = logp_T(y_t | x, y_<t) - logp_S(y_t | x, y_<t)     # single-sample reve
 R       = w_out * R_gated(y) + w_kl * mean_t(r_t)           # OPD_W_OUT=1.0, OPD_W_KL=0.5
 ```
 
-`R_gated` is the progressive dense reward (`train/reward.py`, `docs/reward-design.md`):
+`R_gated` is the progressive dense reward (`chipagent/train/reward.py`, `docs/reward-design.md`):
 syntax -> function -> PPA, with continuous partial credit per layer. Stages `parse`, `elab`,
 `compile` and `disagree` return the pure outcome reward with **no KL bonus**, so malformed
 code and dual-simulator disagreement (reward-hacking signal) are never rewarded by the
-distillation term. `kl_coef` in `train/configs/opd.yaml` is 0: the teacher KL in the
+distillation term. `kl_coef` in `chipagent/train/configs/opd.yaml` is 0: the teacher KL in the
 reward replaces the reference-model KL penalty.
 
 ## Teacher choice
@@ -82,11 +82,11 @@ to design (long tool-use chains).
 - Teacher serving: Pro (42B active) ~16x H100 or MXFP4 on 8x H100; Qwen3-Coder-480B (A35B)
   ~8x H100. An OPD run is ~1-2k H100-hours, cheaper per supervised token than RLVR because
   the KL path needs no simulator; the outcome term still pays gated verification.
-- `make opd-audit` (`python -m train.opd`) samples student rollouts, measures the mean
+- `make opd-audit` (`python -m chipagent.train.on_policy_distillation`) samples student rollouts, measures the mean
   reverse KL to the teacher and writes `artifacts/opd/audit.parquet`. Large gap -> OPD worth
   running; small gap -> skip to RLVR.
 - Every scored rollout emits an `opd` span (teacher, mean_reverse_kl, gate, reward) into the
-  trace store; KL curves and gate rates are dashboard/Alertmanager inputs like any other
+  trace store; KL curves and gate rates are chipagent/dashboard/Alertmanager inputs like any other
   reward span (`docs/ops-runbook.md`).
 
 ## Ablation matrix
@@ -95,4 +95,4 @@ SFT / SFT+RFT / SFT+OPD / SFT+RL / SFT+OPD+RL, all on the same data, harness and
 Reward-shape ablation on the RL row: progressive dense ladder (default) vs sparse binary gate
 vs PPA-off, same data and budget (`docs/reward-design.md`).
 Promotion rule unchanged: any objective or teacher swap must rerun `make eval` and beat the
-recorded baseline (`eval/reporter.py`).
+recorded baseline (`chipagent/eval/pass_at_k_reporter.py`).

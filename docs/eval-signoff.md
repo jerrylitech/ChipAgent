@@ -38,7 +38,7 @@ card states exactly which checks ran.
 ## Adapter slots, honestly empty
 
 The tool contract reserves `drc`, `lvs`, `atpg`, `spice` slots with typed contracts and
-adapter-missing feedback (`docs/context-ontology.md`); `sandbox/server.py` implements only
+adapter-missing feedback (`docs/context-ontology.md`); `chipagent/sandbox/server.py` implements only
 the open sim/syn/sta path today. Commercial or missing-open adapters (OpenROAD for PD,
 ngspice for K库) plug in there; until then those tasks stay `roadmap` in the taxonomy and
 their criteria are reviewable but not executable.

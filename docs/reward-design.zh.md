@@ -1,6 +1,6 @@
 # 奖励设计：逐层递进的稠密验证 reward
 
-`train/reward.py` 用三层阶梯给每条 rollout 打分——**语法 -> 功能 -> PPA**——每一层都以上一层
+`chipagent/train/reward.py` 用三层阶梯给每条 rollout 打分——**语法 -> 功能 -> PPA**——每一层都以上一层
 通过为门控，但在样本到达的最深层内给出*连续的部分分*。旧的 binary/sign/linear 模式分类已
 移除：只有一个有原则的 reward，加消融旋钮。
 

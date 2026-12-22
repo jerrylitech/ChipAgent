@@ -1,19 +1,22 @@
 from types import SimpleNamespace
 
-from train import reward
+from chipagent.train import reward
 
 
 class FakeSandbox:
-    def __init__(self, parse_ok=True, elab_ok=True, compile_ok=True,
-                 a_pass=True, b_pass=True, failures=0):
+    def __init__(
+        self, parse_ok=True, elab_ok=True, compile_ok=True, a_pass=True, b_pass=True, failures=0
+    ):
         self.parse_ok, self.elab_ok, self.compile_ok = parse_ok, elab_ok, compile_ok
         self.a_pass, self.b_pass, self.failures = a_pass, b_pass, failures
 
     def compile(self, sources, top="dut"):
         return SimpleNamespace(
             ok=self.compile_ok,
-            parse_ok=self.parse_ok, parse_errors=0 if self.parse_ok else 2,
-            elab_ok=self.elab_ok, elab_errors=0 if self.elab_ok else 3,
+            parse_ok=self.parse_ok,
+            parse_errors=0 if self.parse_ok else 2,
+            elab_ok=self.elab_ok,
+            elab_errors=0 if self.elab_ok else 3,
             compile_errors=0 if self.compile_ok else 1,
         )
 
