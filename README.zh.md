@@ -9,16 +9,17 @@
 ChipAgent 把开放 RTL 语料变成经过验证的代码模型：生命周期每一阶段都可由本仓库脚本复现，
 运维以 telemetry 为本。
 
-数据 -> 模型 -> 训练 -> 推理 -> Harness -> 评测 -> 运维
+数据 -> 模型 -> 训练 -> 推理 -> Harness -> 评测 -> 安全 -> 运维
 
 | 阶段 | 模块 | 技术栈 |
 |---|---|---|
 | 数据 | `chipagent/data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, 双仿真验证；Ray Data 分布式漏斗 |
 | 模型 | `docs/model-selection.zh.md` | MiMo-V2.6-Flash（迭代线）/ MiMo-V2.6-Pro（生产线），MIT 开源权重 |
-| 训练 | `chipagent/train/` | verl（Ray + FSDP 多节点，Pro 线 Megatron TP/PP/EP）, SFT 混合, 拒绝采样, 在线蒸馏（OPD）, GRPO / DAPO, 递进稠密 reward（语法 -> 功能 -> PPA） |
+| 训练 | `chipagent/train/` | XiaomiMiMo/verl（Ray + FSDP 多节点，Pro 线 Megatron TP/PP/EP）, SFT 混合, 拒绝采样, 在线蒸馏（OPD）, GRPO / DAPO, 递进稠密 reward（语法 -> 功能 -> PPA） |
 | 推理 | `chipagent/serve/` | vLLM OpenAI-compatible 服务（TP / PP / DP + 专家并行，mp 或 ray executor），rollout / 评测 / 消费者共用 |
-| Harness | `chipagent/harness/`, `chipagent/sandbox/` | 自研最小 Python harness，Docker EDA 沙盒 (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
+| Harness | `chipagent/harness/`, `chipagent/sandbox/` | 多 harness 注册表（我们的 loop、mimoagent、pi、mini-swe-agent），同一种 EpisodeTrace，Docker EDA 沙盒 (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
 | 评测 | `chipagent/eval/` | VerilogEval, RTLLM, CVDP（开源 split），pass@k reporter 带失败归因 |
+| 安全 | `docs/safety-playbook.zh.md` | 发布前红蓝对抗门：reward hacking、验证器漏洞、硬件木马、污染检查；分层门，每个攻击都变成回归测试 |
 | 运维 | `chipagent/telemetry/`, `chipagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, 数据/评测看板, 发布门 |
 
 ## 快速开始
@@ -55,7 +56,7 @@ make test lint typecheck   # 纯 CPU 检查：lint、类型、单元测试
 - `docs/distributed.zh.md` - Ray 集群拓扑、并行轴、容量数学、故障模式
 - `docs/tutorial.zh.md` - 完整演练：clone -> 沙盒 -> 数据 -> SFT/RFT/OPD/RL -> 评测 -> 运维
 - `docs/model-selection.zh.md` - 双线基模、教师分级、蒸馏合法性、Pro/Flash 关系
-- `docs/training-objectives.zh.md` - SFT / RFT / OPD / RLVR 阶梯、KL 形式化、消融
+- `docs/training-objectives.zh.md` - SFT / RFT / OPD / RLVR 阶梯、KL 形式化、多 harness RLVR、MiMo 组件栈、消融
 - `docs/reward-design.zh.md` - 递进稠密 reward 阶梯、反 hacking、标定
 - `docs/data-spec.zh.md` - 样本 schema、端口元数据、PPA 约束、split、SFT 蒸馏视图
 - `docs/scale-and-units.zh.md` - 单位口径与各阶段体量目标
@@ -76,11 +77,20 @@ make test lint typecheck   # 纯 CPU 检查：lint、类型、单元测试
   `docs/distributed.zh.md`）。
 - Xiaomi LLM-Core Team. "MiMo-V2-Flash Technical Report." arXiv:2601.02780 (2026)。
   引用于 MOPD（多教师 on-policy 蒸馏）目标（`docs/training-objectives.zh.md`）。
+- [XiaomiMiMo/mimoagent](https://github.com/XiaomiMiMo/mimoagent)。引用于多 harness rollout
+  设计：白盒 loop 与黑盒编码 CLI 组合在同一套任务/环境契约上
+  （`chipagent/harness/harness_registry.py`）。
+- [XiaomiMiMo/MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss)
+  （Apache-2.0）。引用于 RL 行契约（`agent_name`、`reward_model`、`instance_json`）、
+  逐实例 Docker 环境与规则式验证器（`docs/data-spec.zh.md`）；数据集本身没有 RTL 任务。
+
+安全在运维之前：红蓝手册（`docs/safety-playbook.zh.md`）不过就不发布；金丝雀与回滚门随后落在运维。
 
 ## 消费者
 
 `consumers/pi-demo/` 展示第三方编程 Agent（Pi，MIT）把本服务当作普通 OpenAI-compatible
-provider 消费。harness 从不依赖它。
+provider 消费。Pi 同时是多 harness RL 中若干可选黑盒 harness 之一
+（`chipagent/harness/harness_registry.py`）；没有任何环节特别依赖它。
 
 ## 许可证
 

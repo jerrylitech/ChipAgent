@@ -93,5 +93,13 @@ align with, at our much smaller scale:
 - **MoE router freeze during RL.** Reported as a training stabilizer. Candidate ablation
   for our MoE bases (`docs/model-selection.md`), not yet a config knob.
 
+The open environments dataset
+([XiaomiMiMo/MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss),
+Apache-2.0) pins the row contract `artifacts/rl/*.parquet` follows: rule-style verifiers
+(`reward_model.style: rule`), per-instance Docker images inside `extra_info.instance_json`,
+and anti-hack preprocessing baked into the released images — keep `anti_hack_cleanup: true`
+as in the provided configs. Our three-layer ladder is the RTL instance of the same
+rule-verifier discipline; the dataset itself has no RTL tasks (see `docs/data-spec.md`).
+
 Differences we keep deliberately: no reward renormalization when PPA is off (raw weights,
 cap 0.7), and no async 1M-context scale — our sizing lives in `docs/distributed.md`.

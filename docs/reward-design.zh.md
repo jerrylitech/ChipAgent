@@ -85,5 +85,13 @@ reward 均值/方差。
 - **RL 期间冻结 MoE router。** 报告将其列为训练稳定器。是我们 MoE 基座的候选消融
   （`docs/model-selection.zh.md`），尚未成为配置旋钮。
 
+开源环境数据集
+（[XiaomiMiMo/MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss)，
+Apache-2.0）钉住了 `artifacts/rl/*.parquet` 遵循的行契约：规则式验证器
+（`reward_model.style: rule`）、`extra_info.instance_json` 里的逐实例 Docker 镜像，
+以及开源镜像内置的防作弊预处理——按所提供的配置保持 `anti_hack_cleanup: true`。
+我们的三层阶梯就是同一套规则验证器纪律的 RTL 实例；该数据集本身没有 RTL 任务
+（见 `docs/data-spec.zh.md`）。
+
 刻意保留的差异：PPA 关闭时不做 reward 重归一（原始权重，封顶 0.7）；不做异步 1M 上下文
 规模——我们的规模估算见 `docs/distributed.zh.md`。

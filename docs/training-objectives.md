@@ -45,6 +45,47 @@ code and dual-simulator disagreement (reward-hacking signal) are never rewarded 
 distillation term. `kl_coef` in `chipagent/train/configs/opd.yaml` is 0: the teacher KL in the
 reward replaces the reference-model KL penalty.
 
+## Multi-harness RLVR
+
+RL rollouts are not tied to one agent harness. Each RL row carries an `agent_name` (the
+[MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) row contract)
+and `chipagent/harness/harness_registry.py` dispatches the episode to that harness's adapter.
+Every adapter returns the same `EpisodeTrace`, so one reward and one trainer read every
+trajectory:
+
+| `agent_name` | Kind | What runs |
+|---|---|---|
+| `chipagent` | white-box | our tool-call loop (`chipagent/harness/agent_loop.py`) |
+| `mimoagent` | white-box | [mimoagent](https://github.com/XiaomiMiMo/mimoagent) default agent loop over the same task / environment contract |
+| `pi` | black-box | upstream Pi CLI inside the task sandbox; we supply the task and grade the repository |
+| `mini-swe-agent` | black-box | upstream mini-swe-agent CLI in the sandbox (mimoagent's upstream) |
+
+Why train across harnesses: a policy tuned on one loop overfits that loop's tool cadence,
+prompt framing and error style. Harness mixing (one `agent_name` per row, mixed within the
+same batch) is the same robustness move as mimoagent's multi-config assignment — several `-c`
+profiles are randomized across instances for A/B — and it matches the released RL data, which
+binds each row to a harness via `agent_name` instead of baking one harness into the task.
+Black-box adapters keep mimoagent's division of labor: the upstream CLI runs inside the task
+environment; we own the task and the grading.
+
+## MiMo team components
+
+Wherever the MiMo team publishes a component for this stage, ChipAgent uses it:
+
+| Stage | Component | Source |
+|---|---|---|
+| base + teacher models | MiMo-V2.6-Flash / Pro | `docs/model-selection.md` |
+| RL training | verl fork | [github.com/XiaomiMiMo/verl](https://github.com/XiaomiMiMo/verl) |
+| rollout framework | mimoagent | [github.com/XiaomiMiMo/mimoagent](https://github.com/XiaomiMiMo/mimoagent) |
+| RL task / environment contract | MiMo-V2.6-RL-oss | [HF dataset](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) |
+| environment images | `xiaomimimo/mimo-v2.6-rl-oss` | [Docker Hub](https://hub.docker.com/r/xiaomimimo/mimo-v2.6-rl-oss) |
+
+Honest boundary: MiMo-V2.6-RL-oss has no RTL tasks — we borrow its row schema, per-instance
+Docker contract and verifier discipline, not its data, and our RTL images carry their own
+preprocessing. Keep `anti_hack_cleanup: true` as in the provided configs (dataset update
+2026-10-19): the released images ship with anti-hack preprocessing applied, and our funnel +
+`docs/safety-playbook.md` hold the equivalent rules on the RTL side.
+
 ## Teacher choice
 
 | Teacher | License | Role |

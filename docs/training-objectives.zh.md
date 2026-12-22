@@ -40,6 +40,43 @@ PPA，逐层连续部分分。`parse`、`elab`、`compile`、`disagree` 阶段�
 `chipagent/train/configs/opd.yaml` 中 `kl_coef` 为 0：reward 内的教师 KL
 取代参考模型 KL 惩罚。
 
+## 多 harness RLVR
+
+RL rollout 不绑定单一 agent harness。每条 RL 行携带 `agent_name`（
+[MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) 行契约），
+`chipagent/harness/harness_registry.py` 把 episode 派发到对应 harness 的适配器。
+每个适配器返回同一种 `EpisodeTrace`，所以一个 reward、一个 trainer 读所有轨迹：
+
+| `agent_name` | 类别 | 运行什么 |
+|---|---|---|
+| `chipagent` | 白盒 | 我们的 tool-call loop（`chipagent/harness/agent_loop.py`） |
+| `mimoagent` | 白盒 | [mimoagent](https://github.com/XiaomiMiMo/mimoagent) 默认 agent loop，跑同一套任务/环境契约 |
+| `pi` | 黑盒 | Pi 上游 CLI 装进任务沙盒；我们出题、给仓库打分 |
+| `mini-swe-agent` | 黑盒 | mini-swe-agent 上游 CLI 装进沙盒（mimoagent 的上游） |
+
+为什么跨 harness 训练：只在一个 loop 上调出来的策略会过拟合那个 loop 的工具节奏、
+prompt 框架与错误风格。harness 混合（每行一个 `agent_name`，同 batch 内混排）与
+mimoagent 的多配置分配——多个 `-c` profile 在实例间随机化做 A/B——是同一个鲁棒性思路，
+也与开源 RL 数据一致：每行用 `agent_name` 绑定 harness，而不是把某个 harness 写死进任务。
+黑盒适配器保持 mimoagent 的分工：上游 CLI 跑在任务环境里，任务与打分归我们。
+
+## MiMo 团队组件
+
+凡是 MiMo 团队为这个阶段开源了组件，ChipAgent 就用它：
+
+| 阶段 | 组件 | 来源 |
+|---|---|---|
+| 基座 + 教师模型 | MiMo-V2.6-Flash / Pro | `docs/model-selection.zh.md` |
+| RL 训练 | verl fork | [github.com/XiaomiMiMo/verl](https://github.com/XiaomiMiMo/verl) |
+| rollout 框架 | mimoagent | [github.com/XiaomiMiMo/mimoagent](https://github.com/XiaomiMiMo/mimoagent) |
+| RL 任务/环境契约 | MiMo-V2.6-RL-oss | [HF 数据集](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) |
+| 环境镜像 | `xiaomimimo/mimo-v2.6-rl-oss` | [Docker Hub](https://hub.docker.com/r/xiaomimimo/mimo-v2.6-rl-oss) |
+
+诚实边界：MiMo-V2.6-RL-oss 没有 RTL 任务——我们借它的行 schema、逐实例 Docker 契约与
+验证器纪律，不借它的数据，RTL 镜像带自己的预处理。按所提供的配置保持
+`anti_hack_cleanup: true`（数据集 2026-10-19 更新）：开源镜像已内置防作弊预处理，
+我们的漏斗与 `docs/safety-playbook.zh.md` 在 RTL 一侧守住等价规则。
+
 ## 教师选择
 
 | 教师 | 许可证 | 角色 |

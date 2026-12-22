@@ -9,16 +9,17 @@ English | [中文](README.zh.md)
 ChipAgent turns open RTL corpora into verified code models: every lifecycle stage is
 reproducible from scripts in this repository, with telemetry-first operations.
 
-data -> model -> training -> inference -> harness -> evaluation -> operations
+data -> model -> training -> inference -> harness -> evaluation -> safety -> operations
 
 | Stage | Module | Stack |
 |---|---|---|
 | Data | `chipagent/data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, dual-sim verification; Ray Data distributed funnel |
 | Model | `docs/model-selection.md` | MiMo-V2.6-Flash (iteration) / MiMo-V2.6-Pro (production), MIT open weights |
-| Training | `chipagent/train/` | verl (Ray + FSDP multi-node, Megatron TP/PP/EP for Pro), SFT mixture, rejection sampling, on-policy distillation (OPD), GRPO / DAPO, progressive dense rewards (syntax -> function -> PPA) |
+| Training | `chipagent/train/` | XiaomiMiMo/verl (Ray + FSDP multi-node, Megatron TP/PP/EP for Pro), SFT mixture, rejection sampling, on-policy distillation (OPD), GRPO / DAPO, progressive dense rewards (syntax -> function -> PPA) |
 | Inference | `chipagent/serve/` | vLLM OpenAI-compatible server (TP / PP / DP + expert parallel, mp or ray executor), shared by rollout / eval / consumers |
-| Harness | `chipagent/harness/`, `chipagent/sandbox/` | self-built minimal Python harness, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
+| Harness | `chipagent/harness/`, `chipagent/sandbox/` | multi-harness registry (our loop, mimoagent, pi, mini-swe-agent) over one EpisodeTrace, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
 | Evaluation | `chipagent/eval/` | VerilogEval, RTLLM, CVDP (open split), pass@k reporter with failure attribution |
+| Safety | `docs/safety-playbook.md` | pre-release red/blue gates: reward hacking, verifier loopholes, hardware Trojans, contamination checks; layered gates, every attack becomes a regression test |
 | Operations | `chipagent/telemetry/`, `chipagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, chipagent/data / eval kanban, release gates |
 
 ## Quickstart
@@ -56,7 +57,8 @@ PrimeTime / UVM simulators) are supported through the adapter contract in
 - `docs/distributed.md` - Ray cluster topology, parallelism axes, sizing math, failure modes
 - `docs/tutorial.md` - full walkthrough: clone -> sandbox -> data -> SFT/RFT/OPD/RL -> eval -> ops
 - `docs/model-selection.md` - two-line bases, teacher tiers, distillation legality, Pro/Flash relationship
-- `docs/training-objectives.md` - SFT / RFT / OPD / RLVR ladder, KL formulation, ablations
+- `docs/training-objectives.md` - SFT / RFT / OPD / RLVR ladder, KL formulation, multi-harness
+  RLVR, MiMo component stack, ablations
 - `docs/reward-design.md` - progressive dense reward ladder, anti-hacking, calibration
 - `docs/data-spec.md` - sample schema, port metadata, PPA constraints, splits, SFT distilled views
 - `docs/scale-and-units.md` - units doctrine and per-stage volume targets
@@ -78,11 +80,23 @@ Every doc has a Chinese counterpart (`*.zh.md`).
 - Xiaomi LLM-Core Team. "MiMo-V2-Flash Technical Report." arXiv:2601.02780 (2026).
   Cited for MOPD (multi-teacher on-policy distillation) objectives
   (`docs/training-objectives.md`).
+- [XiaomiMiMo/mimoagent](https://github.com/XiaomiMiMo/mimoagent). Cited for the
+  multi-harness rollout design: white-box loops and black-box coding CLIs composed over one
+  task / environment contract (`chipagent/harness/harness_registry.py`).
+- [XiaomiMiMo/MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss)
+  (Apache-2.0). Cited for the RL row contract (`agent_name`, `reward_model`, `instance_json`),
+  per-instance Docker environments and rule-style verifiers (`docs/data-spec.md`);
+  the dataset itself has no RTL tasks.
+
+Safety sits before Ops: nothing ships until the red/blue playbook
+(`docs/safety-playbook.md`) passes; canary and rollback gates then live in Ops.
 
 ## Consumers
 
 `consumers/pi-demo/` shows a third-party coding agent (Pi, MIT) consuming the served endpoint
-as an ordinary OpenAI-compatible provider. The harness never depends on it.
+as an ordinary OpenAI-compatible provider. Pi is also one optional black-box harness among
+several in multi-harness RL (`chipagent/harness/harness_registry.py`); nothing depends on it
+specifically.
 
 ## License
 

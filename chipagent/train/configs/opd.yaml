@@ -25,7 +25,9 @@ actor_rollout_ref:
     tensor_model_parallel_size: 2
     enable_expert_parallel: true
     agent:
-      loop: chipagent.harness.agent_loop:run_episode
+      # multi-harness dispatch: each row's agent_name picks its harness adapter
+      # (chipagent loop, mimoagent, pi, mini-swe-agent) - see harness_registry.py
+      loop: chipagent.harness.harness_registry:run_episode
       max_turns: 6
   ref:
     log_prob_micro_batch_size_per_gpu: 2

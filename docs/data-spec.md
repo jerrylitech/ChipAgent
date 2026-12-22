@@ -22,8 +22,19 @@ One sample carries everything both training paradigms need:
 
 - Pipeline intermediates: JSONL, one sample per line, UTF-8.
 - SFT: `messages` format derived from the schema; split 95 / 2.5 / 2.5, seed 42, stratified by source.
-- RL: verl Parquet (`data_source`, `prompt`, `ability`, `reward_model`, `extra_info`) plus an
-  ms-swift JSONL view converted from the same filtered pool. Both views are generated, never edited.
+- RL: verl Parquet rows in the
+  [MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) contract —
+  `data_source`, `ability`, `agent_name`, `prompt`, `reward_model` (`ground_truth`, `style`),
+  `extra_info` (`dataset_type`, `index`, `instance_id`, `instance_json`) — plus an ms-swift
+  JSONL view converted from the same filtered pool. Both views are generated, never edited.
+- Multi-harness rows: `agent_name` assigns each row a harness from
+  `chipagent/harness/harness_registry.py` (our loop,
+  [mimoagent](https://github.com/XiaomiMiMo/mimoagent), pi, mini-swe-agent), so one pool
+  trains across harnesses instead of a single loop. `extra_info.instance_json` packs the
+  per-instance environment (`cwd`, `docker_image`, `problem_statement`, port metadata, PPA
+  targets) the way the released dataset packs its Docker instances; `reward_model.style`
+  stays `rule` because the verifier is the sandbox, not a judge model. MiMo-V2.6-RL-oss has
+  no RTL subset: we borrow the row/environment contract and verifier discipline, not its data.
 
 ## SFT views (distillation)
 

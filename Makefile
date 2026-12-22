@@ -33,6 +33,7 @@ serve:
 serve-teacher:
 	bash chipagent/serve/launch_teacher.sh
 
+# verl entrypoints below run the MiMo team's fork: github.com/XiaomiMiMo/verl
 train-sft:
 	$(PY) -m verl.trainer.fsdp_sft_trainer --config chipagent/train/configs/sft.yaml
 

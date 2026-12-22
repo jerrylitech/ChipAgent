@@ -22,8 +22,16 @@
 
 - 流水线中间产物：JSONL，一行一条，UTF-8。
 - SFT：由 schema 派生的 `messages` 格式；95 / 2.5 / 2.5 划分，seed 42，按 source 分层。
-- RL：verl Parquet（`data_source`, `prompt`, `ability`, `reward_model`, `extra_info`）加同一
-  过滤池转换出的 ms-swift JSONL 视图。两个视图都是生成的，从不手改。
+- RL：verl Parquet 行，遵循 MiMo-V2.6-RL-oss 契约——`data_source`、`ability`、
+  `agent_name`、`prompt`、`reward_model`（`ground_truth`、`style`）、`extra_info`
+  （`dataset_type`、`index`、`instance_id`、`instance_json`）——加同一过滤池转换出的
+  ms-swift JSONL 视图。两个视图都是生成的，从不手改。
+- 多 harness 行：`agent_name` 为每行从 `chipagent/harness/harness_registry.py` 分配一个
+  harness（我们的 loop、mimoagent、pi、mini-swe-agent），一个池子跨 harness 训练，
+  而不是只走单一 loop。`extra_info.instance_json` 打包逐实例环境（`cwd`、`docker_image`、
+  `problem_statement`、端口元数据、PPA 目标），与开源数据集打包 Docker 实例的方式一致；
+  `reward_model.style` 保持 `rule`，因为验证器是沙盒，不是裁判模型。
+  MiMo-V2.6-RL-oss 没有 RTL 子集：我们借的是行/环境契约与验证器纪律，不是它的数据。
 
 ## SFT 视图（蒸馏）
 
