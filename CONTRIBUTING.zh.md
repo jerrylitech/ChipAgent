@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md) | 中文
 
-感谢参与这条RTL 代码模型后训练管线。
+感谢参与 RTL 代码模型生产级工厂。
 
 ## 开发环境
 

@@ -4,7 +4,7 @@
 
 English | [中文](README.zh.md)
 
-**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subproject: post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
+**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subproject: production-grade factory for RTL (Verilog / SystemVerilog) code models.**
 
 RTL Coding Agent turns open RTL corpora into verified code models: every lifecycle stage is
 reproducible from scripts in this repository, with telemetry-first operations.
@@ -64,12 +64,14 @@ PrimeTime / UVM simulators) are supported through the adapter contract in
 - `docs/reward-design.md` - progressive dense reward ladder, anti-hacking, calibration
 - `docs/data-spec.md` - sample schema, port metadata, PPA constraints, splits, SFT distilled views
 - `docs/scale-and-units.md` - units doctrine and per-stage volume targets
+- `docs/dataset-budget.md` - subset statistics estimates (rows, tokens, storage, per-sample sizes) and mixing ratios
 - `docs/eda-semantic-delta.md` - open vs commercial EDA semantics, adapter contract
-- `docs/ops-runbook.md` - telemetry, SLOs, retention, bad-case mining, release gates
+- `docs/ops-runbook.md` - telemetry, SLOs, retention, bad-case mining and response ladder, pre-launch checklist, release gates
 - `docs/ic-task-taxonomy.md` - flow-to-task method and the DE/DV/DFT/SYN/STA/PD/K-lib/IP catalog
 - `docs/context-ontology.md` - ontology, context packs, skill registry, tool contracts
 - `docs/eval-signoff.md` - coverage instrumentation and the open-flow signoff proxy gate
 - `docs/trajectory-schema.md` - six-segment trajectories incl. engineer corrections
+- `docs/smoke-test.md` - local smoke episode: seeded counter task, golden vs 7B rollout tiers, acceptance criteria
 
 Every doc has a Chinese counterpart (`*.zh.md`).
 

@@ -4,7 +4,7 @@
 
 [English](README.md) | 中文
 
-**[Coding Agent](https://github.com/jerrylitech/CodingAgent) 的派生子项目：面向 RTL（Verilog / SystemVerilog）代码模型的后训练管线。**
+**[Coding Agent](https://github.com/jerrylitech/CodingAgent) 的派生子项目： RTL（Verilog / SystemVerilog）代码模型的生产级工厂。**
 
 RTL Coding Agent 把开放 RTL 语料变成经过验证的代码模型：生命周期每一阶段都可由本仓库脚本复现，
 运维以 telemetry 为本。
@@ -62,12 +62,14 @@ make test lint typecheck   # 纯 CPU 检查：lint、类型、单元测试
 - `docs/reward-design.zh.md` - 递进稠密 reward 阶梯、反 hacking、标定
 - `docs/data-spec.zh.md` - 样本 schema、端口元数据、PPA 约束、split、SFT 蒸馏视图
 - `docs/scale-and-units.zh.md` - 单位口径与各阶段体量目标
+- `docs/dataset-budget.zh.md` - 子集统计估算（条数、token、内存、单条大小）与配比方法
 - `docs/eda-semantic-delta.zh.md` - 开源 vs 商业 EDA 语义、适配器契约
-- `docs/ops-runbook.zh.md` - telemetry、SLO、留存、坏例挖掘、发布门
+- `docs/ops-runbook.zh.md` - telemetry、SLO、留存、坏例挖掘与响应阶梯、上线前检查清单、发布门
 - `docs/ic-task-taxonomy.zh.md` - 流程到任务方法与 DE/DV/DFT/SYN/STA/PD/K库/IP 目录
 - `docs/context-ontology.zh.md` - 本体、Context pack、Skill 注册表、Tool 契约
 - `docs/eval-signoff.zh.md` - coverage instrumentation 与开源流程 signoff 代理门
 - `docs/trajectory-schema.zh.md` - 含工程师修正的六段轨迹
+- `docs/smoke-test.zh.md` - 本地 smoke episode：计数器种子任务、golden vs 7B rollout 两档、验收条件
 
 每篇文档均有英文版（同名去掉 `.zh`）。
 

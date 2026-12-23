@@ -21,7 +21,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
   族扎堆（算术、FSM、总线、存储），基准套件还兼着评测——任何泄漏都会
   虚高 pass@k 并悄悄杀死模型的真正价值。
 - **标注消耗算力预算。** 正确性要仿真；PPA 要综合 + STA；等价性
-  要第二个仿真器。一个「便宜」的 gold 样本要么没验证，要么是假的。
+  要第二个仿真器。一个「便宜」却号称已验证的样本，要么没验证，要么是假的。
 - **对齐很磨人。** 规格段落、RTL 端口与 testbench 信号必须在名字、位宽、
   语义上一致；一条错误的 port_meta 会同时毒化 SFT 演示与 RL 可验证奖励。
 - **难度分布才是真正缺口。** pass@k 在简单任务上饱和；没有难度分层的池子
@@ -36,7 +36,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
   align_ports -> verify_dual_sim_equivalence -> split`，`funnel_counters.py`
   让每个公布比率都可复算。
 - **双仿真等价是数据门。** 样本只有在两个独立仿真器一致时
-  才进 gold（`verify_dual_sim_equivalence.py`）；不一致就隔离并累加
+  才算已验证（`verify_dual_sim_equivalence.py`）；不一致就隔离并累加
   `DISAGREE` 计数。
 - **教师生成的标注只是提案。** `annotate.py` 让教师 LLM 起草规格与
   testbench；裁决由确定性仿真器做出。
@@ -59,7 +59,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 - 任何训练池零基准污染（训练前污染门）；每行可追溯到发布版本。
 - 逐阶段 kept/dropped 计数可复算每个公布比率（`docs/scale-and-units.zh.md`
   口径）。
-- gold SFT 行经双仿真验证；RL 行带可验证正确性标准；四元组（多样性 /
+- SFT 行经双仿真验证后才准入；RL 行带可验证正确性标准；四元组（多样性 /
   准确性 / 难度 / 覆盖度）逐发布上报。
 - SFT / RFT / RL 视图均为生成，绝不手改。
 
@@ -244,7 +244,7 @@ Dockerfile / `Makefile.cocotb` / `pdk/`）、`rtlcodingagent/serve/`、`deploy/r
 
 - **人负责**：定义哪些任务（频率 / 价值 / 可验证性甄选）、ontology 变更、
   沙盒隔离、每条 `engineer_corrections`。**AI 负责**：契约内的规划、工具
-  选择与恢复；它的回合是 gold 候选，不是默认 gold。
+  选择与恢复；它的回合是验证候选，不是默认已验证。
 
 ### 期望结果与验收条件
 
@@ -355,7 +355,7 @@ pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
   （`rtlcodingagent/telemetry/`）；分歧率、门状态、工具延迟是一等序列。
 - **金丝雀 + 回滚一步到位**：`docs/ops-runbook.zh.md` 定义发布门、错误
   预算与一步回滚；禁 big-bang 发布。
-- **挖掘环节人来验收**：gold 层问题要工程师签字才进 RL 池——自动化聚类，
+- **挖掘环节人来验收**：挖掘问题要工程师签字（人审）才进 RL 池——自动化聚类，
   人验收。
 
 ### 人与AI分工

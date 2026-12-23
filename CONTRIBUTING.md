@@ -2,7 +2,7 @@
 
 English | [中文](CONTRIBUTING.zh.md)
 
-Thanks for helping improve this RTL code-model post-training pipeline.
+Thanks for helping improve this production-grade factory for RTL code models.
 
 ## Development setup
 

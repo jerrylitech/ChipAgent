@@ -26,8 +26,8 @@ contracts the first runs must report against, not results already achieved.
   (arithmetic, FSM, bus, memory) and benchmark suites double as eval — any
   leak inflates pass@k and silently kills the model's real value.
 - **Labeling costs compute.** Correctness needs simulation; PPA needs
-  synthesis + STA; equivalence needs a second simulator. A "cheap" gold sample
-  is either unverified or a lie.
+  synthesis + STA; equivalence needs a second simulator. A "cheap" sample
+  that claims verification is either unverified or a lie.
 - **Alignment is fiddly.** Spec paragraphs, RTL ports and testbench signals
   must agree on names, widths and semantics; one misaligned port meta poisons
   both SFT demonstrations and RL verifiable rewards.
@@ -46,8 +46,8 @@ contracts the first runs must report against, not results already achieved.
 - **Seven funnel stages with counters**: `ingest -> normalize -> deduplicate
   -> annotate -> align_ports -> verify_dual_sim_equivalence -> split`, with
   `funnel_counters.py` making every published rate recomputable.
-- **Dual-sim equivalence is a data gate.** A sample enters
-  gold only when two independent simulators agree (`verify_dual_sim_equivalence.py`);
+- **Dual-sim equivalence is a data gate.** A sample is marked
+  verified only when two independent simulators agree (`verify_dual_sim_equivalence.py`);
   disagreement quarantines the sample and increments a `DISAGREE` counter.
 - **Teacher-generated annotations are proposals.** `annotate.py` lets a
   teacher LLM draft specs and testbenches; deterministic simulators decide
@@ -74,9 +74,9 @@ contracts the first runs must report against, not results already achieved.
   training); every pool row traces to a release version.
 - Per-stage kept/dropped counters reproduce every published rate
   (`docs/scale-and-units.md` doctrine).
-- Gold SFT rows are dual-sim verified; RL rows carry verifiable correctness
-  criteria; the four-tuple (diversity / accuracy / difficulty / coverage) is
-  reported per release.
+- SFT rows are dual-sim verified before admission; RL rows carry verifiable
+  correctness criteria; the four-tuple (diversity / accuracy / difficulty /
+  coverage) is reported per release.
 - SFT / RFT / RL views generated, never hand-edited.
 
 ### Related docs and code
@@ -294,8 +294,8 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 - **Human owns** which tasks get defined (frequency / value / verifiability
   triage), ontology changes, sandbox isolation, and every
   `engineer_corrections` entry. **AI owns** planning, tool selection and
-  recovery inside the contract; its episodes are candidates for gold, not
-  gold by default.
+  recovery inside the contract; its episodes are review candidates, never
+  verified by default.
 
 ### Expected outcomes and acceptance criteria
 
@@ -429,7 +429,7 @@ pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
   tool latency are first-class series.
 - **Canary + rollback, one step**: `docs/ops-runbook.md` defines release
   gates, error budgets and a one-step rollback; big-bang releases forbidden.
-- **Human acceptance at the mining step**: gold-tier issues need engineer
+- **Human acceptance at the mining step**: mined issues need engineer
   sign-off before entering the RL pool — automation clusters, humans accept.
 
 ### Human / AI split

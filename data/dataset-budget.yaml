@@ -1,0 +1,122 @@
+# Dataset budget: estimated subset statistics and mixing ratios (plan values).
+# Companion doc: docs/dataset-budget.md. Every number here is a planning
+# estimate; the first measured funnel run replaces it with real counters.
+# Units doctrine: tokens = training/compute scale, samples = pool scale,
+# GB = storage only (docs/scale-and-units.md).
+
+status: estimates
+basis:
+  chars_per_token: 3.5
+  tokens_per_gb_text: 2.8e8
+  curated_sample_tokens: [2000, 4000]
+  curated_sample_storage_kb: [7, 14]
+
+subsets:
+  - name: CodeV
+    rows: 1.65e5
+    tokens_per_row: 1.8e3
+    tokens_total: 3.0e8
+    storage_gb: 1.0
+    kind: instruction
+  - name: ScaleRTL
+    rows: 6.2e4
+    tokens_per_row: 1.7e3
+    tokens_total: 1.1e8
+    storage_gb: 0.4
+    kind: instruction
+  - name: Mistral-Verilog
+    rows: 6.8e4
+    tokens_per_row: 1.5e3
+    tokens_total: 1.0e8
+    storage_gb: 0.35
+    kind: instruction
+  - name: RTLCoder
+    rows: 2.7e4
+    tokens_per_row: 2.0e3
+    tokens_total: 5.4e7
+    storage_gb: 0.2
+    kind: instruction
+  - name: VeriThoughts
+    rows: 2.0e4
+    tokens_per_row: 4.0e3
+    tokens_total: 8.0e7
+    storage_gb: 0.3
+    kind: reasoning_trace
+  - name: RTLRepo
+    rows: 2.9e3
+    tokens_per_row: 8.0e3
+    tokens_total: 2.3e7
+    storage_gb: 0.08
+    kind: repo_level
+  - name: expanded_rtlcoder
+    rows: 1.5e4
+    tokens_per_row: 1.5e3
+    tokens_total: 2.3e7
+    storage_gb: 0.08
+    kind: derived_expansion
+
+merge_total:
+  rows: 3.6e5
+  tokens_total: 7e8
+  storage_gb: 2.5
+
+per_sample:
+  ingest_file:
+    lines: [100, 3000]
+    tokens: [300, 3000]
+    storage_kb: [1, 10]
+  instruction_row:
+    chars: [500, 14000]
+    tokens: [1000, 4000]
+    tokens_p50: 1.8e3
+    storage_kb: [3.5, 14]
+  reasoning_trace:
+    chars: [7000, 28000]
+    tokens: [2000, 8000]
+    storage_kb: [7, 28]
+  curated_sample:
+    tokens: [2000, 4000]
+    storage_kb: [7, 14]
+  rl_task_row:
+    storage_kb: [5, 50]
+    storage_kb_avg: 20
+    pool_rows: [1000, 3000]
+    pool_storage_mb: 50
+
+eval_pools:
+  verilog_eval: 156
+  cvdp: 783
+  rtllm: pinned_at_ingest
+
+mixing:
+  quality_tier_weight:
+    dual_sim_verified: 1.0
+    parser_aligned_unverified: 0.3
+    raw_ingest: 0.0  # excluded from SFT
+  sft_form_token_share:
+    plain: 0.4
+    coT_IFT: 0.4
+    tir_IFT: 0.2
+  source_caps:
+    max_share_per_subset: 0.4
+    min_rows_for_floor: 2.0e4
+    floor_share: 0.05
+    max_repetition_epochs: 10
+  curated_upsample_token_share: [0.2, 0.3]
+  rft:
+    kept_share_is_the_knob: true
+  rl_task_bucket_share:
+    DE: 0.6
+    DV: 0.2
+    SYN_STA: 0.15
+    other: 0.05
+    floor_per_admitted_bucket: 0.05
+    rollout_group_size: 8
+  hard_case_boost:
+    weight: 2.0
+    cycles: 1
+    then: 1.0
+  contamination_gate:
+    ngram: 8
+    max_overlap: 0.2
+    suites: [verilog_eval, rtllm, cvdp]
