@@ -1,0 +1,10 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:8000",
+    "ANTHROPIC_AUTH_TOKEN": "local",
+    "ANTHROPIC_MODEL": "XiaomiMiMo/MiMo-V2.6-Flash",
+    "ANTHROPIC_SMALL_FAST_MODEL": "XiaomiMiMo/MiMo-V2.6-Flash",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "XiaomiMiMo/MiMo-V2.6-Flash",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "XiaomiMiMo/MiMo-V2.6-Flash"
+  }
+}

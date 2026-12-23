@@ -104,7 +104,8 @@ curl -s localhost:8000/v1/chat/completions -H 'content-type: application/json' -
   "messages":[{"role":"user","content":"Write a Verilog 2-to-1 mux."}]}'
 ```
 
-The same endpoint serves rollout, eval and external consumers (`consumers/pi-demo/`).
+The same endpoint serves rollout, eval and external consumers (`consumers/`: Pi, Codex,
+Claude Code, MiMo Code demos).
 
 ## 5. SFT and rejection sampling (RFT)
 

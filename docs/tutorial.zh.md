@@ -104,7 +104,8 @@ curl -s localhost:8000/v1/chat/completions -H 'content-type: application/json' -
   "messages":[{"role":"user","content":"Write a Verilog 2-to-1 mux."}]}'
 ```
 
-同一 endpoint 服务 rollout、评测与外部消费者（`consumers/pi-demo/`）。
+同一 endpoint 服务 rollout、评测与外部消费者（`consumers/`：Pi、Codex、Claude Code、
+MiMo Code 演示）。
 
 ## 5. SFT 与拒绝采样（RFT）
 

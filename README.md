@@ -95,10 +95,16 @@ Safety sits before Ops: nothing ships until the red/blue playbook
 
 ## Consumers
 
-`consumers/pi-demo/` shows a third-party coding agent (Pi, MIT) consuming the served endpoint
-as an ordinary OpenAI-compatible provider. Pi is also one optional black-box harness among
-several in multi-harness RL (`rtlcodingagent/harness/harness_registry.py`); nothing depends on it
-specifically.
+Third-party coding agents consume the served endpoint as ordinary clients — the public
+evidence that it serves real agent workloads, not only benchmarks:
+
+- `consumers/pi-demo/` — [Pi](https://github.com/earendil-works/pi) (MIT): OpenAI-compatible provider config
+- `consumers/codex-demo/` — [Codex](https://github.com/openai/codex) (Apache-2.0): custom `model_providers` config
+- `consumers/claude-code-demo/` — [Claude Code](https://github.com/anthropics/claude-code): Anthropic Messages route on the same endpoint
+- `consumers/mimo-code-demo/` — [MiMo Code](https://github.com/XiaomiMiMo/MiMo-Code): Custom Provider config
+
+Pi is also one optional black-box harness among several in multi-harness RL
+(`rtlcodingagent/harness/harness_registry.py`); nothing depends on any single consumer.
 
 ## License
 

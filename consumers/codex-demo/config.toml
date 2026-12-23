@@ -1,0 +1,11 @@
+# Merge into ~/.codex/config.toml (OpenAI Codex CLI, Apache-2.0).
+# The key names follow Codex's config schema; adjust them to your Codex version.
+model = "XiaomiMiMo/MiMo-V2.6-Flash"
+model_provider = "rtlcodingagent-vllm"
+
+[model_providers.rtlcodingagent-vllm]
+name = "local vLLM endpoint"
+base_url = "http://localhost:8000/v1"
+wire_api = "chat"
+# vLLM ignores auth, but the CLI requires a key to be set.
+env_key = "RTLCODINGAGENT_VLLM_API_KEY"

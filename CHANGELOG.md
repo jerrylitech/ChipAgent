@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Consumer demos for Codex, Claude Code and MiMo Code alongside Pi
+  (`consumers/codex-demo/`, `consumers/claude-code-demo/`, `consumers/mimo-code-demo/`),
+  each with a native config sample and bilingual README: third-party coding CLIs
+  consume the served endpoint unmodified.
 - `docs/engineering-challenges.md` (+ zh): per-stage engineering difficulties
   and pain points, key design judgments, human/AI split, expected outcomes with
   acceptance criteria, and related docs/code, covering the eight-stage

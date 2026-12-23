@@ -90,9 +90,16 @@ make test lint typecheck   # 纯 CPU 检查：lint、类型、单元测试
 
 ## 消费者
 
-`consumers/pi-demo/` 展示第三方编程 Agent（Pi，MIT）把本服务当作普通 OpenAI-compatible
-provider 消费。Pi 同时是多 harness RL 中若干可选黑盒 harness 之一
-（`rtlcodingagent/harness/harness_registry.py`）；没有任何环节特别依赖它。
+第三方编程 Agent 把所服务 endpoint 当作普通客户端消费——这是公开证据：它服务真实
+agent 负载，而不只是 benchmark：
+
+- `consumers/pi-demo/` — [Pi](https://github.com/earendil-works/pi)（MIT）：OpenAI-compatible provider 配置
+- `consumers/codex-demo/` — [Codex](https://github.com/openai/codex)（Apache-2.0）：自定义 `model_providers` 配置
+- `consumers/claude-code-demo/` — [Claude Code](https://github.com/anthropics/claude-code)：同一 endpoint 上的 Anthropic Messages 路由
+- `consumers/mimo-code-demo/` — [MiMo Code](https://github.com/XiaomiMiMo/MiMo-Code)：Custom Provider 配置
+
+Pi 同时是多 harness RL 中若干可选黑盒 harness 之一
+（`rtlcodingagent/harness/harness_registry.py`）；没有任何环节特别依赖某一个消费者。
 
 ## 许可证
 
