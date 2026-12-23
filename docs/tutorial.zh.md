@@ -15,12 +15,12 @@
 - Python 3.12+、Docker（compose v2）、git。
 - 仅生产需要：Kubernetes + KubeRay，或一组免密 SSH 的虚拟机与共享文件系统（NFS/Lustre）
   存放 `artifacts/`。
-- PPA 的 liberty 文件：把 `nangate45/typical.lib`（可选 sky130）放到 `chipagent/sandbox/pdk/`，见
-  `chipagent/sandbox/pdk/README.md`。缺文件时 `/ppa` 不可用；reward 阶梯仍可在 `REWARD_USE_PPA=0`
+- PPA 的 liberty 文件：把 `nangate45/typical.lib`（可选 sky130）放到 `rtlcodingagent/sandbox/pdk/`，见
+  `rtlcodingagent/sandbox/pdk/README.md`。缺文件时 `/ppa` 不可用；reward 阶梯仍可在 `REWARD_USE_PPA=0`
   下工作。
 
 ```bash
-git clone https://github.com/jerrylitech/ChipAgent.git && cd ChipAgent
+git clone https://github.com/jerrylitech/RTLCodingAgent.git && cd RTLCodingAgent
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
@@ -32,12 +32,12 @@ kickoff 钉版本。`make test` 跑纯单元测试（reward 阶梯、OPD 数学�
 ## 1. 沙盒：构建与扩缩
 
 ```bash
-make sandbox-build                 # chipagent/sim:0.1
+make sandbox-build                 # rtlcodingagent/sim:0.1
 SANDBOX_REPLICAS=4 make sandbox-up # 副本池，宿主端口 8080-8083
 curl -s localhost:8080/healthz     # {"ok":true}
 ```
 
-单机 smoke 替代：`docker run -p 8080:8080 -p 9100:9100 chipagent/sim:0.1`。
+单机 smoke 替代：`docker run -p 8080:8080 -p 9100:9100 rtlcodingagent/sim:0.1`。
 
 检查：`curl -s localhost:8080/compile -H 'content-type: application/json' -d
 '{"sources":{"dut.v":"module dut(input clk, output reg q); always @(posedge clk) q <= 1; endmodule"}}'`
@@ -53,9 +53,9 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost
 make telemetry-up   # collector:4318、Prometheus:9090、pushgateway:9091、Grafana:3000
 ```
 
-打开 Grafana（admin/admin），dashboard "chipagent"。Prometheus targets 应显示 vLLM（服务
+打开 Grafana（admin/admin），dashboard "rtlcodingagent"。Prometheus targets 应显示 vLLM（服务
 起来后）、沙盒副本（9100/9110-9113）、harness exporter、pushgateway。告警在
-`chipagent/telemetry/alerts.yml`：sim p95、超时率、双仿真分歧、rollout 吞吐。
+`rtlcodingagent/telemetry/alerts.yml`：sim p95、超时率、双仿真分歧、rollout 吞吐。
 
 检查：`curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[].health'`。
 
@@ -73,13 +73,13 @@ make data   # ingest -> normalize -> dedup -> annotate -> align -> verify -> spl
 make cluster-up                                  # 或在每台 VM 上跑 deploy/ray/node.sh
 export RAY_ADDRESS=http://<head>:8265
 export TEACHER_BASE_URL=http://<teacher-host>:8000/v1
-make data-ray                                    # ray job submit -m chipagent.data.ray_data_funnel
+make data-ray                                    # ray job submit -m rtlcodingagent.data.ray_data_funnel
 ray job list --address "$RAY_ADDRESS"            # 观察状态
 ```
 
 可调项：`RAY_CONCURRENCY_NORMALIZE/DEDUP/ANNOTATE/VERIFY`、`RAY_DATA_IN`。两条路径都写同一
 份 `artifacts/verified.jsonl` 契约，随后 `split` 产出 `artifacts/sft/{train,val,test}.jsonl`；
-`make data` 还会构建蒸馏 SFT 视图（plain / CoT / TIR），`chipagent/data/build_rl_task_pool.py` 构建
+`make data` 还会构建蒸馏 SFT 视图（plain / CoT / TIR），`rtlcodingagent/data/build_rl_task_pool.py` 构建
 `artifacts/rl/*.parquet`。
 
 检查：`make dashboard` → Data funnel 页显示逐 stage kept/dropped；分歧计数为 0 或有解释。
@@ -89,11 +89,11 @@ ray job list --address "$RAY_ADDRESS"            # 观察状态
 
 ```bash
 # smoke：单卡
-bash chipagent/serve/launch_vllm.sh
+bash rtlcodingagent/serve/launch_vllm.sh
 # 生产 Flash 线：8 卡上 TP2 + 专家并行
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_vllm.sh
 # 多节点：每节点起 Ray，再用 ray backend
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash rtlcodingagent/serve/launch_vllm.sh
 ```
 
 检查：
@@ -116,7 +116,7 @@ make ray-sft
 ```
 
 产物：`artifacts/ckpt/sft`、`artifacts/ckpt/rft`。Pro 线 SFT 备选：
-`NNODES=8 NODE_RANK=0 MASTER_ADDR=<head> bash chipagent/train/swift_sft.sh`（ms-swift + ZeRO-3）。
+`NNODES=8 NODE_RANK=0 MASTER_ADDR=<head> bash rtlcodingagent/train/swift_sft.sh`（ms-swift + ZeRO-3）。
 
 检查：logger 里的 loss 曲线；`artifacts/ckpt/*/config.json` 存在；晋升前先跑 50 prompt 的
 eval 切片（第 8 步）。
@@ -124,7 +124,7 @@ eval 切片（第 8 步）。
 ## 6. 在线蒸馏（OPD）
 
 ```bash
-TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_teacher.sh   # 端口 8001
+TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_teacher.sh   # 端口 8001
 export OPD_TEACHER_BASE_URL=http://localhost:8001/v1
 make opd-audit     # 64 条 RL pool prompt 上的 KL 差距 -> artifacts/opd/audit.parquet
 make train-opd     # 仅当审计显示有意义的差距
@@ -194,4 +194,4 @@ issue（repro、trace id、stage、假设）；被接受的 issue 加数据规�
 | NCCL 挂起 | 网络 / 落后 rank | `NCCL_ASYNC_ERROR_HANDLING=1`，从 checkpoint 续跑 |
 | Ray object store spill | batch 压力 | 提高 object_store_memory，降并发 |
 | OPD KL ~ 0 | 教师已与学生一致 | 跳过 OPD，算力投 RL |
-| `/ppa` area = 0 | liberty 缺失或综合失败 | 读 `/ppa` log；liberty 放 `chipagent/sandbox/pdk/` |
+| `/ppa` area = 0 | liberty 缺失或综合失败 | 读 `/ppa` log；liberty 放 `rtlcodingagent/sandbox/pdk/` |

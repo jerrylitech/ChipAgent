@@ -1,4 +1,4 @@
-# Contributing to ChipAgent
+# Contributing to RTL Coding Agent
 
 English | [中文](CONTRIBUTING.zh.md)
 
@@ -7,7 +7,7 @@ Thanks for helping improve this RTL code-model post-training pipeline.
 ## Development setup
 
 ```bash
-git clone https://github.com/jerrylitech/ChipAgent.git && cd ChipAgent
+git clone https://github.com/jerrylitech/RTLCodingAgent.git && cd RTLCodingAgent
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 make test lint          # CPU-only checks: lint, format, types, unit tests
@@ -22,7 +22,7 @@ production kickoff, never in CI.
 - **Filenames state the function.** Descriptive `snake_case`, verb-object where
   possible (`verify_dual_sim_equivalence.py`, `synthetic_audio_quality_checks.py`).
   No opaque abbreviations; standard domain acronyms (SFT, GRPO, RL, PPA) are fine.
-- **One top-level package.** All Python lives under `chipagent/`; tests under `tests/`.
+- **One top-level package.** All Python lives under `rtlcodingagent/`; tests under `tests/`.
 - **Bilingual docs.** Every document exists as `foo.md` (English) and `foo.zh.md`
   (Chinese), cross-linked at the top. Change both in the same commit.
 - **Quality gates.** `ruff check`, `ruff format --check`, `mypy` and `pytest` must

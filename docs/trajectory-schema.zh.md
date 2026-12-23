@@ -26,7 +26,7 @@ outcome: {gate: sim_pass, s_syn: 1.0, s_fun: 0.8, s_ppa: null, coverage: {line: 
 - **tool_feedback**：结构化、类型化、带 hash；绝不用原始日志。coverage/STA 摘要住在这里，
   `docs/eval-signoff.zh.md` 的结果由此 join 进轨迹。
 - **engineer_corrections**：type ∈ {fix, reject, redirect}；diff hash + 理由 + 角色。修正是
-  最高价值训练信号：被接受的 fix 经 `chipagent/data/build_rejection_sampling_data.py` 成为 RFT 候选，reject 成为负例行，
+  最高价值训练信号：被接受的 fix 经 `rtlcodingagent/data/build_rejection_sampling_data.py` 成为 RFT 候选，reject 成为负例行，
   redirect 修订 skill 注册表——这些路由规则在修正钩子落地后启用。
 - **outcome**：stage gate + reward 分量 + coverage/signoff + 晋升决策。
 
@@ -38,6 +38,6 @@ trace store（DuckDB + parquet，`docs/architecture.zh.md`）按列存各段；�
 
 ## 诚实的缺口
 
-修正捕获是 harness CLI 契约（`chipagent/harness/pass_at_k_runner.py` 的 `accept-correction`）；钩子随 runner
+修正捕获是 harness CLI 契约（`rtlcodingagent/harness/pass_at_k_runner.py` 的 `accept-correction`）；钩子随 runner
 修订落地。在此之前修正经看板 issue 模板进入，跟踪器侧自动摄入仍是
 `docs/ops-runbook.zh.md` 里留桩的 webhook，不是已交付连接器。

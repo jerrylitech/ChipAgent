@@ -4,6 +4,18 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)。
 
+## [Unreleased]
+
+### 新增
+- `docs/engineering-challenges.zh.md`（含英文版）：逐阶段项目难点与麻烦点、
+  关键设计判断、人与AI分工、期望结果与验收条件、相关文档与代码，覆盖
+  八阶段生命周期。
+
+### 变更
+- 项目更名为 **RTL Coding Agent**（仓库 `jerrylitech/RTLCodingAgent`，Python 包
+  `chipagent` -> `rtlcodingagent`）；定位为 Coding Agent 的派生子类（基类：
+  [jerrylitech/CodingAgent](https://github.com/jerrylitech/CodingAgent)）。
+
 ## [0.1.0] - 2026-12-22
 
 ### 新增
@@ -12,5 +24,5 @@
 - MIT 许可证、贡献指南、安全政策、issue/PR 模板。
 
 ### 变更
-- 收拢为单一顶层包（`chipagent/`），模块文件名改为描述性命名；
+- 收拢为单一顶层包（`rtlcodingagent/`），模块文件名改为描述性命名；
   所有 import、文档与站点链接同步更新。

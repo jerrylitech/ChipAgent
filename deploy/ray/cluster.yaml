@@ -1,16 +1,16 @@
 # KubeRay cluster for the distributed data funnel and verl training jobs.
-# Apply: kubectl apply -f deploy/ray/cluster.yaml   (namespace chipagent assumed)
+# Apply: kubectl apply -f deploy/ray/cluster.yaml   (namespace rtlcodingagent assumed)
 apiVersion: ray.io/v1
 kind: RayCluster
 metadata:
-  name: chipagent
-  namespace: chipagent
+  name: rtlcodingagent
+  namespace: rtlcodingagent
 spec:
   rayVersion: "2.40.0"
   headGroupSpec:
     rayStartParams:
       dashboard-host: "0.0.0.0"
-      num-cpus: "0"          # keep the head free of chipagent/data/training tasks
+      num-cpus: "0"          # keep the head free of rtlcodingagent/data/training tasks
     template:
       spec:
         containers:

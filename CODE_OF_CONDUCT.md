@@ -7,6 +7,6 @@ Be respectful, assume good faith, and keep discussion technical. Harassment of
 any kind is not tolerated.
 
 To report a violation, contact the maintainer privately via
-[GitHub security advisories](https://github.com/jerrylitech/ChipAgent/security/advisories/new)
+[GitHub security advisories](https://github.com/jerrylitech/RTLCodingAgent/security/advisories/new)
 or by mentioning @jerrylitech in a private channel. Reports are reviewed promptly
 and kept confidential.

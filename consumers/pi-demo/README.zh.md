@@ -4,7 +4,7 @@
 
 [Pi](https://github.com/earendil-works/pi)（MIT，TypeScript）在这里作为所服务 endpoint
 的下游消费者：一个普通 OpenAI-compatible provider。Pi 同时是多 harness RL 中若干可选
-黑盒 harness 之一（`chipagent/harness/harness_registry.py`）——绝非唯一 harness，
+黑盒 harness 之一（`rtlcodingagent/harness/harness_registry.py`）——绝非唯一 harness，
 也没有任何环节特别依赖它。
 
 1. `make serve`（vLLM 于 :8000）。

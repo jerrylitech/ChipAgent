@@ -2,7 +2,7 @@
 
 # 开源与商业 EDA 的语义差异，及适配器契约
 
-流水线全开源运行。商业工具是同一 HTTP 契约（`chipagent/sandbox/server.py`）后的可选适配器，绝非依赖。
+流水线全开源运行。商业工具是同一 HTTP 契约（`rtlcodingagent/sandbox/server.py`）后的可选适配器，绝非依赖。
 
 | 能力 | 开源实现 | 商业对应 | 需记录的语义差异 |
 |---|---|---|---|

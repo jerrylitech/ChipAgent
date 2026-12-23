@@ -16,11 +16,11 @@ Nothing here requires a commercial EDA license.
 - Production only: Kubernetes + KubeRay, or a set of VMs with passwordless SSH and a shared
   filesystem (NFS/Lustre) for `artifacts/`.
 - Liberty files for PPA: place `nangate45/typical.lib` (and optionally sky130) under
-  `chipagent/sandbox/pdk/` — see `chipagent/sandbox/pdk/README.md`. Without them `/ppa` cannot run; the reward
+  `rtlcodingagent/sandbox/pdk/` — see `rtlcodingagent/sandbox/pdk/README.md`. Without them `/ppa` cannot run; the reward
   ladder still works with `REWARD_USE_PPA=0`.
 
 ```bash
-git clone https://github.com/jerrylitech/ChipAgent.git && cd ChipAgent
+git clone https://github.com/jerrylitech/RTLCodingAgent.git && cd RTLCodingAgent
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
@@ -32,12 +32,12 @@ Check: `python -c "import ray, verl"` succeeds only after installing verl separa
 ## 1. Sandbox: build and scale
 
 ```bash
-make sandbox-build                 # chipagent/sim:0.1
+make sandbox-build                 # rtlcodingagent/sim:0.1
 SANDBOX_REPLICAS=4 make sandbox-up # replica pool, host ports 8080-8083
 curl -s localhost:8080/healthz     # {"ok":true}
 ```
 
-Single-node smoke instead: `docker run -p 8080:8080 -p 9100:9100 chipagent/sim:0.1`.
+Single-node smoke instead: `docker run -p 8080:8080 -p 9100:9100 rtlcodingagent/sim:0.1`.
 
 Check: `curl -s localhost:8080/compile -H 'content-type: application/json' -d
 '{"sources":{"dut.v":"module dut(input clk, output reg q); always @(posedge clk) q <= 1; endmodule"}}'`
@@ -53,9 +53,9 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost
 make telemetry-up   # collector:4318, Prometheus:9090, pushgateway:9091, Grafana:3000
 ```
 
-Open Grafana (admin/admin), dashboard "chipagent". Prometheus targets should show vLLM (once
+Open Grafana (admin/admin), dashboard "rtlcodingagent". Prometheus targets should show vLLM (once
 serving), sandbox replicas (9100/9110-9113), harness exporter, pushgateway. Alerts live in
-`chipagent/telemetry/alerts.yml`: sim p95, timeout rate, dual-sim disagreement, rollout throughput.
+`rtlcodingagent/telemetry/alerts.yml`: sim p95, timeout rate, dual-sim disagreement, rollout throughput.
 
 Check: `curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[].health'`.
 
@@ -73,14 +73,14 @@ Production (Ray cluster):
 make cluster-up                                  # or deploy/ray/node.sh on each VM
 export RAY_ADDRESS=http://<head>:8265
 export TEACHER_BASE_URL=http://<teacher-host>:8000/v1
-make data-ray                                    # ray job submit -m chipagent.data.ray_data_funnel
+make data-ray                                    # ray job submit -m rtlcodingagent.data.ray_data_funnel
 ray job list --address "$RAY_ADDRESS"            # watch status
 ```
 
 Tunables: `RAY_CONCURRENCY_NORMALIZE/DEDUP/ANNOTATE/VERIFY`, `RAY_DATA_IN`. The funnel writes
 the same `artifacts/verified.jsonl` contract in both paths, then `split` produces
 `artifacts/sft/{train,val,test}.jsonl`; `make data` additionally builds the distilled SFT views
-(plain / CoT / TIR) and `chipagent/data/build_rl_task_pool.py` builds `artifacts/rl/*.parquet`.
+(plain / CoT / TIR) and `rtlcodingagent/data/build_rl_task_pool.py` builds `artifacts/rl/*.parquet`.
 
 Check: `make dashboard` → Data funnel tab shows kept/dropped per stage; disagreement count is
 0 or explained. Units doctrine: `docs/scale-and-units.md`.
@@ -89,11 +89,11 @@ Check: `make dashboard` → Data funnel tab shows kept/dropped per stage; disagr
 
 ```bash
 # smoke: single GPU
-bash chipagent/serve/launch_vllm.sh
+bash rtlcodingagent/serve/launch_vllm.sh
 # production Flash line: TP2 + expert parallel on 8 GPUs
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_vllm.sh
 # multi-node: Ray on every node, then ray backend
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash rtlcodingagent/serve/launch_vllm.sh
 ```
 
 Check:
@@ -116,7 +116,7 @@ make ray-sft
 ```
 
 Outputs: `artifacts/ckpt/sft`, `artifacts/ckpt/rft`. Pro-line SFT alternative:
-`NNODES=8 NODE_RANK=0 MASTER_ADDR=<head> bash chipagent/train/swift_sft.sh` (ms-swift + ZeRO-3).
+`NNODES=8 NODE_RANK=0 MASTER_ADDR=<head> bash rtlcodingagent/train/swift_sft.sh` (ms-swift + ZeRO-3).
 
 Check: loss curve in the logger; `artifacts/ckpt/*/config.json` exists; run a 50-prompt eval
 slice before promoting (step 8).
@@ -124,7 +124,7 @@ slice before promoting (step 8).
 ## 6. On-policy distillation (OPD)
 
 ```bash
-TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_teacher.sh   # port 8001
+TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_teacher.sh   # port 8001
 export OPD_TEACHER_BASE_URL=http://localhost:8001/v1
 make opd-audit     # KL gap on 64 RL-pool prompts -> artifacts/opd/audit.parquet
 make train-opd     # only if the audit shows a meaningful gap
@@ -199,4 +199,4 @@ production behavior back to data and training config (`docs/ops-runbook.md`).
 | NCCL hang | fabric / straggler | `NCCL_ASYNC_ERROR_HANDLING=1`, resume from checkpoint |
 | Ray object store spill | batch pressure | raise object_store_memory, lower concurrency |
 | OPD KL ~ 0 | teacher already matches student | skip OPD, spend compute on RL |
-| `/ppa` area = 0 | liberty missing or synth failed | read `/ppa` log; place liberty under `chipagent/sandbox/pdk/` |
+| `/ppa` area = 0 | liberty missing or synth failed | read `/ppa` log; place liberty under `rtlcodingagent/sandbox/pdk/` |

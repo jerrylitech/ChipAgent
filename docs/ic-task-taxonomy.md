@@ -1,6 +1,6 @@
 # IC task taxonomy
 
-An engineering flow is not a task. This doc defines how ChipAgent slices real chip-design
+An engineering flow is not a task. This doc defines how RTL Coding Agent slices real chip-design
 flows into **IC Tasks**: definable, executable, evaluable units with an explicit correctness
 criterion. A task enters the RL pool only after its criterion is machine-checkable in the
 sandbox (`docs/eval-signoff.md`).
@@ -14,7 +14,7 @@ sandbox (`docs/eval-signoff.md`).
    human-rubric eval rows instead).
 3. **Define the criterion**: a sandbox-executable check (sim pass, coverage delta, STA clean,
    lint clean, protocol check). No criterion, no task.
-4. **Admit**: the task joins `chipagent/data/sources.yaml` only after the criterion reproduces on three
+4. **Admit**: the task joins `rtlcodingagent/data/sources.yaml` only after the criterion reproduces on three
    historical cases and fails on one known-bad case.
 5. **Capture**: every execution writes a full trajectory (`docs/trajectory-schema.md`),
    including engineer corrections, so the task definition itself can be revised from evidence.

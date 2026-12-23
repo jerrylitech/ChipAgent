@@ -2,12 +2,12 @@ import json
 
 import pytest
 
-from chipagent.harness import harness_registry as hr
+from rtlcodingagent.harness import harness_registry as hr
 
 
 def test_registry_covers_mix():
     assert set(hr.HARNESS_MIX) == set(hr.REGISTRY)
-    assert hr.REGISTRY["chipagent"].kind == "white_box"
+    assert hr.REGISTRY["rtlcodingagent"].kind == "white_box"
     assert hr.REGISTRY["mimoagent"].source == "github.com/XiaomiMiMo/mimoagent"
     assert hr.REGISTRY["pi"].kind == "black_box"
     assert hr.REGISTRY["mini-swe-agent"].kind == "black_box"
@@ -20,7 +20,7 @@ def test_assign_harnesses_rotation():
     with pytest.raises(ValueError):
         hr.assign_harnesses(3, ())
     with pytest.raises(ValueError):
-        hr.assign_harnesses(3, ("chipagent", "ghost"))
+        hr.assign_harnesses(3, ("rtlcodingagent", "ghost"))
 
 
 def test_resolve_command_mimoagent_and_override(monkeypatch):
@@ -28,7 +28,7 @@ def test_resolve_command_mimoagent_and_override(monkeypatch):
     assert cmd[:3] == ["uv", "run", "mimoagent"]
     assert cmd[cmd.index("--dataset") + 1] == "d.jsonl"
     assert cmd[cmd.index("-o") + 1] == "out"
-    monkeypatch.setenv("CHIPAGENT_HARNESS_CMD_PI", "pi --model m t.jsonl")
+    monkeypatch.setenv("RTLCODINGAGENT_HARNESS_CMD_PI", "pi --model m t.jsonl")
     assert hr.resolve_command("pi", "t0") == ["pi", "--model", "m", "t.jsonl"]
 
 
@@ -47,8 +47,8 @@ def test_collect_result(tmp_path):
 
 
 def test_run_episode_dispatch(monkeypatch):
-    task = {"agent_name": "chipagent", "extra_info": {"instance_id": "t0"}}
-    monkeypatch.setattr(hr, "run_chipagent_episode", lambda c, m, t, k: ("white", t))
+    task = {"agent_name": "rtlcodingagent", "extra_info": {"instance_id": "t0"}}
+    monkeypatch.setattr(hr, "run_rtlcodingagent_episode", lambda c, m, t, k: ("white", t))
     assert hr.run_episode(None, "model", task, 6) == ("white", task)
 
     seen = {}
@@ -68,7 +68,7 @@ def test_run_episode_dispatch(monkeypatch):
 
 
 def test_run_black_box_episode(tmp_path, monkeypatch):
-    monkeypatch.setenv("CHIPAGENT_HARNESS_CMD_MINI_SWE_AGENT", "fakecli run")
+    monkeypatch.setenv("RTLCODINGAGENT_HARNESS_CMD_MINI_SWE_AGENT", "fakecli run")
     out = tmp_path / "out"
     calls = {}
 

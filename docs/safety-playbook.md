@@ -24,14 +24,14 @@ grader (reward hacking), and dangerous code shipping into real hardware
 
 - **Stage gates before scoring**: compile, dual-sim equivalence and lint
   each gate the reward ladder; nothing scores until it clears
-  (`chipagent/harness/tool_registry.py`).
+  (`rtlcodingagent/harness/tool_registry.py`).
 - **Disagreement cap**: two simulators must agree; disagreement caps the
-  reward and is never rewarded itself (`chipagent/train/reward.py`).
+  reward and is never rewarded itself (`rtlcodingagent/train/reward.py`).
 - **PPA behind functional pass**: area/power credit exists only after every
   functional test passes — no timing reward for broken logic.
 - **Equivalence checks**: generated RTL is checked against the spec intent
   with dual-simulation and self-equivalence probes
-  (`chipagent/data/verify_dual_sim_equivalence.py`).
+  (`rtlcodingagent/data/verify_dual_sim_equivalence.py`).
 - **Security-property assertions**: release candidates must assert the
   security properties of the spec (no hidden state reachability, no
   unbounded waits, reset behaviour), not just functional outputs.
@@ -39,7 +39,7 @@ grader (reward hacking), and dangerous code shipping into real hardware
   eval splits before admission (`docs/data-spec.md`).
 - **Reward telemetry**: scored rollouts emit gate, reward and failure
   cluster tags; a cluster of samples that score well but fail real tests is
-  a hacking signal, not a win (`chipagent/telemetry/alerts.yml`).
+  a hacking signal, not a win (`rtlcodingagent/telemetry/alerts.yml`).
 
 ## Gate procedure
 

@@ -38,24 +38,24 @@ r_t     = logp_T(y_t | x, y_<t) - logp_S(y_t | x, y_<t)     # single-sample reve
 R       = w_out * R_gated(y) + w_kl * mean_t(r_t)           # OPD_W_OUT=1.0, OPD_W_KL=0.5
 ```
 
-`R_gated` is the progressive dense reward (`chipagent/train/reward.py`, `docs/reward-design.md`):
+`R_gated` is the progressive dense reward (`rtlcodingagent/train/reward.py`, `docs/reward-design.md`):
 syntax -> function -> PPA, with continuous partial credit per layer. Stages `parse`, `elab`,
 `compile` and `disagree` return the pure outcome reward with **no KL bonus**, so malformed
 code and dual-simulator disagreement (reward-hacking signal) are never rewarded by the
-distillation term. `kl_coef` in `chipagent/train/configs/opd.yaml` is 0: the teacher KL in the
+distillation term. `kl_coef` in `rtlcodingagent/train/configs/opd.yaml` is 0: the teacher KL in the
 reward replaces the reference-model KL penalty.
 
 ## Multi-harness RLVR
 
 RL rollouts are not tied to one agent harness. Each RL row carries an `agent_name` (the
 [MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) row contract)
-and `chipagent/harness/harness_registry.py` dispatches the episode to that harness's adapter.
+and `rtlcodingagent/harness/harness_registry.py` dispatches the episode to that harness's adapter.
 Every adapter returns the same `EpisodeTrace`, so one reward and one trainer read every
 trajectory:
 
 | `agent_name` | Kind | What runs |
 |---|---|---|
-| `chipagent` | white-box | our tool-call loop (`chipagent/harness/agent_loop.py`) |
+| `rtlcodingagent` | white-box | our tool-call loop (`rtlcodingagent/harness/agent_loop.py`) |
 | `mimoagent` | white-box | [mimoagent](https://github.com/XiaomiMiMo/mimoagent) default agent loop over the same task / environment contract |
 | `pi` | black-box | upstream Pi CLI inside the task sandbox; we supply the task and grade the repository |
 | `mini-swe-agent` | black-box | upstream mini-swe-agent CLI in the sandbox (mimoagent's upstream) |
@@ -70,7 +70,7 @@ environment; we own the task and the grading.
 
 ## MiMo team components
 
-Wherever the MiMo team publishes a component for this stage, ChipAgent uses it:
+Wherever the MiMo team publishes a component for this stage, RTL Coding Agent uses it:
 
 | Stage | Component | Source |
 |---|---|---|
@@ -123,11 +123,11 @@ to design (long tool-use chains).
 - Teacher serving: Pro (42B active) ~16x H100 or MXFP4 on 8x H100; Qwen3-Coder-480B (A35B)
   ~8x H100. An OPD run is ~1-2k H100-hours, cheaper per supervised token than RLVR because
   the KL path needs no simulator; the outcome term still pays gated verification.
-- `make opd-audit` (`python -m chipagent.train.on_policy_distillation`) samples student rollouts, measures the mean
+- `make opd-audit` (`python -m rtlcodingagent.train.on_policy_distillation`) samples student rollouts, measures the mean
   reverse KL to the teacher and writes `artifacts/opd/audit.parquet`. Large gap -> OPD worth
   running; small gap -> skip to RLVR.
 - Every scored rollout emits an `opd` span (teacher, mean_reverse_kl, gate, reward) into the
-  trace store; KL curves and gate rates are chipagent/dashboard/Alertmanager inputs like any other
+  trace store; KL curves and gate rates are rtlcodingagent/dashboard/Alertmanager inputs like any other
   reward span (`docs/ops-runbook.md`).
 
 ## Ablation matrix
@@ -136,4 +136,4 @@ SFT / SFT+RFT / SFT+OPD / SFT+RL / SFT+OPD+RL, all on the same data, harness and
 Reward-shape ablation on the RL row: progressive dense ladder (default) vs sparse binary gate
 vs PPA-off, same data and budget (`docs/reward-design.md`).
 Promotion rule unchanged: any objective or teacher swap must rerun `make eval` and beat the
-recorded baseline (`chipagent/eval/pass_at_k_reporter.py`).
+recorded baseline (`rtlcodingagent/eval/pass_at_k_reporter.py`).

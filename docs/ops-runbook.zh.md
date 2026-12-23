@@ -2,19 +2,19 @@
 
 # 运维手册
 
-运维以 telemetry 为本。看板（`chipagent/dashboard/`）是同一事件存储之上的分析层，不是独立事实源。
+运维以 telemetry 为本。看板（`rtlcodingagent/dashboard/`）是同一事件存储之上的分析层，不是独立事实源。
 
 ## Telemetry 栈
 
-- harness、sandbox、serve、train 内埋 OpenTelemetry SDK（`chipagent/telemetry/opentelemetry_tracing.py`）：traces、
-  metrics、结构化 logs；OTLP -> collector（`chipagent/telemetry/collector.yaml`）。
+- harness、sandbox、serve、train 内埋 OpenTelemetry SDK（`rtlcodingagent/telemetry/opentelemetry_tracing.py`）：traces、
+  metrics、结构化 logs；OTLP -> collector（`rtlcodingagent/telemetry/collector.yaml`）。
 - Prometheus 抓取 vLLM `/metrics`、sandbox 与 harness exporter、pushgateway（train）、
-  collector（`chipagent/telemetry/prometheus.yml`）。
-- Grafana dashboard-as-code（`chipagent/telemetry/grafana/`）：rollout tok/s 与 TTFT、沙盒队列深度与
+  collector（`rtlcodingagent/telemetry/prometheus.yml`）。
+- Grafana dashboard-as-code（`rtlcodingagent/telemetry/grafana/`）：rollout tok/s 与 TTFT、沙盒队列深度与
   sim 墙钟 p95、reward 均值/方差与逐门通过率、eval pass@k 随时间变化。
 - Trace store：span 树批量落 Parquet（`artifacts/traces/`），供 SQL bad-case 挖掘。
 
-## SLO 与告警（`chipagent/telemetry/alerts.yml`）
+## SLO 与告警（`rtlcodingagent/telemetry/alerts.yml`）
 
 | 信号 | SLO | 告警 |
 |---|---|---|
@@ -41,7 +41,7 @@ GROUP BY 1, 2 ORDER BY n DESC;
 ```
 
 每个聚类成为一个 GitHub issue（模板：repro、trace id、gate、假设）。被接受的 issue 向
-`tests/` 加回归测试、向 `chipagent/data/` 加数据规则，然后重跑漏斗与 eval gate。由此闭环：生产行为
+`tests/` 加回归测试、向 `rtlcodingagent/data/` 加数据规则，然后重跑漏斗与 eval gate。由此闭环：生产行为
 -> 数据与训练配置。
 
 ## 发布门与回滚
@@ -49,7 +49,7 @@ GROUP BY 1, 2 ORDER BY n DESC;
 1. `make test lint` 绿；sandbox smoke 绿。
 2. `make eval` 优于或持平 `artifacts/eval/baseline.json`（否则 gate 非零退出）。
 3. 发布 checkpoint + data card + model card；打 release tag；归档看板快照。
-4. 回滚 = 将 `chipagent/serve/launch_vllm.sh` 的 MODEL 指回上一个注册 checkpoint；registry 保留最近
+4. 回滚 = 将 `rtlcodingagent/serve/launch_vllm.sh` 的 MODEL 指回上一个注册 checkpoint；registry 保留最近
    三个晋升 checkpoint 及其 eval 报告。
 
 ## EDA license 与项管集成

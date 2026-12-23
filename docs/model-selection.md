@@ -38,7 +38,7 @@ Siblings in one family, **not** an official parent-child distillation lineage:
 
 | Tier | Model | License | Used for |
 |---|---|---|---|
-| family flagship | `MiMo-V2.6-Pro` | MIT | self-distillation Pro -> Flash: offline spec/TB/TIR views **and** on-policy OPD teacher (`chipagent/train/on_policy_distillation.py`) |
+| family flagship | `MiMo-V2.6-Pro` | MIT | self-distillation Pro -> Flash: offline spec/TB/TIR views **and** on-policy OPD teacher (`rtlcodingagent/train/on_policy_distillation.py`) |
 | cross-family code frontier | `Qwen/Qwen3-Coder-480B-A35B-Instruct` | Apache-2.0 | spec reverse-generation, TB forward-generation, TIR teacher |
 | cross-family reasoning frontier | `deepseek-ai/DeepSeek-R1-0528` | MIT | CoT-IFT reasoning traces |
 | reasoning alternate | `Qwen/Qwen3-235B-A22B-Thinking-2507` | Apache-2.0 | CoT ablation |

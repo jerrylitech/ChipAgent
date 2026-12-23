@@ -1,4 +1,4 @@
-# 贡献指南：ChipAgent
+# 贡献指南：RTL Coding Agent
 
 [English](CONTRIBUTING.md) | 中文
 
@@ -7,7 +7,7 @@
 ## 开发环境
 
 ```bash
-git clone https://github.com/jerrylitech/ChipAgent.git && cd ChipAgent
+git clone https://github.com/jerrylitech/RTLCodingAgent.git && cd RTLCodingAgent
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 make test lint          # 纯 CPU 检查：lint、格式、类型、单元测试
@@ -21,7 +21,7 @@ make test lint          # 纯 CPU 检查：lint、格式、类型、单元测试
 - **文件名即功能。** 描述性 `snake_case`，尽量动宾结构
   （`verify_dual_sim_equivalence.py`、`synthetic_audio_quality_checks.py`）。
   不用看不懂的缩写；领域标准缩写（SFT、GRPO、RL、PPA）可以用。
-- **单一顶层包。** 所有 Python 代码在 `chipagent/` 下；测试在 `tests/`。
+- **单一顶层包。** 所有 Python 代码在 `rtlcodingagent/` 下；测试在 `tests/`。
 - **双语文档。** 每份文档都有 `foo.md`（英）与 `foo.zh.md`（中），顶部互链，
   同一次提交里同步修改。
 - **质量门。** `ruff check`、`ruff format --check`、`mypy`、`pytest` 必须全过，

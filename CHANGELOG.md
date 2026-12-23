@@ -4,6 +4,19 @@ English | [中文](CHANGELOG.zh.md)
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `docs/engineering-challenges.md` (+ zh): per-stage engineering difficulties
+  and pain points, key design judgments, human/AI split, expected outcomes with
+  acceptance criteria, and related docs/code, covering the eight-stage
+  lifecycle.
+
+### Changed
+- Project renamed to **RTL Coding Agent** (repository `jerrylitech/RTLCodingAgent`,
+  Python package `chipagent` -> `rtlcodingagent`); positioned as a Coding Agent
+  subclass (base class: [jerrylitech/CodingAgent](https://github.com/jerrylitech/CodingAgent)).
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
@@ -12,5 +25,5 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - MIT license, contributing guide, security policy, issue/PR templates.
 
 ### Changed
-- Restructured into a single top-level package (`chipagent/`) with
+- Restructured into a single top-level package (`rtlcodingagent/`) with
   descriptive module filenames; all imports, docs and site links updated.

@@ -35,7 +35,7 @@
 
 | Tier | 模型 | 许可证 | 用途 |
 |---|---|---|---|
-| 家族旗舰 | `MiMo-V2.6-Pro` | MIT | Pro -> Flash 自蒸馏：离线 spec/TB/TIR 视图**与**在线 OPD 教师（`chipagent/train/on_policy_distillation.py`） |
+| 家族旗舰 | `MiMo-V2.6-Pro` | MIT | Pro -> Flash 自蒸馏：离线 spec/TB/TIR 视图**与**在线 OPD 教师（`rtlcodingagent/train/on_policy_distillation.py`） |
 | 跨家族代码 frontier | `Qwen/Qwen3-Coder-480B-A35B-Instruct` | Apache-2.0 | spec 反向、TB 正向、TIR 教师 |
 | 跨家族推理 frontier | `deepseek-ai/DeepSeek-R1-0528` | MIT | CoT-IFT 推理轨迹 |
 | 推理备选 | `Qwen/Qwen3-235B-A22B-Thinking-2507` | Apache-2.0 | CoT 消融 |

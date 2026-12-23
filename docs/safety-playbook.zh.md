@@ -21,19 +21,19 @@
 ## 蓝队（防御，晋级前验证）
 
 - **打分前的阶段门**：compile、双仿真等价、lint 各自把守奖励阶梯；
-  不过门就不打分（`chipagent/harness/tool_registry.py`）。
+  不过门就不打分（`rtlcodingagent/harness/tool_registry.py`）。
 - **分歧封顶**：两个仿真器必须一致；分歧封顶奖励，且分歧本身绝不获奖励
-  （`chipagent/train/reward.py`）。
+  （`rtlcodingagent/train/reward.py`）。
 - **PPA 以功能全过为门**：面积/功耗奖励只在全部功能测试通过之后存在——
   坏逻辑拿不到时序奖励。
 - **等价性检查**：生成的 RTL 与规格意图做双仿真与自等价探针核对
-  （`chipagent/data/verify_dual_sim_equivalence.py`）。
+  （`rtlcodingagent/data/verify_dual_sim_equivalence.py`）。
 - **安全属性断言**：发布候选必须断言规格的安全属性（无隐藏状态可达性、
   无无界等待、复位行为），而不只是功能输出。
 - **污染检查**：每个训练池进入前对照评测 split 筛查（`docs/data-spec.zh.md`）。
 - **奖励遥测**：被打分的 rollout 发出门控、奖励与失败聚类标签；
   一批分数高却过不了真实测试的样本是 hacking 信号，不是胜利
-  （`chipagent/telemetry/alerts.yml`）。
+  （`rtlcodingagent/telemetry/alerts.yml`）。
 
 ## 门控流程
 

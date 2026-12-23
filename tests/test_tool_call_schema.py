@@ -1,6 +1,6 @@
 import json
 
-from chipagent.harness.tool_call_schema import ToolCall, ToolReturn
+from rtlcodingagent.harness.tool_call_schema import ToolCall, ToolReturn
 
 
 def test_tool_call_roundtrip():

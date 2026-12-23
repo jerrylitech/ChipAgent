@@ -1,26 +1,26 @@
-# ChipAgent
+# RTL Coding Agent
 
-[![CI](https://github.com/jerrylitech/ChipAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/jerrylitech/ChipAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[![CI](https://github.com/jerrylitech/RTLCodingAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/jerrylitech/RTLCodingAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 
 English | [中文](README.zh.md)
 
-**Post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
+**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subclass: post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
 
-ChipAgent turns open RTL corpora into verified code models: every lifecycle stage is
+RTL Coding Agent turns open RTL corpora into verified code models: every lifecycle stage is
 reproducible from scripts in this repository, with telemetry-first operations.
 
 data -> model -> training -> inference -> harness -> evaluation -> safety -> operations
 
 | Stage | Module | Stack |
 |---|---|---|
-| Data | `chipagent/data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, dual-sim verification; Ray Data distributed funnel |
+| Data | `rtlcodingagent/data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, dual-sim verification; Ray Data distributed funnel |
 | Model | `docs/model-selection.md` | MiMo-V2.6-Flash (iteration) / MiMo-V2.6-Pro (production), MIT open weights |
-| Training | `chipagent/train/` | XiaomiMiMo/verl (Ray + FSDP multi-node, Megatron TP/PP/EP for Pro), SFT mixture, rejection sampling, on-policy distillation (OPD), GRPO / DAPO, progressive dense rewards (syntax -> function -> PPA) |
-| Inference | `chipagent/serve/` | vLLM OpenAI-compatible server (TP / PP / DP + expert parallel, mp or ray executor), shared by rollout / eval / consumers |
-| Harness | `chipagent/harness/`, `chipagent/sandbox/` | multi-harness registry (our loop, mimoagent, pi, mini-swe-agent) over one EpisodeTrace, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
-| Evaluation | `chipagent/eval/` | VerilogEval, RTLLM, CVDP (open split), pass@k reporter with failure attribution |
+| Training | `rtlcodingagent/train/` | XiaomiMiMo/verl (Ray + FSDP multi-node, Megatron TP/PP/EP for Pro), SFT mixture, rejection sampling, on-policy distillation (OPD), GRPO / DAPO, progressive dense rewards (syntax -> function -> PPA) |
+| Inference | `rtlcodingagent/serve/` | vLLM OpenAI-compatible server (TP / PP / DP + expert parallel, mp or ray executor), shared by rollout / eval / consumers |
+| Harness | `rtlcodingagent/harness/`, `rtlcodingagent/sandbox/` | multi-harness registry (our loop, mimoagent, pi, mini-swe-agent) over one EpisodeTrace, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
+| Evaluation | `rtlcodingagent/eval/` | VerilogEval, RTLLM, CVDP (open split), pass@k reporter with failure attribution |
 | Safety | `docs/safety-playbook.md` | pre-release red/blue gates: reward hacking, verifier loopholes, hardware Trojans, contamination checks; layered gates, every attack becomes a regression test |
-| Operations | `chipagent/telemetry/`, `chipagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, chipagent/data / eval kanban, release gates |
+| Operations | `rtlcodingagent/telemetry/`, `rtlcodingagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, rtlcodingagent/data / eval kanban, release gates |
 
 ## Quickstart
 
@@ -53,6 +53,8 @@ PrimeTime / UVM simulators) are supported through the adapter contract in
 
 ## Design docs
 
+- `docs/engineering-challenges.md` - per-stage engineering difficulties and
+  pain points, key design judgments, human/AI split, acceptance criteria
 - `docs/architecture.md` - components, rollout/verification/training decoupling, sync vs async
 - `docs/distributed.md` - Ray cluster topology, parallelism axes, sizing math, failure modes
 - `docs/tutorial.md` - full walkthrough: clone -> sandbox -> data -> SFT/RFT/OPD/RL -> eval -> ops
@@ -82,7 +84,7 @@ Every doc has a Chinese counterpart (`*.zh.md`).
   (`docs/training-objectives.md`).
 - [XiaomiMiMo/mimoagent](https://github.com/XiaomiMiMo/mimoagent). Cited for the
   multi-harness rollout design: white-box loops and black-box coding CLIs composed over one
-  task / environment contract (`chipagent/harness/harness_registry.py`).
+  task / environment contract (`rtlcodingagent/harness/harness_registry.py`).
 - [XiaomiMiMo/MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss)
   (Apache-2.0). Cited for the RL row contract (`agent_name`, `reward_model`, `instance_json`),
   per-instance Docker environments and rule-style verifiers (`docs/data-spec.md`);
@@ -95,7 +97,7 @@ Safety sits before Ops: nothing ships until the red/blue playbook
 
 `consumers/pi-demo/` shows a third-party coding agent (Pi, MIT) consuming the served endpoint
 as an ordinary OpenAI-compatible provider. Pi is also one optional black-box harness among
-several in multi-harness RL (`chipagent/harness/harness_registry.py`); nothing depends on it
+several in multi-harness RL (`rtlcodingagent/harness/harness_registry.py`); nothing depends on it
 specifically.
 
 ## License

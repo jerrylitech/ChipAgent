@@ -19,8 +19,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -f chipagent/sandbox/Dockerfile -t chipagent/sim:ci .
-      - run: docker run -d -p 8080:8080 --name sbx chipagent/sim:ci
+      - run: docker build -f rtlcodingagent/sandbox/Dockerfile -t rtlcodingagent/sim:ci .
+      - run: docker run -d -p 8080:8080 --name sbx rtlcodingagent/sim:ci
       - run: |
           sleep 5
           curl -sf localhost:8080/healthz

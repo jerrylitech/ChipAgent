@@ -3,7 +3,7 @@
 [Pi](https://github.com/earendil-works/pi) (MIT, TypeScript) is used here as a downstream
 consumer of the served endpoint: an ordinary OpenAI-compatible provider. Pi is also one
 optional black-box harness among several in multi-harness RL
-(`chipagent/harness/harness_registry.py`) — never the only harness, and nothing depends
+(`rtlcodingagent/harness/harness_registry.py`) — never the only harness, and nothing depends
 on it specifically.
 
 1. `make serve` (vLLM on :8000).

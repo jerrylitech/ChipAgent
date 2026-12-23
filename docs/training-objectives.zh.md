@@ -34,22 +34,22 @@ r_t     = logp_T(y_t | x, y_<t) - logp_S(y_t | x, y_<t)     # 反向 KL 的单�
 R       = w_out * R_gated(y) + w_kl * mean_t(r_t)           # OPD_W_OUT=1.0, OPD_W_KL=0.5
 ```
 
-`R_gated` 即递进稠密 reward（`chipagent/train/reward.py`、`docs/reward-design.zh.md`）：语法 -> 功能 ->
+`R_gated` 即递进稠密 reward（`rtlcodingagent/train/reward.py`、`docs/reward-design.zh.md`）：语法 -> 功能 ->
 PPA，逐层连续部分分。`parse`、`elab`、`compile`、`disagree` 阶段只返回纯结果 reward、
 **不给 KL 加成**，因此畸形代码与双仿真分歧（reward-hacking 信号）绝不会被蒸馏项奖励。
-`chipagent/train/configs/opd.yaml` 中 `kl_coef` 为 0：reward 内的教师 KL
+`rtlcodingagent/train/configs/opd.yaml` 中 `kl_coef` 为 0：reward 内的教师 KL
 取代参考模型 KL 惩罚。
 
 ## 多 harness RLVR
 
 RL rollout 不绑定单一 agent harness。每条 RL 行携带 `agent_name`（
 [MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) 行契约），
-`chipagent/harness/harness_registry.py` 把 episode 派发到对应 harness 的适配器。
+`rtlcodingagent/harness/harness_registry.py` 把 episode 派发到对应 harness 的适配器。
 每个适配器返回同一种 `EpisodeTrace`，所以一个 reward、一个 trainer 读所有轨迹：
 
 | `agent_name` | 类别 | 运行什么 |
 |---|---|---|
-| `chipagent` | 白盒 | 我们的 tool-call loop（`chipagent/harness/agent_loop.py`） |
+| `rtlcodingagent` | 白盒 | 我们的 tool-call loop（`rtlcodingagent/harness/agent_loop.py`） |
 | `mimoagent` | 白盒 | [mimoagent](https://github.com/XiaomiMiMo/mimoagent) 默认 agent loop，跑同一套任务/环境契约 |
 | `pi` | 黑盒 | Pi 上游 CLI 装进任务沙盒；我们出题、给仓库打分 |
 | `mini-swe-agent` | 黑盒 | mini-swe-agent 上游 CLI 装进沙盒（mimoagent 的上游） |
@@ -62,7 +62,7 @@ mimoagent 的多配置分配——多个 `-c` profile 在实例间随机化做 A
 
 ## MiMo 团队组件
 
-凡是 MiMo 团队为这个阶段开源了组件，ChipAgent 就用它：
+凡是 MiMo 团队为这个阶段开源了组件，RTL Coding Agent 就用它：
 
 | 阶段 | 组件 | 来源 |
 |---|---|---|
@@ -109,7 +109,7 @@ Pro 与 Flash 是同家族兄弟而非官方父子蒸馏血缘（见 `docs/model
 - 教师服务：Pro（42B 激活）约 16x H100，或 MXFP4 下 8x H100；Qwen3-Coder-480B（A35B）约
   8x H100。一轮 OPD 约 1-2k H100 小时；KL 路径不需要仿真器，故单位监督 token 成本低于
   RLVR；结果项仍支付门控验证成本。
-- `make opd-audit`（`python -m chipagent.train.on_policy_distillation`）采样学生 rollout，测量对教师的平均反向 KL，写
+- `make opd-audit`（`python -m rtlcodingagent.train.on_policy_distillation`）采样学生 rollout，测量对教师的平均反向 KL，写
   `artifacts/opd/audit.parquet`。差距大 -> 值得跑 OPD；差距小 -> 直接进 RLVR。
 - 每条打分 rollout 产生 `opd` span（teacher、mean_reverse_kl、gate、reward）进入 trace
   store；KL 曲线与门通过率与其他 reward span 一样是看板/Alertmanager 输入
@@ -120,4 +120,4 @@ Pro 与 Flash 是同家族兄弟而非官方父子蒸馏血缘（见 `docs/model
 SFT / SFT+RFT / SFT+OPD / SFT+RL / SFT+OPD+RL，全部在同一数据、harness 与 eval gate 上。
 RL 行另做 reward 形状消融：递进稠密阶梯（默认）vs 稀疏二值门控 vs 关 PPA，同数据同预算
 （`docs/reward-design.zh.md`）。
-晋升规则不变：任何目标或教师更换必须重跑 `make eval` 并优于记录基线（`chipagent/eval/pass_at_k_reporter.py`）。
+晋升规则不变：任何目标或教师更换必须重跑 `make eval` 并优于记录基线（`rtlcodingagent/eval/pass_at_k_reporter.py`）。

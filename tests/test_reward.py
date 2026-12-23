@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from chipagent.train import reward
+from rtlcodingagent.train import reward
 
 
 class FakeSandbox:

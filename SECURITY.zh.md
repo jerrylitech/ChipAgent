@@ -4,7 +4,7 @@
 
 ## 报告漏洞
 
-请通过 [GitHub 安全公告](https://github.com/jerrylitech/ChipAgent/security/advisories/new)私密报告。
+请通过 [GitHub 安全公告](https://github.com/jerrylitech/RTLCodingAgent/security/advisories/new)私密报告。
 未修复的漏洞不要开公开 issue。我们争取 7 天内确认。
 
 ## 范围说明

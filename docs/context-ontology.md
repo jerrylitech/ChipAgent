@@ -50,7 +50,7 @@ Skills are versioned like code; a skill change reruns the eval gate before promo
 
 MCP-style schema per tool: name, typed args, typed returns, timeout, license class
 (`open` | `commercial-queued`). EDA binaries never run on the driver: the sandbox
-(`chipagent/sandbox/server.py`) executes them and returns structured feedback (exit, stdout digest,
+(`rtlcodingagent/sandbox/server.py`) executes them and returns structured feedback (exit, stdout digest,
 artifact hashes, coverage/STA summaries). Tool feedback is a trajectory segment, not a log
 blob, which is what makes process rewards and credit assignment possible
 (`docs/reward-design.md`).

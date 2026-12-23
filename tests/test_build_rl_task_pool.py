@@ -1,7 +1,7 @@
 import json
 
-from chipagent.data.build_rl_task_pool import DATASET_TYPE, DOCKER_IMAGE, build_rows
-from chipagent.harness.harness_registry import REGISTRY
+from rtlcodingagent.data.build_rl_task_pool import DATASET_TYPE, DOCKER_IMAGE, build_rows
+from rtlcodingagent.harness.harness_registry import REGISTRY
 
 REC = {
     "id": "task-0",
@@ -17,7 +17,7 @@ def _recs(n: int) -> list[dict]:
 
 
 def test_rows_follow_rl_oss_contract():
-    rows = build_rows(_recs(2), mix=("chipagent", "mimoagent"))
+    rows = build_rows(_recs(2), mix=("rtlcodingagent", "mimoagent"))
     row = rows[0]
     assert set(row) == {
         "data_source",

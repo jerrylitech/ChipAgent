@@ -35,10 +35,10 @@
 - One vLLM endpoint serves rollout sampling, evaluation and external consumers. Weight sync
   between trainer and rollout follows verl's native mechanism (we track the MiMo team's
   [XiaomiMiMo/verl](https://github.com/XiaomiMiMo/verl) fork).
-- The harness layer is a registry (`chipagent/harness/harness_registry.py`): white-box loops
+- The harness layer is a registry (`rtlcodingagent/harness/harness_registry.py`): white-box loops
   (ours, mimoagent) and black-box coding CLIs (pi, mini-swe-agent) are interchangeable
   adapters behind one `EpisodeTrace` and one tool-call/return contract
-  (`chipagent/harness/tool_call_schema.py`), so RL trains across harnesses and no single loop
+  (`rtlcodingagent/harness/tool_call_schema.py`), so RL trains across harnesses and no single loop
   is load-bearing.
 - OPD adds a second vLLM endpoint for the teacher (`OPD_TEACHER_BASE_URL`): the student
   rolls out on-policy, the teacher scores the student's tokens, and the dense reverse-KL
@@ -48,7 +48,7 @@
 
 - Sync (default): generate batch -> verify -> update. Strictly on-policy, stable; long-tail
   simulations are bounded by per-task timeouts and batch-level deadline.
-- Async (optional, `chipagent/train/configs/dapo.yaml` rollout mode): pipeline generation and training
+- Async (optional, `rtlcodingagent/train/configs/dapo.yaml` rollout mode): pipeline generation and training
   for higher GPU utilization; staleness bounded by max policy lag, documented in the config.
 - EDA walltime spans seconds to minutes; timeouts, caching by (code hash, constraints) and
   the progressive reward (syntax -> function -> PPA) keeps verification cost bounded.

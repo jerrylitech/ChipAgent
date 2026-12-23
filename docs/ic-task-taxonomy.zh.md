@@ -1,6 +1,6 @@
 # IC 任务分类学
 
-工程流程不是任务。本文定义 ChipAgent 如何把真实芯片设计流程切分为 **IC Task**：可定义、
+工程流程不是任务。本文定义 RTL Coding Agent 如何把真实芯片设计流程切分为 **IC Task**：可定义、
 可执行、可评估、带显式正确性标准的单元。任务只有在正确性标准可被沙箱机器校验
 （`docs/eval-signoff.zh.md`）后才进入 RL 池。
 
@@ -12,7 +12,7 @@
 3. **定义标准**：沙箱可执行的检查（仿真通过、coverage 增量、STA clean、lint clean、协议
    检查）。没有标准，就没有任务。
 4. **准入**：标准在三个历史案例上复现、在一个已知坏例上失败后，任务才进入
-   `chipagent/data/sources.yaml`。
+   `rtlcodingagent/data/sources.yaml`。
 5. **捕获**：每次执行写完整轨迹（`docs/trajectory-schema.zh.md`），含工程师修正，使任务
    定义本身也能被证据修订。
 

@@ -1,0 +1,20 @@
+data:
+  train_files: artifacts/rft/train.jsonl
+  val_files: artifacts/sft/val.jsonl
+  prompt_key: messages
+  max_length: 8192
+model:
+  path: artifacts/ckpt/sft
+  enable_gradient_checkpointing: true
+train:
+  strategy: fsdp
+  lr: 5.0e-6
+  epochs: 1
+  micro_batch_size_per_gpu: 2
+  save_dir: artifacts/ckpt/rft
+logger:
+  project: rtlcodingagent
+  experiment: rft-flash
+trainer:
+  nnodes: 2
+  n_gpus_per_node: 8

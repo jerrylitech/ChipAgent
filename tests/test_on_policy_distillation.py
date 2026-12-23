@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from chipagent.train import on_policy_distillation as opd
+from rtlcodingagent.train import on_policy_distillation as opd
 
 
 def test_dense_kl_alignment():

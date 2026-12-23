@@ -1,5 +1,5 @@
 [project]
-name = "chipagent"
+name = "rtlcodingagent"
 version = "0.1.0"
 description = "Open-source industrial-grade post-training pipeline for RTL code models"
 license = {text = "MIT"}
@@ -28,7 +28,7 @@ dependencies = [
 dev = ["ruff>=0.6", "pytest>=8", "mypy>=1.11"]
 
 [tool.setuptools.packages.find]
-include = ["chipagent*"]
+include = ["rtlcodingagent*"]
 namespaces = true
 
 [tool.ruff]
@@ -43,4 +43,4 @@ python_version = "3.12"
 explicit_package_bases = true
 mypy_path = "."
 ignore_missing_imports = true
-files = ["chipagent"]
+files = ["rtlcodingagent"]

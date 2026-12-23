@@ -16,7 +16,7 @@ Single-node scripts remain as the smoke profile; the distributed path is the pro
                                            |
    +-------------------+     HTTP fan-out  |  weight sync (verl native)
    | sandbox pool      |<------------------+------------------>+------------------+
-   | N x chipagent/sim |                   |                   | vLLM student     |
+   | N x rtlcodingagent/sim |                   |                   | vLLM student     |
    | Icarus/Verilator  |                   |                   | TP/PP/DP + EP    |
    | cocotb/Yosys/STA  |                   |                   | ray backend if   |
    +-------------------+                   |                   | multi-node       |
@@ -30,14 +30,14 @@ Single-node scripts remain as the smoke profile; the distributed path is the pro
 
 | Stage | Framework | Parallelism axis | Where configured |
 |---|---|---|---|
-| Data funnel | Ray Data `map_batches` | per-stage actor concurrency, autoscaled | `chipagent/data/ray_data_funnel.py`, `RAY_CONCURRENCY_*` |
-| Near-dup / counters | Ray actors (`DedupIndex`, `Stats`) | one shared view, all workers query | `chipagent/data/ray_data_funnel.py` |
+| Data funnel | Ray Data `map_batches` | per-stage actor concurrency, autoscaled | `rtlcodingagent/data/ray_data_funnel.py`, `RAY_CONCURRENCY_*` |
+| Near-dup / counters | Ray actors (`DedupIndex`, `Stats`) | one shared view, all workers query | `rtlcodingagent/data/ray_data_funnel.py` |
 | Verification / PPA | sandbox replica pool | horizontal replicas x in-flight requests | `deploy/sandbox/compose.yml`, `SANDBOX_URLS` |
-| SFT / RFT | verl `fsdp_sft_trainer` | FSDP shard DP, `trainer.nnodes` | `chipagent/train/configs/sft.yaml`, `rft.yaml` |
-| RL / OPD (Flash) | verl `main_ppo` | FSDP DP + vLLM rollout TP2/EP | `chipagent/train/configs/grpo.yaml`, `dapo.yaml`, `opd.yaml` |
-| RL (Pro) | verl `main_ppo` | Megatron TP4 x PP2 x EP8, 8 nodes | `chipagent/train/configs/grpo_pro.yaml` |
-| SFT (Pro alt) | ms-swift + DeepSpeed ZeRO-3 | torchrun multi-node | `chipagent/train/swift_sft.sh`, `chipagent/train/configs/zero3.json` |
-| Inference | vLLM | TP / PP / DP, EP for MoE; `mp` single-node, `ray` multi-node | `chipagent/serve/launch_vllm.sh`, `chipagent/serve/launch_teacher.sh` |
+| SFT / RFT | verl `fsdp_sft_trainer` | FSDP shard DP, `trainer.nnodes` | `rtlcodingagent/train/configs/sft.yaml`, `rft.yaml` |
+| RL / OPD (Flash) | verl `main_ppo` | FSDP DP + vLLM rollout TP2/EP | `rtlcodingagent/train/configs/grpo.yaml`, `dapo.yaml`, `opd.yaml` |
+| RL (Pro) | verl `main_ppo` | Megatron TP4 x PP2 x EP8, 8 nodes | `rtlcodingagent/train/configs/grpo_pro.yaml` |
+| SFT (Pro alt) | ms-swift + DeepSpeed ZeRO-3 | torchrun multi-node | `rtlcodingagent/train/swift_sft.sh`, `rtlcodingagent/train/configs/zero3.json` |
+| Inference | vLLM | TP / PP / DP, EP for MoE; `mp` single-node, `ray` multi-node | `rtlcodingagent/serve/launch_vllm.sh`, `rtlcodingagent/serve/launch_teacher.sh` |
 
 ## Bringing up a cluster
 
@@ -45,7 +45,7 @@ Kubernetes (KubeRay):
 
 ```bash
 make cluster-up                       # kubectl apply -f deploy/ray/cluster.yaml
-kubectl -n chipagent get raycluster   # head + cpu/gpu worker groups
+kubectl -n rtlcodingagent get raycluster   # head + cpu/gpu worker groups
 export RAY_ADDRESS=http://<head-svc>:8265
 ```
 
@@ -59,8 +59,8 @@ RAY_ROLE=worker RAY_HEAD_IP=10.0.0.1 bash deploy/ray/node.sh   # each worker
 Submit any entrypoint as a Ray job (driver on the head, workers across the cluster):
 
 ```bash
-make data-ray        # ray job submit ... python -m chipagent.data.ray_data_funnel
-make ray-grpo        # ray job submit ... python -m verl.trainer.main_ppo --config chipagent/train/configs/grpo.yaml
+make data-ray        # ray job submit ... python -m rtlcodingagent.data.ray_data_funnel
+make ray-grpo        # ray job submit ... python -m verl.trainer.main_ppo --config rtlcodingagent/train/configs/grpo.yaml
 ```
 
 Sandbox pool (verification is the throughput bottleneck, scale it independently):
@@ -102,13 +102,13 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,...,http://local
 
 - PPA per candidate: one container job (yosys + STA); parallelism is across candidates via the
   pool, not inside a single synthesis run.
-- Funnel counters store: DuckDB single writer on the driver (`chipagent/data/funnel_counters.py`); workers push
+- Funnel counters store: DuckDB single writer on the driver (`rtlcodingagent/data/funnel_counters.py`); workers push
   counts through the `Stats` actor.
 - Eval reporter: single process over the shared endpoint; pass@k sampling concurrency is
   request-level, not a separate cluster.
 
 Exact verl / vLLM parallelism keys are pinned at kickoff against the installed versions
-(same convention as `chipagent/train/configs/opd.yaml`); the topology and sizing above are version-independent.
+(same convention as `rtlcodingagent/train/configs/opd.yaml`); the topology and sizing above are version-independent.
 
 ## Public reference: MiMo-V2.6 RL infrastructure
 

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ChipAgent: a production-grade factory for chip-code agents - sim-verified data funnel, distillation and verifiable-reward RL, distributed vLLM inference, standardized harness, gated evaluation, safety red team and telemetry-first operations. Repository documentation with code-level links.">
+  <meta name="description" content="RTL Coding Agent: a production-grade factory for chip-code agents - sim-verified data funnel, distillation and verifiable-reward RL, distributed vLLM inference, standardized harness, gated evaluation, safety red team and telemetry-first operations. Repository documentation with code-level links.">
   <meta name="theme-color" content="#07111f">
-  <title>ChipAgent</title>
+  <title>RTL Coding Agent</title>
   <script>
     try {
-      const savedTheme = localStorage.getItem("ChipAgent-theme");
+      const savedTheme = localStorage.getItem("RTL Coding Agent-theme");
       document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      const savedLanguage = localStorage.getItem("ChipAgent-language");
+      const savedLanguage = localStorage.getItem("RTL Coding Agent-language");
       document.documentElement.lang = savedLanguage || "en";
     } catch { document.documentElement.dataset.theme = "dark"; }
   </script>
@@ -165,7 +165,7 @@
     <div class="shell topbar-inner">
       <a class="brand" href="#top">
         <span class="brand-mark">JL</span>
-        <span><strong>Jialiang Li's ChipAgent</strong></span>
+        <span><strong>Jialiang Li's RTL Coding Agent</strong></span>
       </a>
       <nav class="nav" aria-label="Project navigation">
         <a href="#data" data-en="Data" data-zh="数据">Data</a>
@@ -189,13 +189,13 @@
       <div class="hero-copy">
         <h1 class="hero-title">
           <span data-en="Hi! I’m" data-zh="Hi！我是">Hi! I’m</span>
-          <span class="hero-title-accent" data-en="Jialiang Li’s ChipAgent" data-zh="李嘉梁的ChipAgent">Jialiang Li’s ChipAgent</span>
+          <span class="hero-title-accent" data-en="Jialiang Li’s RTL Coding Agent" data-zh="李嘉梁的RTL Coding Agent">Jialiang Li’s RTL Coding Agent</span>
           <span data-en="A Production-Grade Factory" data-zh="一个芯片代码 Agent 的">A Production-Grade Factory</span>
           <span class="hero-title-accent" data-en="for Chip-Code Agents" data-zh="生产级工厂">for Chip-Code Agents</span>
         </h1>
-        <p class="hero-subtitle" data-en="ChipAgent teaches code models to write chip hardware code that actually works: every training example is proven by two simulators, every reward comes from real tools rather than a judge model, and every release must beat a recorded baseline. This page is the repository's documentation — each stage below links to the code and configs that implement it." data-zh="ChipAgent 教代码模型写出真正能用的芯片硬件代码：每条训练样例都经两个仿真器证明，每个奖励都来自真实工具而非裁判模型，每次发布都必须优于记录在案的基线。本页就是仓库的文档——下面每个阶段都链接到实现它的代码与配置。">ChipAgent teaches code models to write chip hardware code that actually works: every training example is proven by two simulators, every reward comes from real tools rather than a judge model, and every release must beat a recorded baseline. This page is the repository's documentation — each stage below links to the code and configs that implement it.</p>
+        <p class="hero-subtitle" data-en="RTL Coding Agent teaches code models to write chip hardware code that actually works: every training example is proven by two simulators, every reward comes from real tools rather than a judge model, and every release must beat a recorded baseline. This page is the repository's documentation — each stage below links to the code and configs that implement it." data-zh="RTL Coding Agent 教代码模型写出真正能用的芯片硬件代码：每条训练样例都经两个仿真器证明，每个奖励都来自真实工具而非裁判模型，每次发布都必须优于记录在案的基线。本页就是仓库的文档——下面每个阶段都链接到实现它的代码与配置。">RTL Coding Agent teaches code models to write chip hardware code that actually works: every training example is proven by two simulators, every reward comes from real tools rather than a judge model, and every release must beat a recorded baseline. This page is the repository's documentation — each stage below links to the code and configs that implement it.</p>
         <div class="hero-actions">
-          <a class="action primary" href="https://github.com/jerrylitech/ChipAgent" target="_blank" rel="noreferrer">
+          <a class="action primary" href="https://github.com/jerrylitech/RTLCodingAgent" target="_blank" rel="noreferrer">
             <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7C5.7.7.7 5.7.7 12c0 5 3.3 9.2 7.8 10.7.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.5-1.5 7.8-5.7 7.8-10.7C23.3 5.7 18.3.7 12 .7z"/></svg><span>GitHub</span><span class="github-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
@@ -231,11 +231,11 @@
   cpu workers: Ray Data funnel              |
                                             |  weight sync (verl native)
 sandbox pool  &lt;-- HTTP fan-out -------------+------------------&gt;  vLLM student (TP/PP/DP+EP)
-N x chipagent/sim                           |                     ray backend if multi-node
+N x rtlcodingagent/sim                           |                     ray backend if multi-node
 Icarus / Verilator / cocotb / Yosys / STA   +-- OPD logprobs --&gt;  vLLM teacher (:8001)
 telemetry: OTel -&gt; Prometheus / Grafana; traces -&gt; Parquet; pushgateway (train)</code></pre></div>
       <p class="stage-body"><span data-en="Data runs on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool — each stage scales on its own axis, detailed inside that stage below. " data-zh="数据用 Ray Data，训练用 verl（Ray + FSDP / Megatron），推理用 vLLM（TP / PP / DP / EP），验证用沙盒副本池——每个阶段沿自己的轴扩缩，细节在下面对应阶段内。">Data runs on Ray Data, training on verl (Ray + FSDP / Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool — each stage scales on its own axis, detailed inside that stage below. </span><a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noreferrer" data-en="(verl / HybridFlow, arXiv:2409.19256) " data-zh="（verl / HybridFlow，arXiv:2409.19256）">(verl / HybridFlow, arXiv:2409.19256) </a><span data-en="Configs are plan artifacts: exact trainer keys are pinned at kickoff. What runs today on any CPU: lint, type checks and the unit tests for the reward ladder, OPD math and trajectory schema." data-zh="配置是计划产物：确切 trainer key 在启动时钉住。今天在任何 CPU 上能跑的：lint、类型检查，以及 reward 阶梯、OPD 数学与轨迹 schema 的单元测试。">Configs are plan artifacts: exact trainer keys are pinned at kickoff. What runs today on any CPU: lint, type checks and the unit tests for the reward ladder, OPD math and trajectory schema.</span></p>
-      <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>git clone https://github.com/jerrylitech/ChipAgent.git &amp;&amp; cd ChipAgent
+      <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>git clone https://github.com/jerrylitech/RTLCodingAgent.git &amp;&amp; cd RTLCodingAgent
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e ".[dev]"
 make test   # pure unit tests: reward ladder, OPD math, schema; no GPU, no network</code></pre></div>
@@ -331,17 +331,17 @@ make test   # pure unit tests: reward ladder, OPD math, schema; no GPU, no netwo
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/ingest.py" target="_blank" rel="noreferrer">chipagent/data/ingest.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/normalize.py" target="_blank" rel="noreferrer">chipagent/data/normalize.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/deduplicate.py" target="_blank" rel="noreferrer">chipagent/data/deduplicate.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/annotate.py" target="_blank" rel="noreferrer">chipagent/data/annotate.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/align_ports.py" target="_blank" rel="noreferrer">chipagent/data/align_ports.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/verify_dual_sim_equivalence.py" target="_blank" rel="noreferrer">chipagent/data/verify_dual_sim_equivalence.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/funnel_counters.py" target="_blank" rel="noreferrer">chipagent/data/funnel_counters.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/ray_data_funnel.py" target="_blank" rel="noreferrer">chipagent/data/ray_data_funnel.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/sources.yaml" target="_blank" rel="noreferrer">chipagent/data/sources.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/split.py" target="_blank" rel="noreferrer">chipagent/data/split.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/data-spec.md" target="_blank" rel="noreferrer" data-en="docs/data-spec.md" data-zh="docs/data-spec.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/data-spec.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/data-spec.zh.md">docs/data-spec.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/ingest.py" target="_blank" rel="noreferrer">rtlcodingagent/data/ingest.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/normalize.py" target="_blank" rel="noreferrer">rtlcodingagent/data/normalize.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/deduplicate.py" target="_blank" rel="noreferrer">rtlcodingagent/data/deduplicate.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/annotate.py" target="_blank" rel="noreferrer">rtlcodingagent/data/annotate.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/align_ports.py" target="_blank" rel="noreferrer">rtlcodingagent/data/align_ports.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/verify_dual_sim_equivalence.py" target="_blank" rel="noreferrer">rtlcodingagent/data/verify_dual_sim_equivalence.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/funnel_counters.py" target="_blank" rel="noreferrer">rtlcodingagent/data/funnel_counters.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/ray_data_funnel.py" target="_blank" rel="noreferrer">rtlcodingagent/data/ray_data_funnel.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/sources.yaml" target="_blank" rel="noreferrer">rtlcodingagent/data/sources.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/split.py" target="_blank" rel="noreferrer">rtlcodingagent/data/split.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/data-spec.md" target="_blank" rel="noreferrer" data-en="docs/data-spec.md" data-zh="docs/data-spec.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/data-spec.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/data-spec.zh.md">docs/data-spec.md</a>
           </div>
           <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# smoke: single node, small slice
 make data
@@ -350,7 +350,7 @@ make data
 make cluster-up                     # KubeRay; or deploy/ray/node.sh on each VM
 export RAY_ADDRESS=http://&lt;head&gt;:8265
 export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
-make data-ray                       # ray job submit -m chipagent.data.ray_data_funnel
+make data-ray                       # ray job submit -m rtlcodingagent.data.ray_data_funnel
 # tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY" data-zh="# smoke：单机、小切片
 make data
 
@@ -358,7 +358,7 @@ make data
 make cluster-up                     # KubeRay；或每台 VM 跑 deploy/ray/node.sh
 export RAY_ADDRESS=http://&lt;head&gt;:8265
 export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
-make data-ray                       # ray job submit -m chipagent.data.ray_data_funnel
+make data-ray                       # ray job submit -m rtlcodingagent.data.ray_data_funnel
 # 可调：RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY"># smoke: single node, small slice
 make data
 
@@ -366,7 +366,7 @@ make data
 make cluster-up                     # KubeRay; or deploy/ray/node.sh on each VM
 export RAY_ADDRESS=http://&lt;head&gt;:8265
 export TEACHER_BASE_URL=http://&lt;teacher-host&gt;:8000/v1
-make data-ray                       # ray job submit -m chipagent.data.ray_data_funnel
+make data-ray                       # ray job submit -m rtlcodingagent.data.ray_data_funnel
 # tunables: RAY_CONCURRENCY_NORMALIZE / _DEDUP / _ANNOTATE / _VERIFY</code></pre></div>
           <p class="check" data-en="Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. If Ray spills objects to disk, raise object_store_memory or lower per-stage concurrency — batch pressure, not a code bug." data-zh="检查：make dashboard 显示逐 stage kept/dropped；分歧为 0 或有解释。Ray object store 落盘时提高 object_store_memory 或降并发——是 batch 压力，不是代码 bug。">Check: make dashboard shows kept/dropped per stage; disagreement is 0 or explained. If Ray spills objects to disk, raise object_store_memory or lower per-stage concurrency — batch pressure, not a code bug.</p>
         </div>
@@ -386,13 +386,13 @@ make data-ray                       # ray job submit -m chipagent.data.ray_data_
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/model-selection.md" target="_blank" rel="noreferrer" data-en="docs/model-selection.md" data-zh="docs/model-selection.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/model-selection.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/model-selection.zh.md">docs/model-selection.md</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/training-objectives.md" target="_blank" rel="noreferrer" data-en="docs/training-objectives.md" data-zh="docs/training-objectives.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/training-objectives.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/training-objectives.zh.md">docs/training-objectives.md</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/launch_teacher.sh" target="_blank" rel="noreferrer">chipagent/serve/launch_teacher.sh</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/on_policy_distillation.py" target="_blank" rel="noreferrer">chipagent/train/on_policy_distillation.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/opd.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/opd.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/model-selection.md" target="_blank" rel="noreferrer" data-en="docs/model-selection.md" data-zh="docs/model-selection.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/model-selection.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/model-selection.zh.md">docs/model-selection.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/training-objectives.md" target="_blank" rel="noreferrer" data-en="docs/training-objectives.md" data-zh="docs/training-objectives.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/training-objectives.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/training-objectives.zh.md">docs/training-objectives.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/serve/launch_teacher.sh" target="_blank" rel="noreferrer">rtlcodingagent/serve/launch_teacher.sh</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/on_policy_distillation.py" target="_blank" rel="noreferrer">rtlcodingagent/train/on_policy_distillation.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/configs/opd.yaml" target="_blank" rel="noreferrer">rtlcodingagent/train/configs/opd.yaml</a>
           </div>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_teacher.sh  # :8001
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>TENSOR_PARALLEL_SIZE=8 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_teacher.sh  # :8001
 export OPD_TEACHER_BASE_URL=http://localhost:8001/v1
 make opd-audit    # 64 prompts -> artifacts/opd/audit.parquet, prints mean_reverse_kl</code></pre></div>
           <p class="check" data-en="Check: the audit parquet records mean reverse-KL per prompt; a meaningful gap justifies OPD, a near-zero gap sends compute straight to RL." data-zh="检查：audit parquet 记录逐 prompt 的平均反向 KL；差距显著才值得跑 OPD，接近零就把算力直接投 RL。">Check: the audit parquet records mean reverse-KL per prompt; a meaningful gap justifies OPD, a near-zero gap sends compute straight to RL.</p>
@@ -415,21 +415,21 @@ make opd-audit    # 64 prompts -> artifacts/opd/audit.parquet, prints mean_rever
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/reward.py" target="_blank" rel="noreferrer">chipagent/train/reward.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/on_policy_distillation.py" target="_blank" rel="noreferrer">chipagent/train/on_policy_distillation.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/sft.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/sft.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/rft.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/rft.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/opd.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/opd.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/grpo.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/grpo.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/dapo.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/dapo.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/configs/grpo_pro.yaml" target="_blank" rel="noreferrer">chipagent/train/configs/grpo_pro.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/swift_sft.sh" target="_blank" rel="noreferrer">chipagent/train/swift_sft.sh</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/build_sft_views.py" target="_blank" rel="noreferrer">chipagent/data/build_sft_views.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/build_rejection_sampling_data.py" target="_blank" rel="noreferrer">chipagent/data/build_rejection_sampling_data.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/build_rl_task_pool.py" target="_blank" rel="noreferrer">chipagent/data/build_rl_task_pool.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/tests/test_reward.py" target="_blank" rel="noreferrer">tests/test_reward.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/tests/test_on_policy_distillation.py" target="_blank" rel="noreferrer">tests/test_on_policy_distillation.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" target="_blank" rel="noreferrer" data-en="docs/reward-design.md" data-zh="docs/reward-design.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.zh.md">docs/reward-design.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/reward.py" target="_blank" rel="noreferrer">rtlcodingagent/train/reward.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/on_policy_distillation.py" target="_blank" rel="noreferrer">rtlcodingagent/train/on_policy_distillation.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/configs/sft.yaml" target="_blank" rel="noreferrer">rtlcodingagent/train/configs/sft.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/configs/rft.yaml" target="_blank" rel="noreferrer">rtlcodingagent/train/configs/rft.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/configs/opd.yaml" target="_blank" rel="noreferrer">rtlcodingagent/train/configs/opd.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/configs/grpo.yaml" target="_blank" rel="noreferrer">rtlcodingagent/train/configs/grpo.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/configs/dapo.yaml" target="_blank" rel="noreferrer">rtlcodingagent/train/configs/dapo.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/configs/grpo_pro.yaml" target="_blank" rel="noreferrer">rtlcodingagent/train/configs/grpo_pro.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/swift_sft.sh" target="_blank" rel="noreferrer">rtlcodingagent/train/swift_sft.sh</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/build_sft_views.py" target="_blank" rel="noreferrer">rtlcodingagent/data/build_sft_views.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/build_rejection_sampling_data.py" target="_blank" rel="noreferrer">rtlcodingagent/data/build_rejection_sampling_data.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/build_rl_task_pool.py" target="_blank" rel="noreferrer">rtlcodingagent/data/build_rl_task_pool.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/tests/test_reward.py" target="_blank" rel="noreferrer">tests/test_reward.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/tests/test_on_policy_distillation.py" target="_blank" rel="noreferrer">tests/test_on_policy_distillation.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/reward-design.md" target="_blank" rel="noreferrer" data-en="docs/reward-design.md" data-zh="docs/reward-design.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/reward-design.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/reward-design.zh.md">docs/reward-design.md</a>
           </div>
           <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
 make train-rft      # build_rejection_sampling_data + fine-tune   -> artifacts/ckpt/rft
@@ -439,7 +439,7 @@ make train-dapo     # async, clip-high, filter_groups, overlong buffer
 make train-grpo-pro # Megatron TP4 x PP2 x EP8, 8 nodes x 8 GPUs
 make ray-grpo       # or submit any of them to the Ray cluster
 # Pro-line SFT alternative (ms-swift + DeepSpeed ZeRO-3, torchrun):
-NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash chipagent/train/swift_sft.sh
+NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash rtlcodingagent/train/swift_sft.sh
 # reward knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA" data-zh="make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
 make train-rft      # build_rejection_sampling_data + fine-tune   -> artifacts/ckpt/rft
 make train-opd      # 仅当 KL 审计差距显著时
@@ -448,7 +448,7 @@ make train-dapo     # 异步，clip-high、filter_groups、超长缓冲
 make train-grpo-pro # Megatron TP4 x PP2 x EP8，8 节点 x 8 卡
 make ray-grpo       # 或把任意一个提交到 Ray 集群
 # Pro 线 SFT 备选（ms-swift + DeepSpeed ZeRO-3，torchrun）：
-NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash chipagent/train/swift_sft.sh
+NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash rtlcodingagent/train/swift_sft.sh
 # reward 旋钮：REWARD_USE_PPA、REWARD_W_SYN / _FUN / _PPA">make train-sft      # verl fsdp_sft_trainer -> artifacts/ckpt/sft
 make train-rft      # build_rejection_sampling_data + fine-tune   -> artifacts/ckpt/rft
 make train-opd      # only if the KL audit gap is meaningful
@@ -457,7 +457,7 @@ make train-dapo     # async, clip-high, filter_groups, overlong buffer
 make train-grpo-pro # Megatron TP4 x PP2 x EP8, 8 nodes x 8 GPUs
 make ray-grpo       # or submit any of them to the Ray cluster
 # Pro-line SFT alternative (ms-swift + DeepSpeed ZeRO-3, torchrun):
-NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash chipagent/train/swift_sft.sh
+NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash rtlcodingagent/train/swift_sft.sh
 # reward knobs: REWARD_USE_PPA, REWARD_W_SYN / _FUN / _PPA</code></pre></div>
           <p class="check" data-en="Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting. opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa." data-zh="检查：logger 里的 loss 曲线；checkpoint config.json 存在；晋升前跑 50 prompt 的 eval 切片。opd span（teacher、mean KL、stage、reward）进入 trace store；KL 下行且 stage 分布移向 sim_pass / ppa。">Check: loss curve in the logger; checkpoint config.json exists; run a 50-prompt eval slice before promoting. opd spans (teacher, mean KL, stage, reward) land in the trace store; KL trends down while the stage mix shifts toward sim_pass / ppa.</p>
           <div class="tbl-wrap">
@@ -486,35 +486,35 @@ NNODES=8 NODE_RANK=0 MASTER_ADDR=&lt;head&gt; bash chipagent/train/swift_sft.sh
         <div class="roles">
           <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="Parallelism sizing (TP / PP / DP / EP), latency and throughput SLOs, and endpoint secrets — injected via env, never committed." data-zh="并行规模（TP / PP / DP / EP）、延迟与吞吐 SLO、endpoint 秘密——经 env 注入，绝不提交。">Parallelism sizing (TP / PP / DP / EP), latency and throughput SLOs, and endpoint secrets — injected via env, never committed.</p></article>
           <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="The served model generates; sampling parameters are the only knob RL turns. The teacher scores tokens on its own endpoint." data-zh="被服务的模型负责生成；sampling 参数是 RL 唯一转动的旋钮。教师在自己的 endpoint 上给 token 打分。">The served model generates; sampling parameters are the only knob RL turns. The teacher scores tokens on its own endpoint.</p></article>
-          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="One endpoint, not three — no chipagent/train/serve skew. Teacher separated so scoring never competes with rollout. OOM is solved by context length / utilization / TP, never by dropping quality mid-run." data-zh="一个 endpoint 而非三个——没有训推偏差。教师分离，打分不与 rollout 竞争。OOM 靠上下文长度 / utilization / TP 解决，绝不在运行中降质量。">One endpoint, not three — no chipagent/train/serve skew. Teacher separated so scoring never competes with rollout. OOM is solved by context length / utilization / TP, never by dropping quality mid-run.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="One endpoint, not three — no rtlcodingagent/train/serve skew. Teacher separated so scoring never competes with rollout. OOM is solved by context length / utilization / TP, never by dropping quality mid-run." data-zh="一个 endpoint 而非三个——没有训推偏差。教师分离，打分不与 rollout 竞争。OOM 靠上下文长度 / utilization / TP 解决，绝不在运行中降质量。">One endpoint, not three — no rtlcodingagent/train/serve skew. Teacher separated so scoring never competes with rollout. OOM is solved by context length / utilization / TP, never by dropping quality mid-run.</p></article>
           <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="A chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert; an external agent consumes the endpoint unmodified." data-zh="chat completion 返回 Verilog；/metrics 暴露 generation tokens 供吞吐告警；外部 agent 零改动消费 endpoint。">A chat completion returns Verilog; /metrics exposes generation tokens for the throughput alert; an external agent consumes the endpoint unmodified.</p></article>
         </div>
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/launch_vllm.sh" target="_blank" rel="noreferrer">chipagent/serve/launch_vllm.sh</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/launch_teacher.sh" target="_blank" rel="noreferrer">chipagent/serve/launch_teacher.sh</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/serve/benchmark_throughput.py" target="_blank" rel="noreferrer">chipagent/serve/benchmark_throughput.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/deploy/ray/node.sh" target="_blank" rel="noreferrer">deploy/ray/node.sh</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/models.json" target="_blank" rel="noreferrer">consumers/pi-demo/models.json</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/README.md" target="_blank" rel="noreferrer" data-en="consumers/pi-demo/README.md" data-zh="consumers/pi-demo/README.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/README.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/consumers/pi-demo/README.zh.md">consumers/pi-demo/README.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/serve/launch_vllm.sh" target="_blank" rel="noreferrer">rtlcodingagent/serve/launch_vllm.sh</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/serve/launch_teacher.sh" target="_blank" rel="noreferrer">rtlcodingagent/serve/launch_teacher.sh</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/serve/benchmark_throughput.py" target="_blank" rel="noreferrer">rtlcodingagent/serve/benchmark_throughput.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/deploy/ray/node.sh" target="_blank" rel="noreferrer">deploy/ray/node.sh</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/consumers/pi-demo/models.json" target="_blank" rel="noreferrer">consumers/pi-demo/models.json</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/consumers/pi-demo/README.md" target="_blank" rel="noreferrer" data-en="consumers/pi-demo/README.md" data-zh="consumers/pi-demo/README.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/consumers/pi-demo/README.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/consumers/pi-demo/README.zh.md">consumers/pi-demo/README.md</a>
           </div>
           <div class="codeblock"><button class="copy" type="button">copy</button><pre><code data-en="# smoke: single GPU
-bash chipagent/serve/launch_vllm.sh
+bash rtlcodingagent/serve/launch_vllm.sh
 # Flash line: TP2 + expert parallel
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_vllm.sh
 # multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh" data-zh="# smoke：单卡
-bash chipagent/serve/launch_vllm.sh
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash rtlcodingagent/serve/launch_vllm.sh" data-zh="# smoke：单卡
+bash rtlcodingagent/serve/launch_vllm.sh
 # Flash 线：TP2 + 专家并行
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_vllm.sh
 # 多节点：每节点起 Ray（deploy/ray/node.sh），各节点导出 VLLM_HOST_IP
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh"># smoke: single GPU
-bash chipagent/serve/launch_vllm.sh
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash rtlcodingagent/serve/launch_vllm.sh"># smoke: single GPU
+bash rtlcodingagent/serve/launch_vllm.sh
 # Flash line: TP2 + expert parallel
-TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash chipagent/serve/launch_vllm.sh
+TENSOR_PARALLEL_SIZE=2 ENABLE_EXPERT_PARALLEL=1 bash rtlcodingagent/serve/launch_vllm.sh
 # multi-node: Ray on every node (deploy/ray/node.sh), VLLM_HOST_IP exported per node
-DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/launch_vllm.sh</code></pre></div>
+DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash rtlcodingagent/serve/launch_vllm.sh</code></pre></div>
           <p class="check" data-en="Check: a chat completion returns Verilog; /metrics exposes generation tokens. If vLLM OOMs at startup, the cause is MAX_MODEL_LEN × concurrency — lower length / utilization or raise TP." data-zh="检查：chat completion 返回 Verilog；/metrics 暴露 generation tokens。vLLM 启动 OOM 的根因是 MAX_MODEL_LEN × 并发——降长度 / utilization 或加 TP。">Check: a chat completion returns Verilog; /metrics exposes generation tokens. If vLLM OOMs at startup, the cause is MAX_MODEL_LEN × concurrency — lower length / utilization or raise TP.</p>
         </div>
       </article>
@@ -523,28 +523,28 @@ DISTRIBUTED_EXECUTOR_BACKEND=ray TENSOR_PARALLEL_SIZE=16 bash chipagent/serve/la
         <div class="stage-index">05 / HARNESS</div>
         <h3 data-en="Standardized tools, open sandbox" data-zh="标准化工具，开源沙盒">Standardized tools, open sandbox</h3>
         <p class="stage-lead" data-en="A code model that only answers text cannot fix its own mistakes. The harness is the standardized world the agent acts in — compile, simulate, read diagnostics, edit, retry — and the sandbox is the referee that scores every attempt with real tools, not opinions." data-zh="只会回答文本的代码模型无法修正自己的错误。harness 是 agent 行动的标准化世界——编译、仿真、读诊断、修改、重试——沙盒则是裁判，用真实工具而非观点给每次尝试打分。">A code model that only answers text cannot fix its own mistakes. The harness is the standardized world the agent acts in — compile, simulate, read diagnostics, edit, retry — and the sandbox is the referee that scores every attempt with real tools, not opinions.</p>
-        <p class="stage-body" data-en="Every tool obeys one tool-call/return contract, and every episode is recorded in a trajectory schema that the reward and the SFT views both read. RL picks the harness per task: a registry dispatches each row's agent_name to a white-box loop (ours, mimoagent) or a black-box CLI (pi, mini-swe-agent), all behind one EpisodeTrace. The sandbox is an HTTP service (/compile, /sim, /ppa) replicated as Docker containers with Icarus, Verilator, cocotb, Yosys and OpenSTA. Verification is the throughput bottleneck of both the data funnel and RL rollout, so the pool scales horizontally and independently of the GPUs. Details that bite in practice: HDL sources are filtered by extension (a Python testbench mixed into HDL fails every compile), per-task timeouts bound stragglers, and PPA needs liberty files under chipagent/sandbox/pdk/ (Nangate45 / sky130) — without them, run with REWARD_USE_PPA=0." data-zh="每个工具遵守同一份 tool-call/return 契约，每个 episode 记录进轨迹 schema，reward 与 SFT 视图都读它。RL 按任务选 harness：注册表把每行的 agent_name 派发到白盒 loop（我们的、mimoagent）或黑盒 CLI（pi、mini-swe-agent），全部在同一个 EpisodeTrace 之后。沙盒是 HTTP 服务（/compile、/sim、/ppa），以 Docker 容器副本化，内含 Icarus、Verilator、cocotb、Yosys、OpenSTA。验证是数据漏斗与 RL rollout 共同的吞吐瓶颈，所以副本池独立于 GPU 水平扩缩。实践中会咬人的细节：HDL 源按扩展名过滤（Python testbench 混进 HDL 会让每次编译失败）、单任务 timeout 约束落后者、PPA 需要 chipagent/sandbox/pdk/ 下的 liberty（Nangate45 / sky130）——缺文件时用 REWARD_USE_PPA=0 运行。">Every tool obeys one tool-call/return contract, and every episode is recorded in a trajectory schema that the reward and the SFT views both read. RL picks the harness per task: a registry dispatches each row's agent_name to a white-box loop (ours, mimoagent) or a black-box CLI (pi, mini-swe-agent), all behind one EpisodeTrace. The sandbox is an HTTP service (/compile, /sim, /ppa) replicated as Docker containers with Icarus, Verilator, cocotb, Yosys and OpenSTA. Verification is the throughput bottleneck of both the data funnel and RL rollout, so the pool scales horizontally and independently of the GPUs. Details that bite in practice: HDL sources are filtered by extension (a Python testbench mixed into HDL fails every compile), per-task timeouts bound stragglers, and PPA needs liberty files under chipagent/sandbox/pdk/ (Nangate45 / sky130) — without them, run with REWARD_USE_PPA=0.</p>
+        <p class="stage-body" data-en="Every tool obeys one tool-call/return contract, and every episode is recorded in a trajectory schema that the reward and the SFT views both read. RL picks the harness per task: a registry dispatches each row's agent_name to a white-box loop (ours, mimoagent) or a black-box CLI (pi, mini-swe-agent), all behind one EpisodeTrace. The sandbox is an HTTP service (/compile, /sim, /ppa) replicated as Docker containers with Icarus, Verilator, cocotb, Yosys and OpenSTA. Verification is the throughput bottleneck of both the data funnel and RL rollout, so the pool scales horizontally and independently of the GPUs. Details that bite in practice: HDL sources are filtered by extension (a Python testbench mixed into HDL fails every compile), per-task timeouts bound stragglers, and PPA needs liberty files under rtlcodingagent/sandbox/pdk/ (Nangate45 / sky130) — without them, run with REWARD_USE_PPA=0." data-zh="每个工具遵守同一份 tool-call/return 契约，每个 episode 记录进轨迹 schema，reward 与 SFT 视图都读它。RL 按任务选 harness：注册表把每行的 agent_name 派发到白盒 loop（我们的、mimoagent）或黑盒 CLI（pi、mini-swe-agent），全部在同一个 EpisodeTrace 之后。沙盒是 HTTP 服务（/compile、/sim、/ppa），以 Docker 容器副本化，内含 Icarus、Verilator、cocotb、Yosys、OpenSTA。验证是数据漏斗与 RL rollout 共同的吞吐瓶颈，所以副本池独立于 GPU 水平扩缩。实践中会咬人的细节：HDL 源按扩展名过滤（Python testbench 混进 HDL 会让每次编译失败）、单任务 timeout 约束落后者、PPA 需要 rtlcodingagent/sandbox/pdk/ 下的 liberty（Nangate45 / sky130）——缺文件时用 REWARD_USE_PPA=0 运行。">Every tool obeys one tool-call/return contract, and every episode is recorded in a trajectory schema that the reward and the SFT views both read. RL picks the harness per task: a registry dispatches each row's agent_name to a white-box loop (ours, mimoagent) or a black-box CLI (pi, mini-swe-agent), all behind one EpisodeTrace. The sandbox is an HTTP service (/compile, /sim, /ppa) replicated as Docker containers with Icarus, Verilator, cocotb, Yosys and OpenSTA. Verification is the throughput bottleneck of both the data funnel and RL rollout, so the pool scales horizontally and independently of the GPUs. Details that bite in practice: HDL sources are filtered by extension (a Python testbench mixed into HDL fails every compile), per-task timeouts bound stragglers, and PPA needs liberty files under rtlcodingagent/sandbox/pdk/ (Nangate45 / sky130) — without them, run with REWARD_USE_PPA=0.</p>
         <div class="roles">
           <article><span data-en="HUMAN OWNS" data-zh="人负责什么">HUMAN OWNS</span><p data-en="The tool contract and trajectory schema, sandbox isolation and security, timeout budgets, and the PDK files behind PPA." data-zh="工具契约与轨迹 schema、沙盒隔离与安全、timeout 预算、以及 PPA 背后的 PDK 文件。">The tool contract and trajectory schema, sandbox isolation and security, timeout budgets, and the PDK files behind PPA.</p></article>
           <article><span data-en="AI PARTICIPATES" data-zh="AI 参与什么">AI PARTICIPATES</span><p data-en="The agent chooses tools, reads compiler and simulator diagnostics, and iterates on its own code. Its verified trajectories become training data — the harness feeds the funnel." data-zh="agent 选择工具、读编译器与仿真器诊断、迭代自己的代码。它经验证的轨迹成为训练数据——harness 反哺漏斗。">The agent chooses tools, reads compiler and simulator diagnostics, and iterates on its own code. Its verified trajectories become training data — the harness feeds the funnel.</p></article>
-          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Verification scales separately from GPUs because it is the bottleneck; deterministic diagnostics feed the reward's syntax layer; open and commercial tools share one adapter contract; sampling is decoupled from chipagent.sandbox compile/sim." data-zh="验证独立于 GPU 扩缩，因为它是瓶颈；确定性诊断喂 reward 的语法层；开源与商业工具共用一份适配器契约；sampling 与沙盒编译/仿真解耦。">Verification scales separately from GPUs because it is the bottleneck; deterministic diagnostics feed the reward's syntax layer; open and commercial tools share one adapter contract; sampling is decoupled from chipagent.sandbox compile/sim.</p></article>
+          <article><span data-en="KEY JUDGMENTS" data-zh="关键设计判断">KEY JUDGMENTS</span><p data-en="Verification scales separately from GPUs because it is the bottleneck; deterministic diagnostics feed the reward's syntax layer; open and commercial tools share one adapter contract; sampling is decoupled from rtlcodingagent.sandbox compile/sim." data-zh="验证独立于 GPU 扩缩，因为它是瓶颈；确定性诊断喂 reward 的语法层；开源与商业工具共用一份适配器契约；sampling 与沙盒编译/仿真解耦。">Verification scales separately from GPUs because it is the bottleneck; deterministic diagnostics feed the reward's syntax layer; open and commercial tools share one adapter contract; sampling is decoupled from rtlcodingagent.sandbox compile/sim.</p></article>
           <article><span data-en="EXPECTED OUTCOME" data-zh="期望结果">EXPECTED OUTCOME</span><p data-en="/healthz returns ok; /compile returns parse_ok / elab_ok diagnostics the reward reads; every episode is a replayable trace with standardized tool calls and returns." data-zh="/healthz 返回 ok；/compile 返回 reward 读取的 parse_ok / elab_ok 诊断；每个 episode 都是可重放 trace，工具调用与返回标准化。">/healthz returns ok; /compile returns parse_ok / elab_ok diagnostics the reward reads; every episode is a replayable trace with standardized tool calls and returns.</p></article>
         </div>
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/tool_call_schema.py" target="_blank" rel="noreferrer">chipagent/harness/tool_call_schema.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/tool_registry.py" target="_blank" rel="noreferrer">chipagent/harness/tool_registry.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/agent_loop.py" target="_blank" rel="noreferrer">chipagent/harness/agent_loop.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/harness_registry.py" target="_blank" rel="noreferrer">chipagent/harness/harness_registry.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/harness/pass_at_k_runner.py" target="_blank" rel="noreferrer">chipagent/harness/pass_at_k_runner.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/sandbox/server.py" target="_blank" rel="noreferrer">chipagent/sandbox/server.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/sandbox/client.py" target="_blank" rel="noreferrer">chipagent/sandbox/client.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/deploy/sandbox/compose.yml" target="_blank" rel="noreferrer">deploy/sandbox/compose.yml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/tests/test_tool_call_schema.py" target="_blank" rel="noreferrer">tests/test_tool_call_schema.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/trajectory-schema.md" target="_blank" rel="noreferrer" data-en="docs/trajectory-schema.md" data-zh="docs/trajectory-schema.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/trajectory-schema.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/trajectory-schema.zh.md">docs/trajectory-schema.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/harness/tool_call_schema.py" target="_blank" rel="noreferrer">rtlcodingagent/harness/tool_call_schema.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/harness/tool_registry.py" target="_blank" rel="noreferrer">rtlcodingagent/harness/tool_registry.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/harness/agent_loop.py" target="_blank" rel="noreferrer">rtlcodingagent/harness/agent_loop.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/harness/harness_registry.py" target="_blank" rel="noreferrer">rtlcodingagent/harness/harness_registry.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/harness/pass_at_k_runner.py" target="_blank" rel="noreferrer">rtlcodingagent/harness/pass_at_k_runner.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/sandbox/server.py" target="_blank" rel="noreferrer">rtlcodingagent/sandbox/server.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/sandbox/client.py" target="_blank" rel="noreferrer">rtlcodingagent/sandbox/client.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/deploy/sandbox/compose.yml" target="_blank" rel="noreferrer">deploy/sandbox/compose.yml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/tests/test_tool_call_schema.py" target="_blank" rel="noreferrer">tests/test_tool_call_schema.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/trajectory-schema.md" target="_blank" rel="noreferrer" data-en="docs/trajectory-schema.md" data-zh="docs/trajectory-schema.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/trajectory-schema.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/trajectory-schema.zh.md">docs/trajectory-schema.md</a>
           </div>
-          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make sandbox-build                  # chipagent/sim:0.1
+          <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make sandbox-build                  # rtlcodingagent/sim:0.1
 SANDBOX_REPLICAS=4 make sandbox-up  # host ports 8080-8083, metrics 9110-9113
 curl -s localhost:8080/healthz      # {"ok":true}
 export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost:8082,http://localhost:8083</code></pre></div>
@@ -558,7 +558,7 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost
               </tr></thead>
               <tbody>
                 <tr><td data-en="/compile always fails" data-zh="/compile 总失败">/compile always fails</td><td data-en="python TB mixed into HDL sources?" data-zh="HDL sources 混入 python TB？">python TB mixed into HDL sources?</td><td data-en="server filters HDL by extension; adapters must do the same" data-zh="server 按扩展名过滤 HDL；适配器也要同样做">server filters HDL by extension; adapters must do the same</td></tr>
-                <tr><td data-en="/ppa area = 0" data-zh="/ppa area = 0">/ppa area = 0</td><td data-en="liberty missing or synth failed" data-zh="liberty 缺失或综合失败">liberty missing or synth failed</td><td data-en="read the /ppa log; place liberty under chipagent/sandbox/pdk/" data-zh="读 /ppa log；liberty 放 chipagent/sandbox/pdk/">read the /ppa log; place liberty under chipagent/sandbox/pdk/</td></tr>
+                <tr><td data-en="/ppa area = 0" data-zh="/ppa area = 0">/ppa area = 0</td><td data-en="liberty missing or synth failed" data-zh="liberty 缺失或综合失败">liberty missing or synth failed</td><td data-en="read the /ppa log; place liberty under rtlcodingagent/sandbox/pdk/" data-zh="读 /ppa log；liberty 放 rtlcodingagent/sandbox/pdk/">read the /ppa log; place liberty under rtlcodingagent/sandbox/pdk/</td></tr>
               </tbody>
             </table>
           </div>
@@ -579,10 +579,10 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/eval/pass_at_k_reporter.py" target="_blank" rel="noreferrer">chipagent/eval/pass_at_k_reporter.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/eval/benchmark_adapters.py" target="_blank" rel="noreferrer">chipagent/eval/benchmark_adapters.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/split.py" target="_blank" rel="noreferrer">chipagent/data/split.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/eval-signoff.md" target="_blank" rel="noreferrer" data-en="docs/eval-signoff.md" data-zh="docs/eval-signoff.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/eval-signoff.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/eval-signoff.zh.md">docs/eval-signoff.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/eval/pass_at_k_reporter.py" target="_blank" rel="noreferrer">rtlcodingagent/eval/pass_at_k_reporter.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/eval/benchmark_adapters.py" target="_blank" rel="noreferrer">rtlcodingagent/eval/benchmark_adapters.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/split.py" target="_blank" rel="noreferrer">rtlcodingagent/data/split.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/eval-signoff.md" target="_blank" rel="noreferrer" data-en="docs/eval-signoff.md" data-zh="docs/eval-signoff.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/eval-signoff.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/eval-signoff.zh.md">docs/eval-signoff.md</a>
           </div>
           <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make eval   # -> artifacts/eval/latest.json, report.md; gate vs baseline.json</code></pre></div>
         </div>
@@ -602,11 +602,11 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/safety-playbook.md" target="_blank" rel="noreferrer" data-en="docs/safety-playbook.md" data-zh="docs/safety-playbook.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/safety-playbook.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/safety-playbook.zh.md">docs/safety-playbook.md</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/train/reward.py" target="_blank" rel="noreferrer">chipagent/train/reward.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/data/verify_dual_sim_equivalence.py" target="_blank" rel="noreferrer">chipagent/data/verify_dual_sim_equivalence.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/alerts.yml" target="_blank" rel="noreferrer">chipagent/telemetry/alerts.yml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" target="_blank" rel="noreferrer" data-en="docs/reward-design.md" data-zh="docs/reward-design.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/reward-design.zh.md">docs/reward-design.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/safety-playbook.md" target="_blank" rel="noreferrer" data-en="docs/safety-playbook.md" data-zh="docs/safety-playbook.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/safety-playbook.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/safety-playbook.zh.md">docs/safety-playbook.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/train/reward.py" target="_blank" rel="noreferrer">rtlcodingagent/train/reward.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/data/verify_dual_sim_equivalence.py" target="_blank" rel="noreferrer">rtlcodingagent/data/verify_dual_sim_equivalence.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/telemetry/alerts.yml" target="_blank" rel="noreferrer">rtlcodingagent/telemetry/alerts.yml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/reward-design.md" target="_blank" rel="noreferrer" data-en="docs/reward-design.md" data-zh="docs/reward-design.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/reward-design.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/reward-design.zh.md">docs/reward-design.md</a>
           </div>
           <p class="check" data-en="Disagreement alert fires: suspect testbench semantic drift or reward hacking. Quarantine the TB, re-verify dual-sim, inspect the traces — fix the data, never reward the disagreement." data-zh="分歧告警触发：怀疑 testbench 语义漂移或 reward hacking。隔离 TB、双仿真重验、查 trace——修数据，绝不奖励分歧。">Disagreement alert fires: suspect testbench semantic drift or reward hacking. Quarantine the TB, re-verify dual-sim, inspect the traces — fix the data, never reward the disagreement.</p>
         </div>
@@ -626,20 +626,20 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,http://localhost
         <div class="repo">
           <div class="repo-label" data-en="IN THE REPO" data-zh="仓库对应">IN THE REPO</div>
           <div class="repo-links">
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/opentelemetry_tracing.py" target="_blank" rel="noreferrer">chipagent/telemetry/opentelemetry_tracing.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/alerts.yml" target="_blank" rel="noreferrer">chipagent/telemetry/alerts.yml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/prometheus.yml" target="_blank" rel="noreferrer">chipagent/telemetry/prometheus.yml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/collector.yaml" target="_blank" rel="noreferrer">chipagent/telemetry/collector.yaml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/telemetry/compose.yml" target="_blank" rel="noreferrer">chipagent/telemetry/compose.yml</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/chipagent/dashboard/app.py" target="_blank" rel="noreferrer">chipagent/dashboard/app.py</a>
-            <a href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/ops-runbook.md" target="_blank" rel="noreferrer" data-en="docs/ops-runbook.md" data-zh="docs/ops-runbook.zh.md" data-en-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/ops-runbook.md" data-zh-href="https://github.com/jerrylitech/ChipAgent/blob/main/docs/ops-runbook.zh.md">docs/ops-runbook.md</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/telemetry/opentelemetry_tracing.py" target="_blank" rel="noreferrer">rtlcodingagent/telemetry/opentelemetry_tracing.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/telemetry/alerts.yml" target="_blank" rel="noreferrer">rtlcodingagent/telemetry/alerts.yml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/telemetry/prometheus.yml" target="_blank" rel="noreferrer">rtlcodingagent/telemetry/prometheus.yml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/telemetry/collector.yaml" target="_blank" rel="noreferrer">rtlcodingagent/telemetry/collector.yaml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/telemetry/compose.yml" target="_blank" rel="noreferrer">rtlcodingagent/telemetry/compose.yml</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/rtlcodingagent/dashboard/app.py" target="_blank" rel="noreferrer">rtlcodingagent/dashboard/app.py</a>
+            <a href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/ops-runbook.md" target="_blank" rel="noreferrer" data-en="docs/ops-runbook.md" data-zh="docs/ops-runbook.zh.md" data-en-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/ops-runbook.md" data-zh-href="https://github.com/jerrylitech/RTLCodingAgent/blob/main/docs/ops-runbook.zh.md">docs/ops-runbook.md</a>
           </div>
           <div class="codeblock"><button class="copy" type="button">copy</button><pre><code>make telemetry-up
 # collector :4318  Prometheus :9090  pushgateway :9091  Grafana :3000 (admin/admin)
 curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[].health'
 make dashboard   # funnel / eval leaderboard / bad cases
 make opd-audit   # periodic teacher-student KL check</code></pre></div>
-          <p class="check" data-en="Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (chipagent/telemetry/alerts.yml)." data-zh="检查：Grafana dashboard 'chipagent' 可打开；告警覆盖 sim p95、超时率、双仿真分歧、rollout 吞吐（chipagent/telemetry/alerts.yml）。">Check: Grafana dashboard 'chipagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (chipagent/telemetry/alerts.yml).</p>
+          <p class="check" data-en="Check: Grafana dashboard 'rtlcodingagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (rtlcodingagent/telemetry/alerts.yml)." data-zh="检查：Grafana dashboard 'rtlcodingagent' 可打开；告警覆盖 sim p95、超时率、双仿真分歧、rollout 吞吐（rtlcodingagent/telemetry/alerts.yml）。">Check: Grafana dashboard 'rtlcodingagent' loads; alerts cover sim p95, timeout rate, dual-sim disagreement and rollout throughput (rtlcodingagent/telemetry/alerts.yml).</p>
           <ul class="checklist">
             <li data-en="Liberty files present; /ppa smoke-tested on one known-good design." data-zh="liberty 文件就位；在一个已知正确设计上 smoke 过 /ppa。">Liberty files present; /ppa smoke-tested on one known-good design.</li>
             <li data-en="artifacts/ on shared storage; checkpoint dirs writable by all ranks." data-zh="artifacts/ 在共享存储；checkpoint 目录对所有 rank 可写。">artifacts/ on shared storage; checkpoint dirs writable by all ranks.</li>
@@ -744,14 +744,14 @@ make opd-audit   # periodic teacher-student KL check</code></pre></div>
         localizedLinks.forEach((node) => { node.href = language === "zh" ? node.dataset.zhHref : node.dataset.enHref; });
         languageButton.querySelector('[data-language-current="en"]').classList.toggle("is-current", language === "en");
         languageButton.querySelector('[data-language-current="zh"]').classList.toggle("is-current", language === "zh");
-        try { localStorage.setItem("ChipAgent-language", language); } catch {}
+        try { localStorage.setItem("RTL Coding Agent-language", language); } catch {}
       }
       languageButton.addEventListener("click", () => { language = language === "en" ? "zh" : "en"; applyLanguage(); });
       themeButton.addEventListener("click", () => {
         const next = root.dataset.theme === "dark" ? "light" : "dark";
         root.dataset.theme = next;
         themeButton.setAttribute("aria-pressed", String(next === "dark"));
-        try { localStorage.setItem("ChipAgent-theme", next); } catch {}
+        try { localStorage.setItem("RTL Coding Agent-theme", next); } catch {}
       });
       applyLanguage();
       streamHero();
