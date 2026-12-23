@@ -20,6 +20,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Project renamed to **RTL Coding Agent** (repository `jerrylitech/RTLCodingAgent`,
   Python package `chipagent` -> `rtlcodingagent`); positioned as a Coding Agent
   subproject (base class: [jerrylitech/CodingAgent](https://github.com/jerrylitech/CodingAgent)).
+- Documentation restyled to plain engineer prose: aphorism headers and metaphors
+  removed. Site pages reorganized per stage into five parts (challenges and pain
+  points, key design judgments, human / AI split, expected outcomes and acceptance
+  criteria, docs and code); ASCII diagrams in `docs/architecture` and
+  `docs/distributed` replaced with mermaid, the site cluster diagram with SVG.
 
 ## [0.1.0] - 2026-12-22
 

@@ -2,30 +2,28 @@
 
 所有重负载阶段都跑在集群上：**数据用 Ray Data，训练用 verl（Ray + FSDP / Megatron），
 推理用 vLLM（TP / PP / DP / EP），验证用沙盒副本池**。单机脚本保留为 smoke profile，
-分布式路径才是生产路径。
+分布式路径用于生产运行。
 
 ## 拓扑
 
-```
-                        +--------------------------------------+
-                        | Ray 集群（KubeRay 或裸机）            |
-                        |  head（GCS、dashboard、job driver）   |
-                        |  cpu workers：Ray Data 数据漏斗       |
-                        |  gpu workers：verl actor/ref/rollout  |
-                        +------------------+-------------------+
-                                           |
-   +-------------------+     HTTP 扇出     |  权重同步（verl 原生）
-   | 沙盒池            |<------------------+------------------>+------------------+
-   | N x rtlcodingagent/sim |                   |                   | vLLM 学生        |
-   | Icarus/Verilator  |                   |                   | TP/PP/DP + EP    |
-   | cocotb/Yosys/STA  |                   |                   | 多节点用 ray     |
-   +-------------------+                   |                   | backend          |
-                                           |                   +------------------+
-   +-------------------+                   |
-   | vLLM 教师         |<-- OPD logprobs --+
-   | (OPD_TEACHER_*)   |
-   +-------------------+
-   遥测：OTel collector -> Prometheus/Grafana；trace -> Parquet；pushgateway（train）
+```mermaid
+flowchart TB
+    subgraph ray["Ray 集群（KubeRay 或裸机）"]
+        head["head（GCS、dashboard、job driver）"]
+        cpu["cpu workers：Ray Data 数据漏斗"]
+        gpu["gpu workers：verl actor/ref/rollout"]
+    end
+    sandbox["沙盒池<br/>N x rtlcodingagent/sim<br/>Icarus/Verilator<br/>cocotb/Yosys/STA"]
+    student["vLLM 学生<br/>TP/PP/DP + EP<br/>多节点用 ray backend"]
+    teacher["vLLM 教师 :8001<br/>(OPD_TEACHER_*)"]
+    ray -->|"HTTP 扇出"| sandbox
+    ray -->|"权重同步（verl 原生）"| student
+    ray -->|"OPD logprobs"| teacher
+    subgraph telemetry["遥测"]
+        otel["OTel collector"] --> promgraf["Prometheus/Grafana"]
+        traces["trace"] --> parquet["Parquet"]
+        pgw["pushgateway（train）"]
+    end
 ```
 
 | 阶段 | 框架 | 并行轴 | 配置位置 |
@@ -77,7 +75,7 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,...,http://local
   `R` 副本 x 每副本 `C` 在途请求，吞吐 ≈ `R*C/t` 样本/秒。例：`t=30s`、`R=4`、`C=4` →
   0.53 样本/秒 → 1e5 样本约 52 小时；`R=16` → 约 13 小时。先扩副本，再扩 Ray worker。
 - **RL 单步**：batch 64 prompt x G=8 = 512 条轨迹；每条以双仿真（开 PPA 则加综合/STA）收尾。
-  通常决定 step 时间的是沙盒池而非 GPU；把 `R*C` 配到验证能在 rollout 窗口内完成，否则
+  step 时间通常由沙盒池决定，而不是 GPU；把 `R*C` 配到验证能在 rollout 窗口内完成，否则
   异步 DAPO 的 staleness 会增长。
 - **GPU 线**：Flash 2 节点 x 8 H100（FSDP + rollout TP2/EP）；Pro 8 节点 x 8 H100
   （Megatron TP4 x PP2 x EP8）。教师：独立 8-16 H100 vLLM endpoint 或 API。
@@ -113,9 +111,9 @@ verl / vLLM 的精确并行键在 kickoff 时按安装版本钉死（与 `rtlcod
 
 - **规模化异步 RL**：每 step 1,568 条样本、2.7–3.7B tokens，上下文至 1M；控制面/数据面
   解耦，多框架 rollout。我们的 Ray + verl + vLLM 划分在小几个数量级的规模上镜像同一解耦
-  （rollout 池 vs trainer vs sandbox 池）；上面的规模表是我们的预算，不是他们的。
+  （rollout 池 vs trainer vs sandbox 池）；上面的规模表是我们的预算，不反映对方的规模。
 - **统一轨迹表示**：跨 rollout 框架单一 schema。我们的 rollout 记录无论由哪个仿真器或
-  教师产生都携带相同字段，这正是漏斗计数与坏例挖掘可比较的前提。
+  教师产生都携带相同字段，因此漏斗计数与坏例挖掘可以直接比较。
 - **训推一致性**：报告把 rollout 与 trainer 之间的 logprob 漂移当作一等故障模式。我们的
   对应物是 OPD 审计（`make opd-audit`）加 kickoff 版本钉死。
 

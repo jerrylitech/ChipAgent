@@ -25,7 +25,7 @@ contracts the first runs must report against, not results already achieved.
   thousands scale with heavy stylistic overlap; module families cluster
   (arithmetic, FSM, bus, memory) and benchmark suites double as eval — any
   leak inflates pass@k and silently kills the model's real value.
-- **Labels cost compute, not money.** Correctness needs simulation; PPA needs
+- **Labeling costs compute.** Correctness needs simulation; PPA needs
   synthesis + STA; equivalence needs a second simulator. A "cheap" gold sample
   is either unverified or a lie.
 - **Alignment is fiddly.** Spec paragraphs, RTL ports and testbench signals
@@ -46,7 +46,7 @@ contracts the first runs must report against, not results already achieved.
 - **Seven funnel stages with counters**: `ingest -> normalize -> deduplicate
   -> annotate -> align_ports -> verify_dual_sim_equivalence -> split`, with
   `funnel_counters.py` making every published rate recomputable.
-- **Dual-sim equivalence is a data gate, not just a reward.** A sample enters
+- **Dual-sim equivalence is a data gate.** A sample enters
   gold only when two independent simulators agree (`verify_dual_sim_equivalence.py`);
   disagreement quarantines the sample and increments a `DISAGREE` counter.
 - **Teacher-generated annotations are proposals.** `annotate.py` lets a
@@ -86,7 +86,7 @@ contracts the first runs must report against, not results already achieved.
 `build_rejection_sampling_data.py`, `build_rl_task_pool.py`,
 `funnel_counters.py`, `sources.yaml`).
 
-## 02 / MODEL - HDL semantics, not just code fluency
+## 02 / MODEL - HDL semantics
 
 ### Challenges and pain points
 
@@ -96,7 +96,7 @@ contracts the first runs must report against, not results already achieved.
   is worse than a clumsy right one because it compiles.
 - **Thinking on/off is a real trade.** Multi-step verification reasoning
   benefits from a thinking mode; latency and trace readability suffer. The
-  switch must be an ablation dimension, not a vibe.
+  switch must be an ablation dimension.
 - **On-policy distillation can inherit the teacher's sins.** Teacher traces
   that pass one simulator but fail the other must never be distilled;
   otherwise the student learns the disagreement.
@@ -106,9 +106,9 @@ contracts the first runs must report against, not results already achieved.
 - **Pinned open bases with ablation switches** (MiMo-V2.6-Flash / Pro
   strategy in `docs/model-selection.md`): name, revision and license recorded;
   thinking-mode and scale are first-class ablation axes.
-- **OPD is a ladder rung with gates**, not a shortcut: `on_policy_distillation.py`
+- **OPD is a gated ladder rung**: `on_policy_distillation.py`
   distills only verified traces; KL math unit-tested.
-- **Tool contracts, not free text.** All model outputs that reach EDA tools go
+- **Tool input goes through contracts.** All model outputs that reach EDA tools go
   through `tool_call_schema.py` (`ToolCall` / `ToolReturn` / `EpisodeTrace`);
   a model never speaks directly to a shell.
 
@@ -155,7 +155,7 @@ contracts the first runs must report against, not results already achieved.
   function (dual-sim mean, disagreement -> 0) -> PPA (Yosys / OpenSTA,
   target-relative, gated behind function pass, cached). Layered score
   `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`, weights via `REWARD_W_*`.
-- **Disagreement is a safety tripwire, not an edge case**: dual-sim
+- **Disagreement is a safety tripwire**: dual-sim
   disagreement zeroes the function score and increments `DISAGREE`
   (`rtlcodingagent/train/reward.py`); the disagreement rate is watched as a
   reward-hacking alarm (< 1% target).
@@ -191,7 +191,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 
 ### Challenges and pain points
 
-- **Tool latency, not token latency, dominates.** Compile / sim / PPA runs eat
+- **Tool latency dominates.** Compile / sim / PPA runs eat
   the wall clock; an agent rollout is only as fast as its slowest sandbox
   call, and timeouts masquerade as model failures.
 - **Cluster and license reality.** Rollouts need a compute cluster; commercial
@@ -244,7 +244,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
   is wrong — must become explicit task definitions: one input, one output,
   one correctness criterion per task, selected for being high-frequency,
   high-valuable and verifiable.
-- **Context is versioned state, not a prompt.** Spec, design stage, data
+- **Context is versioned state.** Spec, design stage, data
   versions, flow dependencies and historical issues change over a project;
   a context architecture (ontology / context-pack / skill-registry /
   tool-contract) must track them or the agent reasons over stale truth.
@@ -267,7 +267,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 - **IC Task definition is the unit of everything**: every task in
   `docs/ic-task-taxonomy.md` carries explicit input / output / correctness
   criterion across the DE / DV / DFT / SYN / STA / PD / K-library / IP
-  directions, each with a readiness state and honest gaps.
+  directions, each with a readiness state and known gaps.
 - **Context / Ontology / Skill / Tool four layers**
   (`docs/context-ontology.md`): ontology for project entities (spec, design
   stage, data versions, flow deps, historical issues), context-packs for
@@ -276,7 +276,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 - **Multi-harness registry**: `harness_registry.py` runs the same contract
   under several agent loops; `pass_at_k_runner.py` treats the harness as a
   measurable component.
-- **Platform integration is wiring, not magic** — the IC agent product sits
+- **Platform integration is wiring.** The IC agent product sits
   on top of ordinary engineering systems:
 
 | Platform | Where it is wired |
@@ -313,7 +313,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 `rtlcodingagent/harness/` (agent_loop, harness_registry, tool_call_schema,
 tool_registry, pass_at_k_runner).
 
-## 06 / EVAL - correctness has layers
+## 06 / EVAL - correctness at multiple layers
 
 ### Challenges and pain points
 
@@ -323,12 +323,12 @@ tool_registry, pass_at_k_runner).
 - **PPA is node-relative.** Absolute area / frequency numbers are
   meaningless across targets; only target-relative scoring with caching is
   comparable — and cache invalidation bugs look like model regressions.
-- **Coverage is a quality standard, not a vanity metric.** Line / toggle /
+- **Coverage is a quality standard.** Line / toggle /
   functional-bin coverage of the verification collateral is what a signoff
   engineer reads first; an agent that ships untested RTL is worse than one
   that refuses.
 - **Signoff has no public oracle.** True signoff needs commercial flows and a
-  real PDK; a proxy (lint-clean + STA setup/hold >= 0) is honest only if it
+  real PDK; a proxy (lint-clean + STA setup/hold >= 0) is valid only if it
   is labelled a proxy.
 
 ### Key design judgments
@@ -342,7 +342,7 @@ tool_registry, pass_at_k_runner).
   setup/hold >= 0) in `docs/eval-signoff.md`.
 - **Failure attribution ships with the numbers**: `pass_at_k_reporter.py`
   attributes failures (syntax / function / PPA / timeout) so the flywheel
-  mines from structure, not vibes.
+  mines from structure.
 - **`gate()` is the release contract**: non-regression vs recorded baselines
   blocks promotion; the report format is pinned so numbers recomputed on any
   CPU match.
@@ -388,7 +388,7 @@ pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
   the release path, not in a wiki page.
 - **Disagreement cap as a standing watchdog** (target < 1%): a rising rate
   alarms ops before it poisons rewards.
-- **License orchestration is a contract, not automation**: admitted sources
+- **License orchestration is a contract**: admitted sources
   and models are recorded with terms; what cannot be recorded does not enter.
 
 ### Human / AI split
@@ -409,14 +409,14 @@ pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
 `docs/safety-playbook.md`; `rtlcodingagent/train/reward.py`,
 `rtlcodingagent/data/sources.yaml`, `rtlcodingagent/dashboard/app.py`.
 
-## 08 / OPS - the loop that keeps the factory honest
+## 08 / OPS - flywheel operations
 
 ### Challenges and pain points
 
 - **Bad cases are the asset.** A mining loop (traces -> Parquet SQL -> kanban
   -> task pool) is the difference between a benchmark-chasing demo and a
   factory; if nobody works the kanban, the loop is decoration.
-- **Tails, not means.** Sandbox timeouts, cluster saturation and license
+- **SLOs watch tail latency.** Sandbox timeouts, cluster saturation and license
   queues show up as p99 pain; SLOs must cover the tool wall-clock, not just
   tokens.
 - **Reproducibility is an ops feature.** Release-tag pinning of Git state and
@@ -451,7 +451,7 @@ pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
 `docs/ops-runbook.md`, `docs/tutorial.md`; `rtlcodingagent/telemetry/`,
 `rtlcodingagent/dashboard/app.py`, `deploy/`.
 
-## Honest gaps
+## Known gaps
 
 - The funnel and reward system are specified and unit-tested on CPU; corpus-
   scale runs and real cluster rollouts have not happened — every threshold
@@ -461,6 +461,6 @@ pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
   rows in the task taxonomy, not claims.
 - Log analysis / auto-debug exists as structured failure attribution and
   bad-case mining; there is no dedicated auto-debug agent module yet.
-- License orchestration is a recorded contract, not an automated checkout
+- License orchestration is a recorded contract with no automated checkout
   system; data-to-model attribution rests on same-data ablations, not causal
   proofs.

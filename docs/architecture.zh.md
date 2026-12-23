@@ -2,29 +2,18 @@
 
 # 架构
 
-```
-                 +----------------+        +-------------------+
-  spec pool ---> | rollout worker | -----> | harness (Python)  |
-                 | vLLM, OpenAI   |        | tool-call schema  |
-                 +----------------+        | agent loop        |
-                        ^                  +---------+---------+
-                        |                            | 标准化工具返回
-                        |                            v
-                 +------+-------+        +-------------------+
-                 | verl trainer | <----- | sandbox service   |
-                 | FSDP GRPO/   | reward | Docker: Icarus,   |
-                 | DAPO,SFT,OPD |        | Verilator, cocotb,|
-                 +--------------+        | Yosys, OpenSTA    |
-                        |                +---------+---------+
-                        |                          | spans/metrics/logs
-                        v                          v
-                 checkpoint registry        OpenTelemetry collector
-                        |                          |
-                        v                          v
-                 eval runner + gate        Prometheus / Grafana / trace store
-                                                   |
-                                                   v
-                                           dashboard (看板) + bad-case 挖掘
+```mermaid
+flowchart TB
+    spec["spec pool"] --> rollout["rollout worker<br/>vLLM, OpenAI"]
+    rollout --> harness["harness (Python)<br/>tool-call schema<br/>agent loop"]
+    harness -->|"标准化工具返回"| sandbox["sandbox service<br/>Docker: Icarus,<br/>Verilator, cocotb,<br/>Yosys, OpenSTA"]
+    sandbox -->|"reward"| trainer["verl trainer<br/>FSDP GRPO/<br/>DAPO,SFT,OPD"]
+    trainer --> rollout
+    trainer --> ckptreg["checkpoint registry"]
+    ckptreg --> gate["eval runner + gate"]
+    sandbox -->|"spans/metrics/logs"| otel["OpenTelemetry collector"]
+    otel --> obs["Prometheus / Grafana / trace store"]
+    obs --> dash["dashboard (看板) + bad-case 挖掘"]
 ```
 
 ## 解耦
@@ -37,7 +26,7 @@
 - harness 层是注册表（`rtlcodingagent/harness/harness_registry.py`）：白盒 loop（我们自己的、
   mimoagent）与黑盒编码 CLI（pi、mini-swe-agent）是同一个 `EpisodeTrace`、同一份
   tool-call/return 契约（`rtlcodingagent/harness/tool_call_schema.py`）后面的可互换适配器，
-  RL 跨 harness 训练，没有任何单一 loop 是不可替代的。
+  RL 跨 harness 训练，任何一个 loop 都可以替换。
 - OPD 增加第二个 vLLM endpoint 服务教师（`OPD_TEACHER_BASE_URL`）：学生 on-policy rollout，
   教师为学生 token 打分，稠密反向 KL reward 与递进结果 reward 合成
   （`docs/training-objectives.zh.md`）。

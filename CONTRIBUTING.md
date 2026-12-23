@@ -27,7 +27,7 @@ production kickoff, never in CI.
   (Chinese), cross-linked at the top. Change both in the same commit.
 - **Quality gates.** `ruff check`, `ruff format --check`, `mypy` and `pytest` must
   pass; CI enforces all four. Run `make format typecheck` before pushing.
-- **Honest gaps.** Unmeasured numbers are labelled estimates; plan artifacts are
+- **Known gaps.** Unmeasured numbers are labelled estimates; plan artifacts are
   labelled plan-only. Do not present a plan as a measurement.
 
 ## Commits and pull requests

@@ -80,7 +80,7 @@ Wherever the MiMo team publishes a component for this stage, RTL Coding Agent us
 | RL task / environment contract | MiMo-V2.6-RL-oss | [HF dataset](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) |
 | environment images | `xiaomimimo/mimo-v2.6-rl-oss` | [Docker Hub](https://hub.docker.com/r/xiaomimimo/mimo-v2.6-rl-oss) |
 
-Honest boundary: MiMo-V2.6-RL-oss has no RTL tasks — we borrow its row schema, per-instance
+Scope boundary: MiMo-V2.6-RL-oss has no RTL tasks — we borrow its row schema, per-instance
 Docker contract and verifier discipline, not its data, and our RTL images carry their own
 preprocessing. Keep `anti_hack_cleanup: true` as in the provided configs (dataset update
 2026-10-19): the released images ship with anti-hack preprocessing applied, and our funnel +

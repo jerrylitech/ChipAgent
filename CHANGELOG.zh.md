@@ -18,6 +18,10 @@
 - 项目更名为 **RTL Coding Agent**（仓库 `jerrylitech/RTLCodingAgent`，Python 包
   `chipagent` -> `rtlcodingagent`）；定位为 Coding Agent 的派生子项目（基类：
   [jerrylitech/CodingAgent](https://github.com/jerrylitech/CodingAgent)）。
+- 文档改为平实的工程师文风：去掉格言式标题与比喻。站点页逐阶段改为五段
+  组织（项目难点与麻烦点、关键设计判断、人与AI分工、期望结果与验收条件、
+  相关文档与代码）；`docs/architecture` 与 `docs/distributed` 的字符画改为
+  mermaid，站点集群图改为 SVG。
 
 ## [0.1.0] - 2026-12-22
 

@@ -50,7 +50,7 @@ skill 像代码一样版本化；skill 变更须重跑 eval gate 方可晋升。
 摘要）。tool 反馈是轨迹的一段，不是日志 blob，这正是过程奖励与信用分配可行的前提
 （`docs/reward-design.zh.md`）。
 
-## 诚实的缺口
+## 已知缺口
 
 从真实项目跟踪器摄入本体是契约而非已交付连接器；仓库交付 schema 与 packer/检索契约，
 packer 模块、检索排序与跟踪器 webhook 为路线图项，以 harness issue 跟踪。

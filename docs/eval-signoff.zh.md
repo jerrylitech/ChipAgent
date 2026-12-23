@@ -33,7 +33,7 @@
 
 通过代理门的 checkpoint **仅在开源流程内**可晋升；model card 写明实际跑了哪些检查。
 
-## 适配器插槽，诚实留空
+## 适配器插槽（暂空）
 
 tool 契约预留 `drc`、`lvs`、`atpg`、`spice` 插槽，带类型化契约与 adapter-missing 反馈
 （`docs/context-ontology.zh.md`）；`rtlcodingagent/sandbox/server.py` 今天只实现开源 sim/syn/sta 路径。

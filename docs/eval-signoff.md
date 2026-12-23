@@ -35,7 +35,7 @@ pretend otherwise. The open-flow proxy gate is:
 A checkpoint that passes the proxy is promotable **within the open flow only**; the model
 card states exactly which checks ran.
 
-## Adapter slots, honestly empty
+## Adapter slots, currently empty
 
 The tool contract reserves `drc`, `lvs`, `atpg`, `spice` slots with typed contracts and
 adapter-missing feedback (`docs/context-ontology.md`); `rtlcodingagent/sandbox/server.py` implements only

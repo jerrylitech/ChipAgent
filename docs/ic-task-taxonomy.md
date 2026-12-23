@@ -23,7 +23,7 @@ sandbox (`docs/eval-signoff.md`).
 
 Status: `live` = runnable in the open sandbox today; `ready` = contract defined, sandbox
 adapter exists but task not yet in the RL pool; `roadmap` = needs a commercial or missing
-open adapter, honestly not implemented.
+open adapter, marked not implemented.
 
 | Direction | Task | Input → output | Correctness criterion | Status |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ open adapter, honestly not implemented.
 | K库 | char-lib | cell netlists → liberty | lib timing vs SPICE correlation within tol | roadmap |
 | IP | ip-integ | IP spec → wrapper + tests | interface protocol checks pass | ready |
 
-## Honest gaps
+## Known gaps
 
 - DFT/PD/K库 need ATPG, place-route and SPICE characterization adapters; the tool contract
   reserves adapter slots but the sandbox ships none of them. Their criteria are written now

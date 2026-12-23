@@ -65,7 +65,7 @@ reward 均值/方差。
 
 - 旋钮：`REWARD_W_SYN`、`REWARD_W_FUN`、`REWARD_W_PPA`、`REWARD_USE_PPA`。稀疏二值门控基线
   保留为消融行（`docs/training-objectives.zh.md`），不再是一种模式。
-- 诚实的缺口：`1/(1+errors)` shaping 与默认 PPA 目标（1000 um2、10 mW）是启发式。正式 RL
+- 已知缺口：`1/(1+errors)` shaping 与默认 PPA 目标（1000 um2、10 mW）是启发式。正式 RL
   前在 val split 上标定：reward 必须与 pass@k、PPA 质量单调同序；调整权重/目标直到满足。
 - 与 OPD 的交互：稠密教师 KL 加成在 `parse`、`elab`、`compile`、`disagree` 阶段被阻断，
   蒸馏绝不为畸形或 hacking 轨迹付费。

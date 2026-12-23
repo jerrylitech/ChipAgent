@@ -71,7 +71,7 @@ the stage label. The kanban bad-case tab clusters everything with
 
 - Knobs: `REWARD_W_SYN`, `REWARD_W_FUN`, `REWARD_W_PPA`, `REWARD_USE_PPA`. The sparse
   binary-gate baseline remains an ablation row (`docs/training-objectives.md`), not a mode.
-- Honest gaps: the `1/(1+errors)` shaping and the default PPA targets (1000 um2, 10 mW) are
+- Known gaps: the `1/(1+errors)` shaping and the default PPA targets (1000 um2, 10 mW) are
   heuristics. Before production RL, calibrate on the val split: reward must rank-order
   pass@k and PPA quality monotonically; adjust weights/targets until it does.
 - OPD interaction: the dense teacher-KL bonus is blocked on `parse`, `elab`, `compile` and

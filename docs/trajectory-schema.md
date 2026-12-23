@@ -1,6 +1,6 @@
 # Trajectory schema
 
-A reward is only as honest as the record behind it. Every rollout writes one trajectory
+Reward quality depends on the record behind it. Every rollout writes one trajectory
 with six linked segments, so "task — context — agent action — tool feedback — engineer
 correction — engineering outcome" stays joinable forever.
 
@@ -39,7 +39,7 @@ bad-case tab clusters on `(gate, coverage_delta, correction_type)`. A trajectory
 engineer correction but a passing gate is a *silent failure* cluster — the most important
 one to mine, because the reward alone would have called it success.
 
-## Honest gaps
+## Known gaps
 
 Correction capture is a harness CLI contract (`accept-correction` on `rtlcodingagent/harness/pass_at_k_runner.py`);
 the hook lands with the runner revision. Until then corrections enter through the kanban

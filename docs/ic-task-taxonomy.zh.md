@@ -34,7 +34,7 @@
 | K库 | char-lib | cell netlist → liberty | lib 时序与 SPICE 相关性在容差内 | roadmap |
 | IP | ip-integ | IP spec → wrapper + 测试 | 接口协议检查通过 | ready |
 
-## 诚实的缺口
+## 已知缺口
 
 - DFT/PD/K库 需要 ATPG、布局布线与 SPICE 特征化适配器；tool 契约预留适配器插槽但沙箱
   一个都不附带。标准先写出来，契约在花算力之前就可评审。

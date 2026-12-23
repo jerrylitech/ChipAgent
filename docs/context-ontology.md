@@ -55,7 +55,7 @@ artifact hashes, coverage/STA summaries). Tool feedback is a trajectory segment,
 blob, which is what makes process rewards and credit assignment possible
 (`docs/reward-design.md`).
 
-## Honest gaps
+## Known gaps
 
 Ontology ingestion from real project trackers is a contract, not a shipped connector; the
 repo ships the schema and the packer/retrieval contracts, while the packer module, the

@@ -20,7 +20,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 - **公开语料小而窄。** 公开 RTL 数据集是百到千量级、风格高度重叠；模块
   族扎堆（算术、FSM、总线、存储），基准套件还兼着评测——任何泄漏都会
   虚高 pass@k 并悄悄杀死模型的真正价值。
-- **标签花的是算力，不是钱。** 正确性要仿真；PPA 要综合 + STA；等价性
+- **标注消耗算力预算。** 正确性要仿真；PPA 要综合 + STA；等价性
   要第二个仿真器。一个「便宜」的 gold 样本要么没验证，要么是假的。
 - **对齐很磨人。** 规格段落、RTL 端口与 testbench 信号必须在名字、位宽、
   语义上一致；一条错误的 port_meta 会同时毒化 SFT 演示与 RL 可验证奖励。
@@ -35,7 +35,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 - **七段漏斗带计数**：`ingest -> normalize -> deduplicate -> annotate ->
   align_ports -> verify_dual_sim_equivalence -> split`，`funnel_counters.py`
   让每个公布比率都可复算。
-- **双仿真等价是数据门，不只是奖励。** 样本只有在两个独立仿真器一致时
+- **双仿真等价是数据门。** 样本只有在两个独立仿真器一致时
   才进 gold（`verify_dual_sim_equivalence.py`）；不一致就隔离并累加
   `DISAGREE` 计数。
 - **教师生成的标注只是提案。** `annotate.py` 让教师 LLM 起草规格与
@@ -70,7 +70,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 `build_rejection_sampling_data.py`、`build_rl_task_pool.py`、
 `funnel_counters.py`、`sources.yaml`）。
 
-## 02 / MODEL - HDL 语义，不只是代码流利
+## 02 / MODEL - HDL 语义
 
 ### 项目难点与麻烦点
 
@@ -87,9 +87,9 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 - **钉死的开放基座加消融开关**（`docs/model-selection.zh.md` 的
   MiMo-V2.6-Flash / Pro 策略）：名字、版本、许可证记录在案；thinking 模式
   与规模是一等消融轴。
-- **OPD 是带门的阶梯一级**，不是捷径：`on_policy_distillation.py` 只蒸馏
+- **OPD 是带门的阶梯一级：**`on_policy_distillation.py` 只蒸馏
   已验证轨迹；KL 数学有单元测试。
-- **工具契约，不是自由文本。** 所有进 EDA 工具的模型输出都过
+- **工具输入走契约。** 所有进 EDA 工具的模型输出都过
   `tool_call_schema.py`（`ToolCall` / `ToolReturn` / `EpisodeTrace`）；
   模型永远不直接跟 shell 说话。
 
@@ -129,7 +129,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
   均值，分歧 -> 0）-> PPA（Yosys / OpenSTA，相对目标，门在功能通过之后，
   带缓存）。分层得分 `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`，权重走
   `REWARD_W_*`。
-- **分歧是安全绊线，不是边角**：双仿真分歧把功能分清零并累加 `DISAGREE`
+- **分歧是安全绊线：**双仿真分歧把功能分清零并累加 `DISAGREE`
   （`rtlcodingagent/train/reward.py`）；分歧率作为奖励作弊警报被监控
   （目标 < 1%）。
 - **训练阶梯**：SFT -> RFT（拒绝采样）-> OPD -> RLVR（GRPO / DAPO 配置），
@@ -160,7 +160,7 @@ grpo / grpo_pro / dapo）、`rtlcodingagent/eval/pass_at_k_reporter.py`。
 
 ### 项目难点与麻烦点
 
-- **工具延迟，不是 token 延迟，占主导。** 编译 / 仿真 / PPA 吃掉墙钟时间；
+- **工具延迟占主导。** 编译 / 仿真 / PPA 吃掉墙钟时间；
   rollout 的速度取决于最慢的沙盒调用，而超时会伪装成模型失败。
 - **集群与 License 的现实。** rollout 需要算力集群；商业 EDA License（若有）
   会把集群能并行的事串行化；开放流程（Icarus / Verilator / Yosys /
@@ -203,7 +203,7 @@ Dockerfile / `Makefile.cocotb` / `pdk/`）、`rtlcodingagent/serve/`、`deploy/r
 - **默会知识是瓶颈。** DE / DV 工程师「就是知道」的东西——哪些检查重要、
   规格意味着什么、TB 挂了何时该怪 DUT——必须变成显式任务定义：每个任务
   一个输入、一个输出、一个正确性标准，并按高频、高价值、可验证来挑选。
-- **上下文是带版本的状态，不是提示词。** 规格、设计阶段、数据版本、流程
+- **上下文是带版本的状态。** 规格、设计阶段、数据版本、流程
   依赖、历史问题随项目变化；必须有上下文架构（ontology / context-pack /
   skill-registry / tool-contract）追踪它们，否则 Agent 在过期真值上推理。
 - **轨迹链必须是同一份契约。** 任务 — 上下文 — Agent 操作 — 工具反馈 —
@@ -221,14 +221,14 @@ Dockerfile / `Makefile.cocotb` / `pdk/`）、`rtlcodingagent/serve/`、`deploy/r
   一等段——跨团队知识进数据，不进聊天记录。
 - **IC Task 定义是万物的单位**：`docs/ic-task-taxonomy.zh.md` 里每个任务
   跨 DE / DV / DFT / SYN / STA / PD / K库 / IP 方向都带显式输入 / 输出 /
-  正确性标准，各有就绪状态与诚实缺口。
+  正确性标准，各有就绪状态与已知缺口。
 - **Context / Ontology / Skill / Tool 四层**（`docs/context-ontology.zh.md`）：
   ontology 管项目实体（规格、设计阶段、数据版本、流程依赖、历史问题），
   context-pack 管检索，skill-registry 管可复用流程，tool-contract 管每个
   可调用项。
 - **多 harness 注册表**：`harness_registry.py` 在多个 Agent 循环下跑同一
   契约；`pass_at_k_runner.py` 把 harness 当可测组件对待。
-- **平台集成是接线，不是魔法**——IC Agent 产品坐在普通工程系统之上：
+- **平台集成是接线工作。** IC Agent 产品坐在普通工程系统之上：
 
 | 平台 | 接线位置 |
 |---|---|
@@ -261,7 +261,7 @@ Dockerfile / `Makefile.cocotb` / `pdk/`）、`rtlcodingagent/serve/`、`deploy/r
 `rtlcodingagent/harness/`（agent_loop、harness_registry、tool_call_schema、
 tool_registry、pass_at_k_runner）。
 
-## 06 / EVAL - 正确性是分层的
+## 06 / EVAL - 多层正确性
 
 ### 项目难点与麻烦点
 
@@ -269,11 +269,11 @@ tool_registry、pass_at_k_runner）。
   你真正要看的失败模式；光看 pass@k 会饱和、会泄漏。
 - **PPA 是相对工艺节点的。** 绝对面积 / 频率数字跨目标毫无意义；只有带
   缓存的相对目标打分才可比——而缓存失效 bug 看起来就像模型回归。
-- **覆盖率是质量标准，不是虚荣指标。** 验证资产的行覆盖 / 翻转覆盖 /
+- **覆盖率是质量标准。** 验证资产的行覆盖 / 翻转覆盖 /
   功能 bin 覆盖是 signoff 工程师先看的东西；交出未测 RTL 的 Agent 比
   拒绝交付的更糟。
 - **signoff 没有公开 oracle。** 真 signoff 要商业流程与真 PDK；代理指标
-  （lint-clean + STA setup/hold >= 0）只有明确标注为代理才是诚实的。
+  （lint-clean + STA setup/hold >= 0）必须明确标注为代理。
 
 ### 关键设计判断
 
@@ -296,7 +296,7 @@ tool_registry、pass_at_k_runner）。
 
 - pass@k 表可从记录的运行复算；每个失败都归桶。
 - 覆盖率门在 harness 资产自身上通过；signoff 代理明确且零松弛。
-- `gate()` 挡住任何回归变更；零回归是强制的，不是建议。
+- `gate()` 挡住任何回归变更；零回归强制执行。
 
 ### 相关文档与代码
 
@@ -307,7 +307,7 @@ pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
 
 ### 项目难点与麻烦点
 
-- **奖励作弊就是安全故事。** 硬编码 TB 答案、测试过拟合、掩盖分歧，都是
+- **奖励作弊按安全攻击对待。** 硬编码 TB 答案、测试过拟合、掩盖分歧，都是
   对训练环完整性的攻击；双仿真分歧率是常设绊线。
 - **芯片设计是皇冠明珠。** 即使在开源工厂里，轨迹也可能携带 Agent 之后
   被指向之处的敏感 RTL 或规格；轨迹契约必须让来源可审计。
@@ -319,7 +319,7 @@ pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
 - **红蓝门在发布前**（`docs/safety-playbook.zh.md`）：奖励作弊探针、
   分歧率检查、回归回合要求都在发布路径上，不在 wiki 页里。
 - **分歧率是常设看门狗**（目标 < 1%）：升高就在毒化奖励之前告警运维。
-- **License 编排是契约，不是自动化**：准入的来源与模型连条款记录在案；
+- **License 编排是契约：**准入的来源与模型连条款记录在案；
   记不了的就不进。
 
 ### 人与AI分工
@@ -338,13 +338,13 @@ pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
 `docs/safety-playbook.zh.md`；`rtlcodingagent/train/reward.py`、
 `rtlcodingagent/data/sources.yaml`、`rtlcodingagent/dashboard/app.py`。
 
-## 08 / OPS - 让工厂保持诚实的闭环
+## 08 / OPS - 飞轮运营
 
 ### 项目难点与麻烦点
 
 - **坏例才是资产。** 挖掘闭环（轨迹 -> Parquet SQL -> 看板 -> 任务池）是
   「追基准的 demo」与「工厂」的分野；没人打理看板，闭环就是装饰。
-- **看尾部，不看均值。** 沙盒超时、集群饱和、License 排队都以 p99 的方式
+- **SLO 盯尾部延迟。** 沙盒超时、集群饱和、License 排队都以 p99 的方式
   疼；SLO 必须覆盖工具墙钟时间，不只是 token。
 - **可复现是运维功能。** Git 状态与数据平台版本的发布 tag 钉版，是六个月
   前的分数还能复算的前提。
@@ -374,7 +374,7 @@ pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
 `docs/ops-runbook.zh.md`、`docs/tutorial.zh.md`；`rtlcodingagent/telemetry/`、
 `rtlcodingagent/dashboard/app.py`、`deploy/`。
 
-## 诚实缺口
+## 已知缺口
 
 - 漏斗与奖励体系已定规范并在 CPU 上单测；语料规模运行与真实集群 rollout
   尚未发生——上文所有阈值是首次运行必须对照上报的契约。
@@ -382,5 +382,5 @@ pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
   封装与测试阶段是任务分类学里的路线图行，不是已就绪声明。
 - 日志分析 / 自动调试目前是结构化失败归因加坏例挖掘；还没有专门的自动
   调试 Agent 模块。
-- License 编排是记录在案的契约，不是自动化 checkout 系统；数据到模型
+- License 编排是记录在案的契约，不承担自动 checkout；数据到模型
   效果的归因建立在同数据消融上，不是因果证明。

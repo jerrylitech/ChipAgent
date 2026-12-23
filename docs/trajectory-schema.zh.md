@@ -1,6 +1,6 @@
 # 轨迹 schema
 
-奖励的诚实程度取决于背后记录的诚实程度。每条 rollout 写一条六段关联的轨迹，使
+奖励质量取决于背后的记录。每条 rollout 写一条六段关联的轨迹，使
 "task — context — Agent 操作 — 工具反馈 — 工程师修正 — 工程结果" 永远可 join。
 
 ```yaml
@@ -36,7 +36,7 @@ trace store（DuckDB + parquet，`docs/architecture.zh.md`）按列存各段；�
 `(gate, coverage_delta, correction_type)` 聚类。"有工程师修正但 gate 通过"的轨迹是*静默
 失败*簇——最值得挖的一类，因为单看 reward 会把它叫成功。
 
-## 诚实的缺口
+## 已知缺口
 
 修正捕获是 harness CLI 契约（`rtlcodingagent/harness/pass_at_k_runner.py` 的 `accept-correction`）；钩子随 runner
 修订落地。在此之前修正经看板 issue 模板进入，跟踪器侧自动摄入仍是

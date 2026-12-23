@@ -2,30 +2,28 @@
 
 Every heavy stage runs on a cluster: **data on Ray Data, training on verl (Ray + FSDP /
 Megatron), inference on vLLM (TP / PP / DP / EP), verification on a sandbox replica pool**.
-Single-node scripts remain as the smoke profile; the distributed path is the production path.
+Single-node scripts remain as the smoke profile; production runs use the distributed path.
 
 ## Topology
 
-```
-                        +--------------------------------------+
-                        | Ray cluster (KubeRay or bare metal)  |
-                        |  head (GCS, dashboard, job driver)   |
-                        |  cpu workers: Ray Data funnel        |
-                        |  gpu workers: verl actor/ref/rollout |
-                        +------------------+-------------------+
-                                           |
-   +-------------------+     HTTP fan-out  |  weight sync (verl native)
-   | sandbox pool      |<------------------+------------------>+------------------+
-   | N x rtlcodingagent/sim |                   |                   | vLLM student     |
-   | Icarus/Verilator  |                   |                   | TP/PP/DP + EP    |
-   | cocotb/Yosys/STA  |                   |                   | ray backend if   |
-   +-------------------+                   |                   | multi-node       |
-                                           |                   +------------------+
-   +-------------------+                   |
-   | vLLM teacher      |<-- OPD logprobs --+
-   | (OPD_TEACHER_*)   |
-   +-------------------+
-   telemetry: OTel collector -> Prometheus/Grafana; traces -> Parquet; pushgateway (train)
+```mermaid
+flowchart TB
+    subgraph ray["Ray cluster (KubeRay or bare metal)"]
+        head["head (GCS, dashboard, job driver)"]
+        cpu["cpu workers: Ray Data funnel"]
+        gpu["gpu workers: verl actor/ref/rollout"]
+    end
+    sandbox["sandbox pool<br/>N x rtlcodingagent/sim<br/>Icarus/Verilator<br/>cocotb/Yosys/STA"]
+    student["vLLM student<br/>TP/PP/DP + EP<br/>ray backend if multi-node"]
+    teacher["vLLM teacher :8001<br/>(OPD_TEACHER_*)"]
+    ray -->|"HTTP fan-out"| sandbox
+    ray -->|"weight sync (verl native)"| student
+    ray -->|"OPD logprobs"| teacher
+    subgraph telemetry["telemetry"]
+        otel["OTel collector"] --> promgraf["Prometheus/Grafana"]
+        traces["traces"] --> parquet["Parquet"]
+        pgw["pushgateway (train)"]
+    end
 ```
 
 | Stage | Framework | Parallelism axis | Where configured |
@@ -78,7 +76,7 @@ export SANDBOX_URLS=http://localhost:8080,http://localhost:8081,...,http://local
   per replica, throughput ≈ `R*C/t` samples/s. Example: `t=30s`, `R=4`, `C=4` → 0.53 samples/s
   → 1e5 samples ≈ 52 h; `R=16` → ≈ 13 h. Scale replicas before scaling Ray workers.
 - **RL step**: batch 64 prompts x G=8 = 512 trajectories; each trajectory ends in a dual-sim
-  (+ PPA if enabled). The sandbox pool, not the GPU, usually sets step time; size `R*C` so
+  (+ PPA if enabled). The sandbox pool usually sets step time, not the GPU; size `R*C` so
   verification finishes inside the rollout window, otherwise async DAPO staleness grows.
 - **GPU lines**: Flash 2 nodes x 8 H100 (FSDP + rollout TP2/EP); Pro 8 nodes x 8 H100
   (Megatron TP4 x PP2 x EP8). Teacher: separate 8-16 H100 vLLM endpoint or API.
@@ -118,10 +116,10 @@ the large-scale end of the same architecture family we use:
 - **Async RL at scale**: 1,568 samples and 2.7–3.7B tokens per step at up to 1M context,
   with decoupled control/data planes and multi-framework rollout. Our Ray + verl + vLLM
   split mirrors the decoupling (rollout pool vs trainer vs sandbox pool) at a few orders
-  of magnitude smaller; the sizing table above is our budget, not theirs.
+  of magnitude smaller; the sizing table above is our own budget and does not reflect theirs.
 - **Unified trajectory representation**: one schema across rollout frameworks. Our
   rollout records carry the same fields regardless of which simulator or teacher produced
-  them, which is what makes the funnel counters and bad-case mining comparable.
+  them, so the funnel counters and bad-case mining stay comparable.
 - **Training-inference consistency**: the report treats logprob drift between rollout and
   trainer as a first-class failure mode. Our counterpart is the OPD audit
   (`make opd-audit`) plus version pinning at kickoff.

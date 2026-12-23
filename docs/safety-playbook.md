@@ -51,7 +51,7 @@ grader (reward hacking), and dangerous code shipping into real hardware
    `docs/eval-signoff.md`).
 4. Safety sign-off, then canary in Ops with rollback gates armed.
 
-## Honest gaps
+## Known gaps
 
 - Hardware-Trojan detection at netlist level (formal information-flow
   checks) is specified, not yet executed at scale; the first release gates

@@ -72,7 +72,7 @@ mimoagent 的多配置分配——多个 `-c` profile 在实例间随机化做 A
 | RL 任务/环境契约 | MiMo-V2.6-RL-oss | [HF 数据集](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss) |
 | 环境镜像 | `xiaomimimo/mimo-v2.6-rl-oss` | [Docker Hub](https://hub.docker.com/r/xiaomimimo/mimo-v2.6-rl-oss) |
 
-诚实边界：MiMo-V2.6-RL-oss 没有 RTL 任务——我们借它的行 schema、逐实例 Docker 契约与
+范围边界：MiMo-V2.6-RL-oss 没有 RTL 任务——我们借它的行 schema、逐实例 Docker 契约与
 验证器纪律，不借它的数据，RTL 镜像带自己的预处理。按所提供的配置保持
 `anti_hack_cleanup: true`（数据集 2026-10-19 更新）：开源镜像已内置防作弊预处理，
 我们的漏斗与 `docs/safety-playbook.zh.md` 在 RTL 一侧守住等价规则。
