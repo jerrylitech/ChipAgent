@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Local smoke test plan (`docs/smoke-test.md`, `make smoke` /
+  `SMOKE_WITH_MODEL=1 make smoke`): a seeded 8-bit counter task with cocotb
+  ground truth and recorded sandbox fixtures (`data/smoke/`), a smoke episode
+  runner (`rtlcodingagent/harness/smoke_episode_runner.py`) that replays the
+  golden patch through the real reward ladder and writes an EpisodeTrace JSON,
+  smoke profile config and golden-tier tests. The reward ladder now forwards
+  the task's top module to the sandbox.
 - Consumer demos for Codex, Claude Code and MiMo Code alongside Pi
   (`consumers/codex-demo/`, `consumers/claude-code-demo/`, `consumers/mimo-code-demo/`),
   each with a native config sample and bilingual README: third-party coding CLIs

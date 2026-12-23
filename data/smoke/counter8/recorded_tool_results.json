@@ -1,0 +1,20 @@
+{
+  "_comment": "Recorded sandbox results for the golden patch on the smoke counter task. Fixtures for the deterministic smoke tier (docs/smoke-test.md); the live-sandbox tier overwrites nothing - it talks to SANDBOX_URL directly.",
+  "compile": {
+    "ok": true,
+    "parse_ok": true,
+    "parse_errors": 0,
+    "elab_ok": true,
+    "elab_errors": 0,
+    "compile_errors": 0
+  },
+  "sim": {
+    "icarus": {"passed": true, "tests": 3, "failures": 0},
+    "verilator": {"passed": true, "tests": 3, "failures": 0}
+  },
+  "ppa": {
+    "area": 420.0,
+    "wns_ns": 0.85,
+    "power_mw": 1.2
+  }
+}

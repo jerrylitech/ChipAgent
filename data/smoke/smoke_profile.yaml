@@ -1,0 +1,21 @@
+# Local smoke profile: one small task + the golden patch to validate wiring and
+# latency magnitude. Not a quality gate (docs/eval-metrics.md).
+name: local-smoke
+task: data/smoke/counter8/task.json
+golden_patch: data/smoke/counter8/golden_counter8.v
+recorded_tool_results: data/smoke/counter8/recorded_tool_results.json
+out_dir: artifacts/smoke
+
+# Deterministic tier (default, `make smoke`): the golden patch runs through the
+# real reward ladder with recorded sandbox results. Pure CPU, CI-safe.
+# Model tier (`SMOKE_WITH_MODEL=1 make smoke`): one rollout through run_episode.
+min_reward: 0.9
+max_turns: 6
+
+# Model tier: Qwen2.5-Coder-7B-Instruct 4bit served OpenAI-compatible
+# (SMOKE_MODEL_BASE_URL); tool calls then hit the live sandbox (make sandbox-up).
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+quantization: 4bit
+model_base_url_env: SMOKE_MODEL_BASE_URL
+
+budget_minutes: 15

@@ -3,7 +3,7 @@ SANDBOX_REPLICAS ?= 4
 
 .PHONY: data data-ray sandbox-build sandbox-up sandbox-scale serve serve-teacher \
         train-sft train-rft train-opd opd-audit train-grpo train-dapo train-grpo-pro train-sft-pro \
-        ray-sft ray-grpo ray-dapo ray-opd cluster-up cluster-down eval dashboard telemetry-up test lint format typecheck
+        ray-sft ray-grpo ray-dapo ray-opd cluster-up cluster-down eval dashboard telemetry-up test lint format typecheck smoke
 
 data:
 	$(PY) -m rtlcodingagent.data.ingest
@@ -96,3 +96,9 @@ format:
 
 typecheck:
 	$(PY) -m mypy
+
+# Local smoke episode (docs/smoke-test.md): golden-patch tier by default, pure
+# CPU. SMOKE_WITH_MODEL=1 runs one 7B rollout (needs SMOKE_MODEL_BASE_URL and
+# `make sandbox-up`); --live-sandbox replays the golden patch on the live tools.
+smoke:
+	$(PY) -m rtlcodingagent.harness.smoke_episode_runner --profile data/smoke/smoke_profile.yaml

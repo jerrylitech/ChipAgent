@@ -75,11 +75,12 @@ def compute_reward(code: str, task: dict, use_ppa: bool | None = None) -> tuple[
     if key in _CACHE:
         return _CACHE[key]
     sources = {"dut.v": code, "test_dut.py": task["reward_model"]["ground_truth"]}
-    s_syn, stage = _syntax_score(_SB.compile(sources))
+    top = info.get("top", "dut")
+    s_syn, stage = _syntax_score(_SB.compile(sources, top=top))
     s_fun = s_ppa = 0.0
     if s_syn == 1.0:
-        a = _SB.sim(sources, simulator="icarus")
-        b = _SB.sim(sources, simulator="verilator")
+        a = _SB.sim(sources, top=top, simulator="icarus")
+        b = _SB.sim(sources, top=top, simulator="verilator")
         if a.passed != b.passed:
             stage = "disagree"
             DISAGREE.inc()
@@ -94,6 +95,7 @@ def compute_reward(code: str, task: dict, use_ppa: bool | None = None) -> tuple[
             if stage == "sim_pass" and use_ppa:
                 ppa = _SB.ppa(
                     sources,
+                    top=top,
                     clock_ns=target.get("clock_ns", 10.0),
                     liberty=target.get("liberty", "nangate45"),
                     activity=target.get("activity"),

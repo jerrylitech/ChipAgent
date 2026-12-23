@@ -7,6 +7,12 @@
 ## [Unreleased]
 
 ### 新增
+- 本地 smoke 测试方案（`docs/smoke-test.zh.md`、`make smoke` /
+  `SMOKE_WITH_MODEL=1 make smoke`）：带 cocotb ground truth 与记录沙盒 fixture
+  的 8-bit 计数器种子任务（`data/smoke/`）、把 golden patch 重放进真实奖励
+  阶梯并写 EpisodeTrace JSON 的 smoke episode runner
+  （`rtlcodingagent/harness/smoke_episode_runner.py`）、smoke profile 配置与
+  golden 档测试。奖励阶梯现在把任务的 top 模块转发给沙盒。
 - 除 Pi 外新增 Codex、Claude Code 与 MiMo Code 消费者演示
   （`consumers/codex-demo/`、`consumers/claude-code-demo/`、`consumers/mimo-code-demo/`），
   各自带原生配置样例与双语 README：第三方编程 CLI 零改动消费所服务的 endpoint。
