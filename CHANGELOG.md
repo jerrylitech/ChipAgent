@@ -19,7 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Project renamed to **RTL Coding Agent** (repository `jerrylitech/RTLCodingAgent`,
   Python package `chipagent` -> `rtlcodingagent`); positioned as a Coding Agent
-  subclass (base class: [jerrylitech/CodingAgent](https://github.com/jerrylitech/CodingAgent)).
+  subproject (base class: [jerrylitech/CodingAgent](https://github.com/jerrylitech/CodingAgent)).
 
 ## [0.1.0] - 2026-12-22
 

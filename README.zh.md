@@ -4,7 +4,7 @@
 
 [English](README.md) | 中文
 
-**[Coding Agent](https://github.com/jerrylitech/CodingAgent) 的派生子类：面向 RTL（Verilog / SystemVerilog）代码模型的后训练管线。**
+**[Coding Agent](https://github.com/jerrylitech/CodingAgent) 的派生子项目：面向 RTL（Verilog / SystemVerilog）代码模型的后训练管线。**
 
 RTL Coding Agent 把开放 RTL 语料变成经过验证的代码模型：生命周期每一阶段都可由本仓库脚本复现，
 运维以 telemetry 为本。

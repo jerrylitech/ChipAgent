@@ -4,7 +4,7 @@
 
 English | [中文](README.zh.md)
 
-**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subclass: post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
+**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subproject: post-training pipeline for RTL (Verilog / SystemVerilog) code models.**
 
 RTL Coding Agent turns open RTL corpora into verified code models: every lifecycle stage is
 reproducible from scripts in this repository, with telemetry-first operations.

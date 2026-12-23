@@ -16,7 +16,7 @@
 
 ### 变更
 - 项目更名为 **RTL Coding Agent**（仓库 `jerrylitech/RTLCodingAgent`，Python 包
-  `chipagent` -> `rtlcodingagent`）；定位为 Coding Agent 的派生子类（基类：
+  `chipagent` -> `rtlcodingagent`）；定位为 Coding Agent 的派生子项目（基类：
   [jerrylitech/CodingAgent](https://github.com/jerrylitech/CodingAgent)）。
 
 ## [0.1.0] - 2026-12-22
