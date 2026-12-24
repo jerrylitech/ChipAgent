@@ -156,10 +156,10 @@ h1 { margin: 0; color: #0a1d36; font-size: clamp(21px, 2.4vw, 27px);
      font-weight: 750; line-height: 1.2; letter-spacing: -.025em; }
 .header-controls { position: relative; z-index: 1; display: flex; flex: 0 0 auto;
                    align-items: center; gap: 8px; }
-.lang-switcher, .account-switcher { position: relative; flex: 0 0 auto; }
-#lang-toggle, #account-toggle { width: 38px; height: 38px; padding: 0; color: #123a6d;
-                                border-color: #c4d7ef; background: #fff; }
-.globe-icon, .account-icon { display: block; flex: 0 0 auto; }
+.lang-switcher, .account-switcher, .theme-switcher { position: relative; flex: 0 0 auto; }
+#theme-toggle, #lang-toggle, #account-toggle { width: 38px; height: 38px; padding: 0; color: #123a6d;
+                                               border-color: #c4d7ef; background: #fff; }
+.theme-icon, .globe-icon, .account-icon { display: block; flex: 0 0 auto; }
 .lang-menu, .account-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
              display: flex; min-width: 120px; padding: 5px; flex-direction: column;
              gap: 3px; border: 1px solid #cbd9ec; border-radius: 11px;
@@ -415,12 +415,28 @@ textarea:focus-visible, summary:focus-visible {
 .dataset-row { cursor: pointer; }
 .dataset-row:hover { background: #f4f8ff; }
 .annotation-heading { margin: 12px 0 6px; color: #30445e; font-size: 12.5px; font-weight: 700; }
+.annotation-task-row { cursor: pointer; }
 .annotation-task-row:hover, .annotation-member-row:hover { background: #f4f8ff; }
-.dataset-dialog { width: min(700px, calc(100vw - 32px)); max-height: 85vh; padding: 0;
+.annotation-pre { margin: 8px 0; padding: 10px 12px; border: 1px solid #dce6f3;
+                  border-radius: 9px; background: #f7faff; color: #10243d;
+                  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                  font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; }
+.annotation-note-input { width: 100%; min-height: 68px; margin-top: 6px; padding: 8px 10px;
+                         border: 1px solid #cddbed; border-radius: 8px; background: #fff;
+                         color: #10243d; font: inherit; font-size: 12px; resize: vertical; }
+.annotation-review-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+                         padding-top: 12px; border-top: 1px solid #edf2f8; }
+.btn-approve { border-color: #1a8f52; background: linear-gradient(135deg, #22a05e, #157a45);
+               color: #fff; }
+.btn-approve:hover { border-color: #136d3d; background: linear-gradient(135deg, #27b36a, #178a4e);
+                     color: #fff; }
+.btn-reject { border-color: #d98282; background: #fff5f5; color: #b42318; }
+.btn-reject:hover { border-color: #c95858; background: #ffe8e8; color: #8f1d13; }
+.dataset-dialog, .annotation-dialog { width: min(700px, calc(100vw - 32px)); max-height: 85vh; padding: 0;
                   border: 1px solid #cfdeef; border-radius: 16px; background: #fff;
                   color: #10243d;
                   box-shadow: 0 24px 64px -18px rgba(10, 30, 60, .45); }
-.dataset-dialog::backdrop { background: rgba(9, 24, 44, .42);
+.dataset-dialog::backdrop, .annotation-dialog::backdrop { background: rgba(9, 24, 44, .42);
                             -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .dataset-dialog-head { display: flex; justify-content: space-between; align-items: center;
                        gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e7eef7;
@@ -503,11 +519,128 @@ textarea:focus-visible, summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+html[data-theme="dark"] {
+  background: radial-gradient(960px 460px at 10% -8%, #162a4a 0, rgba(22,42,74,0) 62%),
+              radial-gradient(840px 420px at 92% -4%, #103344 0, rgba(16,51,68,0) 58%),
+              linear-gradient(180deg, #0b1220 0%, #0f172a 55%, #111b2e 100%);
+}
+html[data-theme="dark"] body { color: #e2e8f0; }
+html[data-theme="dark"] header.top {
+  border-color: #293850;
+  background: radial-gradient(520px 180px at 100% 0%, rgba(56, 139, 253, .18), transparent 70%),
+              linear-gradient(135deg, #131e33 0%, #16233b 58%, #182a48 100%);
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] .section h2,
+html[data-theme="dark"] .subsection h3,
+html[data-theme="dark"] .kpi-value,
+html[data-theme="dark"] .scalar-value,
+html[data-theme="dark"] figure.chart figcaption,
+html[data-theme="dark"] .dataset-dialog-head h3,
+html[data-theme="dark"] .account-summary-name,
+html[data-theme="dark"] .login-option-name,
+html[data-theme="dark"] .annotation-heading,
+html[data-theme="dark"] .signed-out h2 { color: #f1f5f9; }
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .kpi-label,
+html[data-theme="dark"] .kpi-sub,
+html[data-theme="dark"] .kpi-unit,
+html[data-theme="dark"] .scalar-tag,
+html[data-theme="dark"] .scalar-meta,
+html[data-theme="dark"] .dataset-count,
+html[data-theme="dark"] .account-summary-role,
+html[data-theme="dark"] .account-account,
+html[data-theme="dark"] .login-option-meta { color: #94a3b8; }
+html[data-theme="dark"] .stage-tabs {
+  border-bottom-color: #26344b; background: rgba(15, 23, 42, .88);
+}
+html[data-theme="dark"] .stage-tab {
+  border-color: #2d3e58; background: rgba(23, 34, 54, .92); color: #cbd5e1;
+}
+html[data-theme="dark"] .stage-tab:hover { border-color: #4b74b5; background: #1e2d48; color: #fff; }
+html[data-theme="dark"] .section,
+html[data-theme="dark"] .signed-out {
+  border-color: #25344b; background: rgba(19, 29, 48, .92);
+}
+html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .scalar,
+html[data-theme="dark"] figure.chart,
+html[data-theme="dark"] .dataset-filters,
+html[data-theme="dark"] .feedback-panel,
+html[data-theme="dark"] .section-jump,
+html[data-theme="dark"] details,
+html[data-theme="dark"] .login-option {
+  border-color: #283851; background: #152136;
+}
+html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .dataset-dialog,
+html[data-theme="dark"] .annotation-dialog,
+html[data-theme="dark"] .lang-menu,
+html[data-theme="dark"] .account-menu {
+  border-color: #2a3a54; background: #131e32; color: #e2e8f0;
+}
+html[data-theme="dark"] .dataset-dialog-head {
+  border-bottom-color: #26364f; background: #16233a;
+}
+html[data-theme="dark"] th {
+  border-bottom-color: #2b3c57; background: #192740; color: #cbd5e1;
+}
+html[data-theme="dark"] td { border-bottom-color: #213048; }
+html[data-theme="dark"] tr:nth-child(even) td { background: #162238; }
+html[data-theme="dark"] tr:hover td,
+html[data-theme="dark"] .dataset-row:hover,
+html[data-theme="dark"] .annotation-task-row:hover { background: #1d2d4a; }
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] #theme-toggle,
+html[data-theme="dark"] #lang-toggle,
+html[data-theme="dark"] #account-toggle,
+html[data-theme="dark"] .section-jump-btn,
+html[data-theme="dark"] .back-to-top,
+html[data-theme="dark"] .dataset-filter select,
+html[data-theme="dark"] .dataset-search,
+html[data-theme="dark"] .role-select,
+html[data-theme="dark"] .feedback-field input,
+html[data-theme="dark"] .feedback-field select,
+html[data-theme="dark"] .feedback-field textarea,
+html[data-theme="dark"] .annotation-note-input {
+  border-color: #324666; background: #18263e; color: #e2e8f0;
+}
+html[data-theme="dark"] .btn:hover,
+html[data-theme="dark"] .section-jump-btn:hover {
+  border-color: #5483cc; background: #203252; color: #93c5fd;
+}
+html[data-theme="dark"] code {
+  background: #1d2d47; color: #93c5fd; box-shadow: inset 0 0 0 1px #2f4568;
+}
+html[data-theme="dark"] .pill {
+  border-color: #324b73; background: #1b2c48; color: #93c5fd;
+}
+html[data-theme="dark"] .pill.pass {
+  border-color: #1f5c3e; background: #123324; color: #6ee7b7;
+}
+html[data-theme="dark"] .annotation-pre {
+  border-color: #2d405f; background: #0f1829; color: #e2e8f0;
+}
+html[data-theme="dark"] .hist-track { background: #22324d; }
+html[data-theme="dark"] .account-switch-list {
+  border-color: #283851; background: #10192a;
+}
+html[data-theme="dark"] .lang-option,
+html[data-theme="dark"] .account-option,
+html[data-theme="dark"] .account-switch-option { color: #cbd5e1; }
+html[data-theme="dark"] .lang-option:hover,
+html[data-theme="dark"] .account-option:hover,
+html[data-theme="dark"] .account-switch-option:hover {
+  background: #1e2f4d; color: #fff;
+}
+html[data-theme="dark"] .link-button { color: #60a5fa; }
+html[data-theme="dark"] .ui-toast { background: #2474ff; }
 """
 
 SCRIPT = """
 (() => {
   const root = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
   const toggle = document.getElementById("lang-toggle");
   const langMenu = document.getElementById("lang-menu");
   const langChoices = [...document.querySelectorAll("[data-lang-choice]")];
@@ -522,6 +655,8 @@ SCRIPT = """
   const roleOverrideKey = sessionKey + "-roles";
   const permissionOverrideKey = sessionKey + "-permissions";
   const languageKey = sessionKey + "-language";
+  const themeKey = sessionKey + "-theme";
+  const annotationStateKey = sessionKey + "-annotations";
   const LOGGED_OUT_SENTINEL = "__signed_out__";
   const accountToggle = document.getElementById("account-toggle");
   const accountMenu = document.getElementById("account-menu");
@@ -540,6 +675,7 @@ SCRIPT = """
     ...document.querySelectorAll("[data-en-placeholder][data-zh-placeholder]")
   ];
   let lang = "en";
+  let theme = "light";
   let currentUserId = null;
   let feedbackStatusKey = "";
   let feedbackStatusClass = "";
@@ -756,6 +892,52 @@ SCRIPT = """
       return;
     }
   }
+  function loadTheme() {
+    try {
+      const stored = localStorage.getItem(themeKey);
+      if (stored === "dark" || stored === "light") {
+        theme = stored;
+      }
+    } catch (error) {
+      return;
+    }
+  }
+  function saveTheme() {
+    try {
+      localStorage.setItem(themeKey, theme);
+    } catch (error) {
+      return;
+    }
+  }
+  function applyTheme() {
+    if (theme === "dark") {
+      root.setAttribute("data-theme", "dark");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    if (themeToggle) {
+      const sun = themeToggle.querySelector("[data-theme-sun]");
+      const moon = themeToggle.querySelector("[data-theme-moon]");
+      if (sun) {
+        sun.hidden = theme !== "dark";
+      }
+      if (moon) {
+        moon.hidden = theme === "dark";
+      }
+      const label = theme === "dark"
+        ? uiText("Switch to light mode", "切换浅色模式")
+        : uiText("Switch to dark mode", "切换深色模式");
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.setAttribute("title", label);
+    }
+  }
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      theme = theme === "dark" ? "light" : "dark";
+      saveTheme();
+      applyTheme();
+    });
+  }
   function resetDemoData() {
     try {
       localStorage.removeItem(roleOverrideKey);
@@ -894,6 +1076,7 @@ SCRIPT = """
     renderAccount();
     renderPeople();
     renderFeedbackStatus();
+    applyTheme();
     filterDatasetBrowsers();
     filterAnnotationPlatforms();
     for (const panel of document.querySelectorAll("[data-stage-panel]")) {
@@ -961,7 +1144,23 @@ SCRIPT = """
       filterDataset(browser);
     }
   }
-  function annotationMatches(row, selects) {
+  function currentAnnotatorSlug(platform) {
+    const user = currentUser();
+    if (!user || user.role !== "annotator") {
+      return null;
+    }
+    const members = [...platform.querySelectorAll("[data-annotation-member]")];
+    const slugs = members.map((m) => m.dataset.annotator || "");
+    const byName = String(user.name_en || "").trim().toLowerCase().replace(/\\s+/g, "-");
+    if (slugs.includes(byName)) {
+      return byName;
+    }
+    return slugs[0] || null;
+  }
+  function annotationMatches(row, selects, ownSlug) {
+    if (ownSlug && row.getAttribute("data-annotator") !== ownSlug) {
+      return false;
+    }
     for (const select of selects) {
       if (!select.value) {
         continue;
@@ -975,18 +1174,28 @@ SCRIPT = """
   }
   function filterAnnotationPlatform(platform) {
     const selects = [...platform.querySelectorAll("[data-annotation-select]")];
+    const ownSlug = currentAnnotatorSlug(platform);
+    const annotatorSelect = platform.querySelector('[data-annotation-select="annotator"]');
+    if (annotatorSelect) {
+      if (ownSlug) {
+        annotatorSelect.value = ownSlug;
+        annotatorSelect.disabled = true;
+      } else {
+        annotatorSelect.disabled = false;
+      }
+    }
     const tasks = [...platform.querySelectorAll("[data-annotation-task]")];
     const members = [...platform.querySelectorAll("[data-annotation-member]")];
     let visible = 0;
     for (const task of tasks) {
-      const show = annotationMatches(task, selects);
+      const show = annotationMatches(task, selects, ownSlug);
       task.hidden = !show;
       if (show) {
         visible += 1;
       }
     }
     for (const member of members) {
-      member.hidden = !annotationMatches(member, selects);
+      member.hidden = !annotationMatches(member, selects, ownSlug);
     }
     const count = platform.querySelector("[data-annotation-count]");
     if (count) {
@@ -1001,7 +1210,154 @@ SCRIPT = """
     }
   }
   function filterAnnotationPlatforms() {
-    for (const platform of annotationPlatforms) {
+    function loadAnnotationState() {
+    try {
+      return JSON.parse(localStorage.getItem(annotationStateKey) || "{}");
+    } catch (error) {
+      return {};
+    }
+  }
+  function saveAnnotationState(state) {
+    try {
+      localStorage.setItem(annotationStateKey, JSON.stringify(state));
+    } catch (error) {
+      return;
+    }
+  }
+  function applyAnnotationDecision(taskId, verdict, note) {
+    const state = loadAnnotationState();
+    state[taskId] = { verdict: verdict, note: note || "" };
+    saveAnnotationState(state);
+    const row = document.querySelector('[data-annotation-task="' + taskId + '"]');
+    if (row) {
+      const statusCell = row.querySelector("[data-annotation-status-cell]");
+      if (statusCell) {
+        if (verdict === "approved") {
+          statusCell.innerHTML = '<span class="pass" data-en="approved" data-zh="已通过">' + uiText("approved", "已通过") + "</span>";
+        } else {
+          statusCell.innerHTML = '<span class="fail" data-en="needs fix" data-zh="需修正">' + uiText("needs fix", "需修正") + "</span>";
+        }
+      }
+    }
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (dialog) {
+      const statusEl = dialog.querySelector("[data-annotation-dialog-status]");
+      if (statusEl) {
+        statusEl.textContent = verdict === "approved"
+          ? uiText("Approved", "已通过")
+          : uiText("Needs fix", "需修正");
+      }
+    }
+  }
+  function visibleAnnotationIds(platform) {
+    if (!platform) {
+      return [];
+    }
+    return [...platform.querySelectorAll("[data-annotation-task]")]
+      .filter((row) => !row.hidden)
+      .map((row) => row.dataset.annotationTask || "");
+  }
+  function openAnnotationDialog(taskId) {
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return;
+    }
+    const state = loadAnnotationState();
+    const saved = state[taskId];
+    const noteEl = dialog.querySelector("[data-annotation-note]");
+    if (noteEl && saved && typeof saved.note === "string") {
+      noteEl.value = saved.note;
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(taskId);
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (prevBtn) {
+      prevBtn.disabled = idx <= 0;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = idx < 0 || idx >= ids.length - 1;
+    }
+  }
+  function stepAnnotationDialog(dialog, delta) {
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(dialog.dataset.annotationDialog || "");
+    const targetId = ids[idx + delta];
+    if (!targetId) {
+      return false;
+    }
+    dialog.close();
+    openAnnotationDialog(targetId);
+    return true;
+  }
+  for (const row of document.querySelectorAll("[data-annotation-task]")) {
+    row.addEventListener("click", () => {
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel) {
+        return;
+      }
+      openAnnotationDialog(row.dataset.annotationTask || "");
+    });
+  }
+  for (const dialog of document.querySelectorAll("[data-annotation-dialog]")) {
+    const taskId = dialog.dataset.annotationDialog || "";
+    const close = dialog.querySelector("[data-annotation-close]");
+    if (close) {
+      close.addEventListener("click", () => dialog.close());
+    }
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => stepAnnotationDialog(dialog, -1));
+    }
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => stepAnnotationDialog(dialog, 1));
+    }
+    const approveBtn = dialog.querySelector("[data-annotation-approve]");
+    if (approveBtn) {
+      approveBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Annotation approved", "已审核通过"));
+      });
+    }
+    const approveNextBtn = dialog.querySelector("[data-annotation-approve-next]");
+    if (approveNextBtn) {
+      approveNextBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Approved, moving to next", "已通过，进入下一条"));
+        if (!stepAnnotationDialog(dialog, 1)) {
+          dialog.close();
+        }
+      });
+    }
+    const rejectBtn = dialog.querySelector("[data-annotation-reject]");
+    if (rejectBtn) {
+      rejectBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "needs_fix", noteEl ? noteEl.value : "");
+        showToast(uiText("Marked as needs fix", "已退回重标"));
+      });
+    }
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+  }
+  const savedAnnotations = loadAnnotationState();
+  for (const [savedId, savedItem] of Object.entries(savedAnnotations)) {
+    if (savedItem && savedItem.verdict) {
+      applyAnnotationDecision(savedId, savedItem.verdict, savedItem.note || "");
+    }
+  }
+  for (const platform of annotationPlatforms) {
       filterAnnotationPlatform(platform);
     }
   }
@@ -1325,6 +1681,7 @@ SCRIPT = """
     }
     renderAccount();
     renderPeople();
+    filterAnnotationPlatforms();
   }
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => showStage(tab.dataset.stageTab, { reveal: true }));
@@ -1353,6 +1710,8 @@ SCRIPT = """
     });
   });
   loadLanguage();
+  loadTheme();
+  applyTheme();
   loadRoleOverrides();
   loadPermissionOverrides();
   loadCurrentUser();
@@ -1413,6 +1772,153 @@ SCRIPT = """
         }
         filterDataset(browser);
       });
+    }
+  }
+  function loadAnnotationState() {
+    try {
+      return JSON.parse(localStorage.getItem(annotationStateKey) || "{}");
+    } catch (error) {
+      return {};
+    }
+  }
+  function saveAnnotationState(state) {
+    try {
+      localStorage.setItem(annotationStateKey, JSON.stringify(state));
+    } catch (error) {
+      return;
+    }
+  }
+  function applyAnnotationDecision(taskId, verdict, note) {
+    const state = loadAnnotationState();
+    state[taskId] = { verdict: verdict, note: note || "" };
+    saveAnnotationState(state);
+    const row = document.querySelector('[data-annotation-task="' + taskId + '"]');
+    if (row) {
+      const statusCell = row.querySelector("[data-annotation-status-cell]");
+      if (statusCell) {
+        if (verdict === "approved") {
+          statusCell.innerHTML = '<span class="pass" data-en="approved" data-zh="已通过">' + uiText("approved", "已通过") + "</span>";
+        } else {
+          statusCell.innerHTML = '<span class="fail" data-en="needs fix" data-zh="需修正">' + uiText("needs fix", "需修正") + "</span>";
+        }
+      }
+    }
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (dialog) {
+      const statusEl = dialog.querySelector("[data-annotation-dialog-status]");
+      if (statusEl) {
+        statusEl.textContent = verdict === "approved"
+          ? uiText("Approved", "已通过")
+          : uiText("Needs fix", "需修正");
+      }
+    }
+  }
+  function visibleAnnotationIds(platform) {
+    if (!platform) {
+      return [];
+    }
+    return [...platform.querySelectorAll("[data-annotation-task]")]
+      .filter((row) => !row.hidden)
+      .map((row) => row.dataset.annotationTask || "");
+  }
+  function openAnnotationDialog(taskId) {
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return;
+    }
+    const state = loadAnnotationState();
+    const saved = state[taskId];
+    const noteEl = dialog.querySelector("[data-annotation-note]");
+    if (noteEl && saved && typeof saved.note === "string") {
+      noteEl.value = saved.note;
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(taskId);
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (prevBtn) {
+      prevBtn.disabled = idx <= 0;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = idx < 0 || idx >= ids.length - 1;
+    }
+  }
+  function stepAnnotationDialog(dialog, delta) {
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(dialog.dataset.annotationDialog || "");
+    const targetId = ids[idx + delta];
+    if (!targetId) {
+      return false;
+    }
+    dialog.close();
+    openAnnotationDialog(targetId);
+    return true;
+  }
+  for (const row of document.querySelectorAll("[data-annotation-task]")) {
+    row.addEventListener("click", () => {
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel) {
+        return;
+      }
+      openAnnotationDialog(row.dataset.annotationTask || "");
+    });
+  }
+  for (const dialog of document.querySelectorAll("[data-annotation-dialog]")) {
+    const taskId = dialog.dataset.annotationDialog || "";
+    const close = dialog.querySelector("[data-annotation-close]");
+    if (close) {
+      close.addEventListener("click", () => dialog.close());
+    }
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => stepAnnotationDialog(dialog, -1));
+    }
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => stepAnnotationDialog(dialog, 1));
+    }
+    const approveBtn = dialog.querySelector("[data-annotation-approve]");
+    if (approveBtn) {
+      approveBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Annotation approved", "已审核通过"));
+      });
+    }
+    const approveNextBtn = dialog.querySelector("[data-annotation-approve-next]");
+    if (approveNextBtn) {
+      approveNextBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Approved, moving to next", "已通过，进入下一条"));
+        if (!stepAnnotationDialog(dialog, 1)) {
+          dialog.close();
+        }
+      });
+    }
+    const rejectBtn = dialog.querySelector("[data-annotation-reject]");
+    if (rejectBtn) {
+      rejectBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "needs_fix", noteEl ? noteEl.value : "");
+        showToast(uiText("Marked as needs fix", "已退回重标"));
+      });
+    }
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+  }
+  const savedAnnotations = loadAnnotationState();
+  for (const [savedId, savedItem] of Object.entries(savedAnnotations)) {
+    if (savedItem && savedItem.verdict) {
+      applyAnnotationDecision(savedId, savedItem.verdict, savedItem.note || "");
     }
   }
   for (const platform of annotationPlatforms) {
@@ -2173,20 +2679,67 @@ def annotation_platform(platform: dict) -> str:
     )
 
     task_rows = []
+    task_dialogs = []
     for task in tasks:
+        task_id = str(task["task_id"])
         annotator_id = str(task["annotator"])
         annotator = annotator_by_id[annotator_id]
         role = role_by_value[str(annotator["role"])]
         task_rows.append(
-            f'<tr class="annotation-task-row" data-annotation-task="{esc(task["task_id"])}" '
+            f'<tr class="annotation-task-row" data-annotation-task="{esc(task_id)}" '
             f'data-annotator="{esc(annotator_id)}" data-role="{esc(annotator["role"])}">'
-            f"<td><code>{esc(task['task_id'])}</code></td>"
+            f'<td><button class="link-button" type="button" '
+            f'data-annotation-open="{esc(task_id)}">{esc(task_id)}</button></td>'
             f"<td>{bi('span', str(task['batch_en']), str(task['batch_zh']))}</td>"
             f"<td>{bi('span', str(annotator['name_en']), str(annotator['name_zh']))}</td>"
             f"<td>{bi('span', str(role['label_en']), str(role['label_zh']))}</td>"
             f'<td class="num">{esc(task["progress"])}</td>'
             f"<td>{esc(task['reviewer'])}</td>"
-            f"<td>{status_badge(str(task['status']))}</td></tr>"
+            f'<td data-annotation-status-cell>{status_badge(str(task["status"]))}</td></tr>'
+        )
+        pre_text = str(
+            task.get("pre_annotation")
+            or (
+                f"Task: {task_id} | {task['batch_en']}\n"
+                f"Track: {role['label_en']} | Progress: {task['progress']}\n"
+                f"Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review."
+            )
+        )
+        task_dialogs.append(
+            f'<dialog class="annotation-dialog" data-annotation-dialog="{esc(task_id)}" '
+            f'aria-label="{esc(task_id)}">'
+            f'<div class="dataset-dialog-head"><h3>{esc(task_id)} | '
+            f"{bi('span', 'Annotation review', '标注审核')}</h3>"
+            f'<div class="dataset-dialog-actions">'
+            f'<button class="btn btn-sm" type="button" data-annotation-prev '
+            f'data-en="Prev" data-zh="上一条">Prev</button>'
+            f'<button class="btn btn-sm" type="button" data-annotation-next '
+            f'data-en="Next" data-zh="下一条">Next</button>'
+            f'<button class="btn btn-sm" type="button" data-annotation-close '
+            f'data-en="Close" data-zh="关闭">Close</button>'
+            f"</div></div>"
+            f'<div class="dataset-dialog-body">'
+            f"<table>"
+            f"<tr><th>{bi('span', 'Batch', '批次')}</th><td>{bi('span', str(task['batch_en']), str(task['batch_zh']))}</td></tr>"
+            f"<tr><th>{bi('span', 'Annotator', '标注人员')}</th><td>{bi('span', str(annotator['name_en']), str(annotator['name_zh']))}</td></tr>"
+            f"<tr><th>{bi('span', 'Track', '标注分工')}</th><td>{bi('span', str(role['label_en']), str(role['label_zh']))}</td></tr>"
+            f"<tr><th>{bi('span', 'Reviewer', '审核人员')}</th><td>{esc(task['reviewer'])}</td></tr>"
+            f"<tr><th>{bi('span', 'Status', '状态')}</th><td data-annotation-dialog-status>{status_badge(str(task['status']))}</td></tr>"
+            f"</table>"
+            f'<div class="annotation-heading">{bi("span", "Model pre-annotation", "模型预标注结果")}</div>'
+            f'<pre class="annotation-pre">{esc(pre_text)}</pre>'
+            f'<div class="annotation-heading">{bi("span", "Review note / correction", "审核批注 / 修正内容")}</div>'
+            f'<textarea class="annotation-note-input" data-annotation-note '
+            f'data-en-placeholder="Confirm pre-annotation or enter correction..." '
+            f'data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea>'
+            f'<div class="annotation-review-bar">'
+            f'<button class="btn btn-approve" type="button" data-annotation-approve-next '
+            f'data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button>'
+            f'<button class="btn" type="button" data-annotation-approve '
+            f'data-en="Approve" data-zh="通过">Approve</button>'
+            f'<button class="btn btn-reject" type="button" data-annotation-reject '
+            f'data-en="Needs fix" data-zh="退回重标">Needs fix</button>'
+            f"</div></div></dialog>"
         )
     task_header = (
         f"<tr>{bi('th', 'Task', '任务')}{bi('th', 'Batch', '批次')}"
@@ -2220,7 +2773,7 @@ def annotation_platform(platform: dict) -> str:
     return (
         f'<div class="annotation-platform" data-annotation-platform="{esc(key)}">'
         f"{filters}{controls}{roster_heading}{roster_table}"
-        f"{task_heading}{task_table}{empty}</div>"
+        f"{task_heading}{task_table}{empty}{''.join(task_dialogs)}</div>"
     )
 
 
@@ -2576,6 +3129,24 @@ def personnel_management(tab_names: dict[str, tuple[str, str]]) -> str:
                 ]
             ),
         ]
+    )
+
+
+def theme_switcher() -> str:
+    return (
+        '<div class="theme-switcher">'
+        '<button id="theme-toggle" class="btn" type="button" '
+        'aria-label="Switch to dark mode" title="Switch to dark mode">'
+        '<svg class="theme-icon" data-theme-moon viewBox="0 0 24 24" width="18" height="18" '
+        'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+        'stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg>'
+        '<svg class="theme-icon" data-theme-sun viewBox="0 0 24 24" width="18" height="18" '
+        'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+        'stroke-linejoin="round" aria-hidden="true" hidden>'
+        '<circle cx="12" cy="12" r="4"></circle>'
+        '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>'
+        "</svg></button></div>"
     )
 
 

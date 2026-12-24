@@ -1,0 +1,46 @@
+# Unified baseline physical cluster specification shared by RTLCodingAgent and HKVoiceAgent.
+# Total: 8 physical servers (4 CPU nodes + 2 GPU training nodes + 2 GPU serving nodes, 32x H100-80G).
+schema_version: "1"
+cluster_name: shared-agent-k8s-baseline
+
+physical_pools:
+  cpu-pool:
+    node_label: { node-pool: cpu-pool }
+    nodes: 4
+    per_node:
+      vcpu: 64
+      memory_gib: 256
+      gpu: 0
+      nvme_tb: 2
+    network: 25GbE
+    workloads: [kuberay-head, ray-cpu-workers, sandbox-pool, telemetry]
+
+  gpu-train-pool:
+    node_label: { node-pool: gpu-train-pool }
+    nodes: 2
+    per_node:
+      vcpu: 96
+      memory_gib: 800
+      gpu_model: H100-80G
+      gpu_count: 8
+    network: 200G IB/RoCE (NCCL) + NVLink
+    shared_storage_tb: 20
+    workloads: [ray-gpu-workers, verl-sft, verl-rft, verl-grpo, verl-dapo, verl-opd, verl-dpo]
+
+  gpu-serve-pool:
+    node_label: { node-pool: gpu-serve-pool }
+    nodes: 2
+    per_node:
+      vcpu: 64
+      memory_gib: 512
+      gpu_model: H100-80G
+      gpu_count: 8
+    network: 25GbE+
+    workloads: [vllm-student, vllm-teacher, vllm-asr, vllm-tts, vllm-s2s]
+
+pod_budgets:
+  ray_head: { pool: cpu-pool, cpu: 8, memory_gib: 32, gpu: 0, replicas_per_project: 1 }
+  ray_cpu_worker: { pool: cpu-pool, cpu: 16, memory_gib: 64, gpu: 0, default_replicas: 4, min: 2, max: 16 }
+  sandbox_replica: { pool: cpu-pool, cpu: 4, memory_gib: 8, gpu: 0, default_replicas: 4, example_scaled: 8 }
+  telemetry_stack: { pool: cpu-pool, cpu: 4, memory_gib: 8, gpu: 0, shared_replicas: 1 }
+  ray_gpu_worker: { pool: gpu-train-pool, cpu: 96, memory_gib: 800, gpu: 8, allocation: whole-node-gang }

@@ -39,7 +39,13 @@ flowchart TB
 
 ## Preset GPU cluster and workload placement
 
-`deploy/ray/cluster.yaml` defines the preset KubeRay cluster:
+`deploy/infra-baseline.yaml` pins the shared 8-server physical cluster baseline (256 vCPU / 1 TiB CPU pool + 16x H100 training pool + 16x H100 serving pool), and `deploy/ray/cluster.yaml` maps KubeRay pools onto those node labels:
+
+| Physical pool | Nodes | Per-node spec | Total pool | Network / storage |
+|---|---|---|---|---|
+| `cpu-pool` | 4 | 64 vCPU / 256 GiB / 0 GPU | 256 vCPU / 1 TiB | 25GbE; 2 TB NVMe |
+| `gpu-train-pool` | 2 | 96 vCPU / 800 GiB / 8x H100-80G | 192 vCPU / 1.6 TiB / 16x H100 | 200G+ IB/RoCE + NVLink; >= 20 TB shared |
+| `gpu-serve-pool` | 2 | 64 vCPU / 512 GiB / 8x H100-80G | 128 vCPU / 1 TiB / 16x H100 | 25GbE+; shared read-only weights |
 
 | Pool | Kubernetes placement | CPU / memory per node | GPU | Replicas |
 |---|---|---|---|---|

@@ -34,10 +34,10 @@ h1 { margin: 0; color: #0a1d36; font-size: clamp(21px, 2.4vw, 27px);
      font-weight: 750; line-height: 1.2; letter-spacing: -.025em; }
 .header-controls { position: relative; z-index: 1; display: flex; flex: 0 0 auto;
                    align-items: center; gap: 8px; }
-.lang-switcher, .account-switcher { position: relative; flex: 0 0 auto; }
-#lang-toggle, #account-toggle { width: 38px; height: 38px; padding: 0; color: #123a6d;
-                                border-color: #c4d7ef; background: #fff; }
-.globe-icon, .account-icon { display: block; flex: 0 0 auto; }
+.lang-switcher, .account-switcher, .theme-switcher { position: relative; flex: 0 0 auto; }
+#theme-toggle, #lang-toggle, #account-toggle { width: 38px; height: 38px; padding: 0; color: #123a6d;
+                                               border-color: #c4d7ef; background: #fff; }
+.theme-icon, .globe-icon, .account-icon { display: block; flex: 0 0 auto; }
 .lang-menu, .account-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
              display: flex; min-width: 120px; padding: 5px; flex-direction: column;
              gap: 3px; border: 1px solid #cbd9ec; border-radius: 11px;
@@ -293,12 +293,28 @@ textarea:focus-visible, summary:focus-visible {
 .dataset-row { cursor: pointer; }
 .dataset-row:hover { background: #f4f8ff; }
 .annotation-heading { margin: 12px 0 6px; color: #30445e; font-size: 12.5px; font-weight: 700; }
+.annotation-task-row { cursor: pointer; }
 .annotation-task-row:hover, .annotation-member-row:hover { background: #f4f8ff; }
-.dataset-dialog { width: min(700px, calc(100vw - 32px)); max-height: 85vh; padding: 0;
+.annotation-pre { margin: 8px 0; padding: 10px 12px; border: 1px solid #dce6f3;
+                  border-radius: 9px; background: #f7faff; color: #10243d;
+                  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                  font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; }
+.annotation-note-input { width: 100%; min-height: 68px; margin-top: 6px; padding: 8px 10px;
+                         border: 1px solid #cddbed; border-radius: 8px; background: #fff;
+                         color: #10243d; font: inherit; font-size: 12px; resize: vertical; }
+.annotation-review-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+                         padding-top: 12px; border-top: 1px solid #edf2f8; }
+.btn-approve { border-color: #1a8f52; background: linear-gradient(135deg, #22a05e, #157a45);
+               color: #fff; }
+.btn-approve:hover { border-color: #136d3d; background: linear-gradient(135deg, #27b36a, #178a4e);
+                     color: #fff; }
+.btn-reject { border-color: #d98282; background: #fff5f5; color: #b42318; }
+.btn-reject:hover { border-color: #c95858; background: #ffe8e8; color: #8f1d13; }
+.dataset-dialog, .annotation-dialog { width: min(700px, calc(100vw - 32px)); max-height: 85vh; padding: 0;
                   border: 1px solid #cfdeef; border-radius: 16px; background: #fff;
                   color: #10243d;
                   box-shadow: 0 24px 64px -18px rgba(10, 30, 60, .45); }
-.dataset-dialog::backdrop { background: rgba(9, 24, 44, .42);
+.dataset-dialog::backdrop, .annotation-dialog::backdrop { background: rgba(9, 24, 44, .42);
                             -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .dataset-dialog-head { display: flex; justify-content: space-between; align-items: center;
                        gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e7eef7;
@@ -381,12 +397,129 @@ textarea:focus-visible, summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+html[data-theme="dark"] {
+  background: radial-gradient(960px 460px at 10% -8%, #162a4a 0, rgba(22,42,74,0) 62%),
+              radial-gradient(840px 420px at 92% -4%, #103344 0, rgba(16,51,68,0) 58%),
+              linear-gradient(180deg, #0b1220 0%, #0f172a 55%, #111b2e 100%);
+}
+html[data-theme="dark"] body { color: #e2e8f0; }
+html[data-theme="dark"] header.top {
+  border-color: #293850;
+  background: radial-gradient(520px 180px at 100% 0%, rgba(56, 139, 253, .18), transparent 70%),
+              linear-gradient(135deg, #131e33 0%, #16233b 58%, #182a48 100%);
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] .section h2,
+html[data-theme="dark"] .subsection h3,
+html[data-theme="dark"] .kpi-value,
+html[data-theme="dark"] .scalar-value,
+html[data-theme="dark"] figure.chart figcaption,
+html[data-theme="dark"] .dataset-dialog-head h3,
+html[data-theme="dark"] .account-summary-name,
+html[data-theme="dark"] .login-option-name,
+html[data-theme="dark"] .annotation-heading,
+html[data-theme="dark"] .signed-out h2 { color: #f1f5f9; }
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .kpi-label,
+html[data-theme="dark"] .kpi-sub,
+html[data-theme="dark"] .kpi-unit,
+html[data-theme="dark"] .scalar-tag,
+html[data-theme="dark"] .scalar-meta,
+html[data-theme="dark"] .dataset-count,
+html[data-theme="dark"] .account-summary-role,
+html[data-theme="dark"] .account-account,
+html[data-theme="dark"] .login-option-meta { color: #94a3b8; }
+html[data-theme="dark"] .stage-tabs {
+  border-bottom-color: #26344b; background: rgba(15, 23, 42, .88);
+}
+html[data-theme="dark"] .stage-tab {
+  border-color: #2d3e58; background: rgba(23, 34, 54, .92); color: #cbd5e1;
+}
+html[data-theme="dark"] .stage-tab:hover { border-color: #4b74b5; background: #1e2d48; color: #fff; }
+html[data-theme="dark"] .section,
+html[data-theme="dark"] .signed-out {
+  border-color: #25344b; background: rgba(19, 29, 48, .92);
+}
+html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .scalar,
+html[data-theme="dark"] figure.chart,
+html[data-theme="dark"] .dataset-filters,
+html[data-theme="dark"] .feedback-panel,
+html[data-theme="dark"] .section-jump,
+html[data-theme="dark"] details,
+html[data-theme="dark"] .login-option {
+  border-color: #283851; background: #152136;
+}
+html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .dataset-dialog,
+html[data-theme="dark"] .annotation-dialog,
+html[data-theme="dark"] .lang-menu,
+html[data-theme="dark"] .account-menu {
+  border-color: #2a3a54; background: #131e32; color: #e2e8f0;
+}
+html[data-theme="dark"] .dataset-dialog-head {
+  border-bottom-color: #26364f; background: #16233a;
+}
+html[data-theme="dark"] th {
+  border-bottom-color: #2b3c57; background: #192740; color: #cbd5e1;
+}
+html[data-theme="dark"] td { border-bottom-color: #213048; }
+html[data-theme="dark"] tr:nth-child(even) td { background: #162238; }
+html[data-theme="dark"] tr:hover td,
+html[data-theme="dark"] .dataset-row:hover,
+html[data-theme="dark"] .annotation-task-row:hover { background: #1d2d4a; }
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] #theme-toggle,
+html[data-theme="dark"] #lang-toggle,
+html[data-theme="dark"] #account-toggle,
+html[data-theme="dark"] .section-jump-btn,
+html[data-theme="dark"] .back-to-top,
+html[data-theme="dark"] .dataset-filter select,
+html[data-theme="dark"] .dataset-search,
+html[data-theme="dark"] .role-select,
+html[data-theme="dark"] .feedback-field input,
+html[data-theme="dark"] .feedback-field select,
+html[data-theme="dark"] .feedback-field textarea,
+html[data-theme="dark"] .annotation-note-input {
+  border-color: #324666; background: #18263e; color: #e2e8f0;
+}
+html[data-theme="dark"] .btn:hover,
+html[data-theme="dark"] .section-jump-btn:hover {
+  border-color: #5483cc; background: #203252; color: #93c5fd;
+}
+html[data-theme="dark"] code {
+  background: #1d2d47; color: #93c5fd; box-shadow: inset 0 0 0 1px #2f4568;
+}
+html[data-theme="dark"] .pill {
+  border-color: #324b73; background: #1b2c48; color: #93c5fd;
+}
+html[data-theme="dark"] .pill.pass {
+  border-color: #1f5c3e; background: #123324; color: #6ee7b7;
+}
+html[data-theme="dark"] .annotation-pre {
+  border-color: #2d405f; background: #0f1829; color: #e2e8f0;
+}
+html[data-theme="dark"] .hist-track { background: #22324d; }
+html[data-theme="dark"] .account-switch-list {
+  border-color: #283851; background: #10192a;
+}
+html[data-theme="dark"] .lang-option,
+html[data-theme="dark"] .account-option,
+html[data-theme="dark"] .account-switch-option { color: #cbd5e1; }
+html[data-theme="dark"] .lang-option:hover,
+html[data-theme="dark"] .account-option:hover,
+html[data-theme="dark"] .account-switch-option:hover {
+  background: #1e2f4d; color: #fff;
+}
+html[data-theme="dark"] .link-button { color: #60a5fa; }
+html[data-theme="dark"] .ui-toast { background: #2474ff; }
 </style>
 </head>
 <body>
 <header class="top">
 <h1 data-en="RTL Coding Agent Dashboard" data-zh="RTL Coding Agent Dashboard">RTL Coding Agent Dashboard</h1>
 <div class="header-controls">
+<div class="theme-switcher"><button id="theme-toggle" class="btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="theme-icon" data-theme-moon viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg><svg class="theme-icon" data-theme-sun viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button></div>
 <div class="lang-switcher"><button id="lang-toggle" class="btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Choose language" title="Choose language"><svg class="globe-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path></svg></button><div class="lang-menu" id="lang-menu" role="menu" hidden><button class="lang-option" type="button" role="menuitemradio" data-lang-choice="en" aria-checked="true">English</button><button class="lang-option" type="button" role="menuitemradio" data-lang-choice="zh" aria-checked="false">中文</button></div></div>
 <div class="account-switcher"><button id="account-toggle" class="btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account" title="Account"><svg class="account-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.4 3.6-6 8-6s8 2.6 8 6"></path></svg></button><div class="account-menu" id="account-menu" role="menu" hidden><div class="account-summary"><span class="account-summary-name" data-account-name></span><span class="account-summary-role" data-account-role></span></div><button class="account-option" id="account-switch" type="button" role="menuitem" aria-controls="account-switch-list" aria-expanded="false" data-account-action="switch" hidden><span data-en="Switch account" data-zh="切换账号">Switch account</span></button><div class="account-switch-list" id="account-switch-list" role="group" aria-label="Demo accounts" hidden><button class="account-switch-option" type="button" role="menuitemradio" aria-checked="false" data-switch-user="u-admin"><span class="account-switch-line"><span class="account-switch-name" data-en="Chen Jie" data-zh="陈杰">Chen Jie</span><span class="account-switch-tag"><span data-en="Current" data-zh="当前">Current</span></span></span><span class="account-switch-meta"><code>chen.jie@demo.local</code> | <span data-switch-role="u-admin" data-en="Admin" data-zh="管理员">Admin</span></span></button><button class="account-switch-option" type="button" role="menuitemradio" aria-checked="false" data-switch-user="u-researcher"><span class="account-switch-line"><span class="account-switch-name" data-en="Zhou Tao" data-zh="周涛">Zhou Tao</span><span class="account-switch-tag"><span data-en="Current" data-zh="当前">Current</span></span></span><span class="account-switch-meta"><code>zhou.tao@demo.local</code> | <span data-switch-role="u-researcher" data-en="Researcher" data-zh="研究员">Researcher</span></span></button><button class="account-switch-option" type="button" role="menuitemradio" aria-checked="false" data-switch-user="u-operator"><span class="account-switch-line"><span class="account-switch-name" data-en="Wu Lei" data-zh="吴磊">Wu Lei</span><span class="account-switch-tag"><span data-en="Current" data-zh="当前">Current</span></span></span><span class="account-switch-meta"><code>wu.lei@demo.local</code> | <span data-switch-role="u-operator" data-en="Operator" data-zh="运维员">Operator</span></span></button><button class="account-switch-option" type="button" role="menuitemradio" aria-checked="false" data-switch-user="u-annotator"><span class="account-switch-line"><span class="account-switch-name" data-en="Lin Yu" data-zh="林雨">Lin Yu</span><span class="account-switch-tag"><span data-en="Current" data-zh="当前">Current</span></span></span><span class="account-switch-meta"><code>lin.yu@demo.local</code> | <span data-switch-role="u-annotator" data-en="Annotator" data-zh="标注员">Annotator</span></span></button><button class="account-switch-option" type="button" role="menuitemradio" aria-checked="false" data-switch-user="u-syn-annotator"><span class="account-switch-line"><span class="account-switch-name" data-en="Sun Wei" data-zh="孙伟">Sun Wei</span><span class="account-switch-tag"><span data-en="Current" data-zh="当前">Current</span></span></span><span class="account-switch-meta"><code>sun.wei@demo.local</code> | <span data-switch-role="u-syn-annotator" data-en="Annotator" data-zh="标注员">Annotator</span></span></button><button class="account-switch-option" type="button" role="menuitemradio" aria-checked="false" data-switch-user="u-reviewer"><span class="account-switch-line"><span class="account-switch-name" data-en="Zhao Min" data-zh="赵敏">Zhao Min</span><span class="account-switch-tag"><span data-en="Current" data-zh="当前">Current</span></span></span><span class="account-switch-meta"><code>zhao.min@demo.local</code> | <span data-switch-role="u-reviewer" data-en="Reviewer" data-zh="审核员">Reviewer</span></span></button><button class="account-switch-option" type="button" role="menuitemradio" aria-checked="false" data-switch-user="u-experience"><span class="account-switch-line"><span class="account-switch-name" data-en="Wang Hao" data-zh="王浩">Wang Hao</span><span class="account-switch-tag"><span data-en="Current" data-zh="当前">Current</span></span></span><span class="account-switch-meta"><code>wang.hao@demo.local</code> | <span data-switch-role="u-experience" data-en="Experiencer" data-zh="体验官">Experiencer</span></span></button></div><button class="account-option" id="account-login" type="button" role="menuitem" data-account-action="login"><span data-en="Sign in" data-zh="登录">Sign in</span></button><button class="account-option" id="account-logout" type="button" role="menuitem" data-account-action="logout"><span data-en="Log out" data-zh="退出登录">Log out</span></button><button class="account-option" id="account-reset" type="button" role="menuitem" data-account-action="reset"><span data-en="Reset demo roles and permissions" data-zh="重置示例角色与权限">Reset demo roles and permissions</span></button></div></div>
 </div>
@@ -502,9 +635,33 @@ textarea:focus-visible, summary:focus-visible {
 </div><div class="annotation-heading" data-en="Annotation tasks" data-zh="标注任务">Annotation tasks</div><div class="table-wrap">
 <table>
 <tr><th data-en="Task" data-zh="任务">Task</th><th data-en="Batch" data-zh="批次">Batch</th><th data-en="Annotator" data-zh="标注人员">Annotator</th><th data-en="Track" data-zh="标注分工">Track</th><th class="num" data-en="Progress" data-zh="进度">Progress</th><th data-en="Reviewer" data-zh="审核人员">Reviewer</th><th data-en="Status" data-zh="状态">Status</th></tr>
-<tr class="annotation-task-row" data-annotation-task="rtl-ann-1" data-annotator="chen-jie" data-role="de"><td><code>rtl-ann-1</code></td><td><span data-en="DE batch 1 | 180 prompts" data-zh="数字设计批次 1 | 180 条提示">DE batch 1 | 180 prompts</span></td><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td><td class="num">180 / 180</td><td>Lin Yu (林雨)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-2" data-annotator="chen-jie" data-role="de"><td><code>rtl-ann-2</code></td><td><span data-en="DE batch 2 | 140 prompts" data-zh="数字设计批次 2 | 140 条提示">DE batch 2 | 140 prompts</span></td><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td><td class="num">140 / 140</td><td>Zhao Min (赵敏)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-3" data-annotator="chen-jie" data-role="de"><td><code>rtl-ann-3</code></td><td><span data-en="DE batch 3 | 100 prompts" data-zh="数字设计批次 3 | 100 条提示">DE batch 3 | 100 prompts</span></td><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td><td class="num">66 / 100</td><td>Zhao Min (赵敏)</td><td><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-4" data-annotator="lin-yu" data-role="dv"><td><code>rtl-ann-4</code></td><td><span data-en="DV batch 1 | 150 prompts" data-zh="设计验证批次 1 | 150 条提示">DV batch 1 | 150 prompts</span></td><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td><td class="num">150 / 150</td><td>Chen Jie (陈杰)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-5" data-annotator="lin-yu" data-role="dv"><td><code>rtl-ann-5</code></td><td><span data-en="DV batch 2 | 100 prompts" data-zh="设计验证批次 2 | 100 条提示">DV batch 2 | 100 prompts</span></td><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td><td class="num">100 / 100</td><td>Zhao Min (赵敏)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-6" data-annotator="lin-yu" data-role="dv"><td><code>rtl-ann-6</code></td><td><span data-en="DV batch 3 | 60 prompts" data-zh="设计验证批次 3 | 60 条提示">DV batch 3 | 60 prompts</span></td><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td><td class="num">52 / 60</td><td>Zhao Min (赵敏)</td><td><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-7" data-annotator="sun-wei" data-role="syn_sta"><td><code>rtl-ann-7</code></td><td><span data-en="SYN+STA batch 1 | 100 prompts" data-zh="综合与 STA 批次 1 | 100 条提示">SYN+STA batch 1 | 100 prompts</span></td><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td><td class="num">100 / 100</td><td>Lin Yu (林雨)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-8" data-annotator="sun-wei" data-role="syn_sta"><td><code>rtl-ann-8</code></td><td><span data-en="SYN+STA batch 2 | 60 prompts" data-zh="综合与 STA 批次 2 | 60 条提示">SYN+STA batch 2 | 60 prompts</span></td><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td><td class="num">54 / 60</td><td>Zhao Min (赵敏)</td><td><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-9" data-annotator="sun-wei" data-role="syn_sta"><td><code>rtl-ann-9</code></td><td><span data-en="SYN+STA batch 3 | 20 prompts" data-zh="综合与 STA 批次 3 | 20 条提示">SYN+STA batch 3 | 20 prompts</span></td><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td><td class="num">0 / 20</td><td>Zhao Min (赵敏)</td><td><span class="warn" data-en="not started" data-zh="未开始">not started</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-10" data-annotator="zhao-min" data-role="qa"><td><code>rtl-ann-10</code></td><td><span data-en="Release QA batch 1 | 90 rows" data-zh="发布质检批次 1 | 90 行">Release QA batch 1 | 90 rows</span></td><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td><td class="num">90 / 90</td><td>Chen Jie (陈杰)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-11" data-annotator="zhao-min" data-role="qa"><td><code>rtl-ann-11</code></td><td><span data-en="Release QA batch 2 | 80 rows" data-zh="发布质检批次 2 | 80 行">Release QA batch 2 | 80 rows</span></td><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td><td class="num">80 / 80</td><td>Lin Yu (林雨)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-12" data-annotator="zhao-min" data-role="qa"><td><code>rtl-ann-12</code></td><td><span data-en="Release QA batch 3 | 70 rows" data-zh="发布质检批次 3 | 70 行">Release QA batch 3 | 70 rows</span></td><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td><td class="num">70 / 70</td><td>Sun Wei (孙伟)</td><td><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr>
+<tr class="annotation-task-row" data-annotation-task="rtl-ann-1" data-annotator="chen-jie" data-role="de"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-1">rtl-ann-1</button></td><td><span data-en="DE batch 1 | 180 prompts" data-zh="数字设计批次 1 | 180 条提示">DE batch 1 | 180 prompts</span></td><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td><td class="num">180 / 180</td><td>Lin Yu (林雨)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-2" data-annotator="chen-jie" data-role="de"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-2">rtl-ann-2</button></td><td><span data-en="DE batch 2 | 140 prompts" data-zh="数字设计批次 2 | 140 条提示">DE batch 2 | 140 prompts</span></td><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td><td class="num">140 / 140</td><td>Zhao Min (赵敏)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-3" data-annotator="chen-jie" data-role="de"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-3">rtl-ann-3</button></td><td><span data-en="DE batch 3 | 100 prompts" data-zh="数字设计批次 3 | 100 条提示">DE batch 3 | 100 prompts</span></td><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td><td class="num">66 / 100</td><td>Zhao Min (赵敏)</td><td data-annotation-status-cell><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-4" data-annotator="lin-yu" data-role="dv"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-4">rtl-ann-4</button></td><td><span data-en="DV batch 1 | 150 prompts" data-zh="设计验证批次 1 | 150 条提示">DV batch 1 | 150 prompts</span></td><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td><td class="num">150 / 150</td><td>Chen Jie (陈杰)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-5" data-annotator="lin-yu" data-role="dv"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-5">rtl-ann-5</button></td><td><span data-en="DV batch 2 | 100 prompts" data-zh="设计验证批次 2 | 100 条提示">DV batch 2 | 100 prompts</span></td><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td><td class="num">100 / 100</td><td>Zhao Min (赵敏)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-6" data-annotator="lin-yu" data-role="dv"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-6">rtl-ann-6</button></td><td><span data-en="DV batch 3 | 60 prompts" data-zh="设计验证批次 3 | 60 条提示">DV batch 3 | 60 prompts</span></td><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td><td class="num">52 / 60</td><td>Zhao Min (赵敏)</td><td data-annotation-status-cell><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-7" data-annotator="sun-wei" data-role="syn_sta"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-7">rtl-ann-7</button></td><td><span data-en="SYN+STA batch 1 | 100 prompts" data-zh="综合与 STA 批次 1 | 100 条提示">SYN+STA batch 1 | 100 prompts</span></td><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td><td class="num">100 / 100</td><td>Lin Yu (林雨)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-8" data-annotator="sun-wei" data-role="syn_sta"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-8">rtl-ann-8</button></td><td><span data-en="SYN+STA batch 2 | 60 prompts" data-zh="综合与 STA 批次 2 | 60 条提示">SYN+STA batch 2 | 60 prompts</span></td><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td><td class="num">54 / 60</td><td>Zhao Min (赵敏)</td><td data-annotation-status-cell><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-9" data-annotator="sun-wei" data-role="syn_sta"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-9">rtl-ann-9</button></td><td><span data-en="SYN+STA batch 3 | 20 prompts" data-zh="综合与 STA 批次 3 | 20 条提示">SYN+STA batch 3 | 20 prompts</span></td><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td><td class="num">0 / 20</td><td>Zhao Min (赵敏)</td><td data-annotation-status-cell><span class="warn" data-en="not started" data-zh="未开始">not started</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-10" data-annotator="zhao-min" data-role="qa"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-10">rtl-ann-10</button></td><td><span data-en="Release QA batch 1 | 90 rows" data-zh="发布质检批次 1 | 90 行">Release QA batch 1 | 90 rows</span></td><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td><td class="num">90 / 90</td><td>Chen Jie (陈杰)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-11" data-annotator="zhao-min" data-role="qa"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-11">rtl-ann-11</button></td><td><span data-en="Release QA batch 2 | 80 rows" data-zh="发布质检批次 2 | 80 行">Release QA batch 2 | 80 rows</span></td><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td><td class="num">80 / 80</td><td>Lin Yu (林雨)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr><tr class="annotation-task-row" data-annotation-task="rtl-ann-12" data-annotator="zhao-min" data-role="qa"><td><button class="link-button" type="button" data-annotation-open="rtl-ann-12">rtl-ann-12</button></td><td><span data-en="Release QA batch 3 | 70 rows" data-zh="发布质检批次 3 | 70 行">Release QA batch 3 | 70 rows</span></td><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td><td class="num">70 / 70</td><td>Sun Wei (孙伟)</td><td data-annotation-status-cell><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr>
 </table>
-</div><p class="dataset-empty" data-annotation-empty hidden data-en="No annotation tasks match the selected filters." data-zh="没有符合当前筛选条件的标注任务。">No annotation tasks match the selected filters.</p></div></div>
+</div><p class="dataset-empty" data-annotation-empty hidden data-en="No annotation tasks match the selected filters." data-zh="没有符合当前筛选条件的标注任务。">No annotation tasks match the selected filters.</p><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-1" aria-label="rtl-ann-1"><div class="dataset-dialog-head"><h3>rtl-ann-1 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="DE batch 1 | 180 prompts" data-zh="数字设计批次 1 | 180 条提示">DE batch 1 | 180 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Lin Yu (林雨)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-1 | DE batch 1 | 180 prompts
+Track: Design entry annotator | Progress: 180 / 180
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-2" aria-label="rtl-ann-2"><div class="dataset-dialog-head"><h3>rtl-ann-2 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="DE batch 2 | 140 prompts" data-zh="数字设计批次 2 | 140 条提示">DE batch 2 | 140 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Zhao Min (赵敏)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-2 | DE batch 2 | 140 prompts
+Track: Design entry annotator | Progress: 140 / 140
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-3" aria-label="rtl-ann-3"><div class="dataset-dialog-head"><h3>rtl-ann-3 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="DE batch 3 | 100 prompts" data-zh="数字设计批次 3 | 100 条提示">DE batch 3 | 100 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Chen Jie" data-zh="陈杰">Chen Jie</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Design entry annotator" data-zh="数字设计标注员">Design entry annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Zhao Min (赵敏)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-3 | DE batch 3 | 100 prompts
+Track: Design entry annotator | Progress: 66 / 100
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-4" aria-label="rtl-ann-4"><div class="dataset-dialog-head"><h3>rtl-ann-4 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="DV batch 1 | 150 prompts" data-zh="设计验证批次 1 | 150 条提示">DV batch 1 | 150 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Chen Jie (陈杰)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-4 | DV batch 1 | 150 prompts
+Track: Design verification annotator | Progress: 150 / 150
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-5" aria-label="rtl-ann-5"><div class="dataset-dialog-head"><h3>rtl-ann-5 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="DV batch 2 | 100 prompts" data-zh="设计验证批次 2 | 100 条提示">DV batch 2 | 100 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Zhao Min (赵敏)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-5 | DV batch 2 | 100 prompts
+Track: Design verification annotator | Progress: 100 / 100
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-6" aria-label="rtl-ann-6"><div class="dataset-dialog-head"><h3>rtl-ann-6 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="DV batch 3 | 60 prompts" data-zh="设计验证批次 3 | 60 条提示">DV batch 3 | 60 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Lin Yu" data-zh="林雨">Lin Yu</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Design verification annotator" data-zh="设计验证标注员">Design verification annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Zhao Min (赵敏)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-6 | DV batch 3 | 60 prompts
+Track: Design verification annotator | Progress: 52 / 60
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-7" aria-label="rtl-ann-7"><div class="dataset-dialog-head"><h3>rtl-ann-7 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="SYN+STA batch 1 | 100 prompts" data-zh="综合与 STA 批次 1 | 100 条提示">SYN+STA batch 1 | 100 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Lin Yu (林雨)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-7 | SYN+STA batch 1 | 100 prompts
+Track: Synthesis + STA annotator | Progress: 100 / 100
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-8" aria-label="rtl-ann-8"><div class="dataset-dialog-head"><h3>rtl-ann-8 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="SYN+STA batch 2 | 60 prompts" data-zh="综合与 STA 批次 2 | 60 条提示">SYN+STA batch 2 | 60 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Zhao Min (赵敏)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pill" data-en="in progress" data-zh="进行中">in progress</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-8 | SYN+STA batch 2 | 60 prompts
+Track: Synthesis + STA annotator | Progress: 54 / 60
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-9" aria-label="rtl-ann-9"><div class="dataset-dialog-head"><h3>rtl-ann-9 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="SYN+STA batch 3 | 20 prompts" data-zh="综合与 STA 批次 3 | 20 条提示">SYN+STA batch 3 | 20 prompts</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Sun Wei" data-zh="孙伟">Sun Wei</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="Synthesis + STA annotator" data-zh="综合与 STA 标注员">Synthesis + STA annotator</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Zhao Min (赵敏)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="warn" data-en="not started" data-zh="未开始">not started</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-9 | SYN+STA batch 3 | 20 prompts
+Track: Synthesis + STA annotator | Progress: 0 / 20
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-10" aria-label="rtl-ann-10"><div class="dataset-dialog-head"><h3>rtl-ann-10 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="Release QA batch 1 | 90 rows" data-zh="发布质检批次 1 | 90 行">Release QA batch 1 | 90 rows</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Chen Jie (陈杰)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-10 | Release QA batch 1 | 90 rows
+Track: QA reviewer | Progress: 90 / 90
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-11" aria-label="rtl-ann-11"><div class="dataset-dialog-head"><h3>rtl-ann-11 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="Release QA batch 2 | 80 rows" data-zh="发布质检批次 2 | 80 行">Release QA batch 2 | 80 rows</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Lin Yu (林雨)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-11 | Release QA batch 2 | 80 rows
+Track: QA reviewer | Progress: 80 / 80
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog><dialog class="annotation-dialog" data-annotation-dialog="rtl-ann-12" aria-label="rtl-ann-12"><div class="dataset-dialog-head"><h3>rtl-ann-12 | <span data-en="Annotation review" data-zh="标注审核">Annotation review</span></h3><div class="dataset-dialog-actions"><button class="btn btn-sm" type="button" data-annotation-prev data-en="Prev" data-zh="上一条">Prev</button><button class="btn btn-sm" type="button" data-annotation-next data-en="Next" data-zh="下一条">Next</button><button class="btn btn-sm" type="button" data-annotation-close data-en="Close" data-zh="关闭">Close</button></div></div><div class="dataset-dialog-body"><table><tr><th><span data-en="Batch" data-zh="批次">Batch</span></th><td><span data-en="Release QA batch 3 | 70 rows" data-zh="发布质检批次 3 | 70 行">Release QA batch 3 | 70 rows</span></td></tr><tr><th><span data-en="Annotator" data-zh="标注人员">Annotator</span></th><td><span data-en="Zhao Min" data-zh="赵敏">Zhao Min</span></td></tr><tr><th><span data-en="Track" data-zh="标注分工">Track</span></th><td><span data-en="QA reviewer" data-zh="质检审核员">QA reviewer</span></td></tr><tr><th><span data-en="Reviewer" data-zh="审核人员">Reviewer</span></th><td>Sun Wei (孙伟)</td></tr><tr><th><span data-en="Status" data-zh="状态">Status</span></th><td data-annotation-dialog-status><span class="pass" data-en="completed" data-zh="已完成">completed</span></td></tr></table><div class="annotation-heading"><span data-en="Model pre-annotation" data-zh="模型预标注结果">Model pre-annotation</span></div><pre class="annotation-pre">Task: rtl-ann-12 | Release QA batch 3 | 70 rows
+Track: QA reviewer | Progress: 70 / 70
+Model pre-annotation: ports/labels aligned, confidence 0.96, ready for human review.</pre><div class="annotation-heading"><span data-en="Review note / correction" data-zh="审核批注 / 修正内容">Review note / correction</span></div><textarea class="annotation-note-input" data-annotation-note data-en-placeholder="Confirm pre-annotation or enter correction..." data-zh-placeholder="确认预标注结果，或填写修正意见..."></textarea><div class="annotation-review-bar"><button class="btn btn-approve" type="button" data-annotation-approve-next data-en="Approve &amp; Next" data-zh="通过并下一条">Approve &amp; Next</button><button class="btn" type="button" data-annotation-approve data-en="Approve" data-zh="通过">Approve</button><button class="btn btn-reject" type="button" data-annotation-reject data-en="Needs fix" data-zh="退回重标">Needs fix</button></div></div></dialog></div></div>
 </section>
 <section class="stage-panel" id="model" role="tabpanel" aria-labelledby="tab-model" data-stage-panel="model" hidden>
 <div class="section"><h2 data-en="Models" data-zh="模型列表">Models</h2>
@@ -1408,7 +1565,7 @@ textarea:focus-visible, summary:focus-visible {
 <div class="section"><h2 data-en="Inference" data-zh="推理">Inference</h2>
 
 <table>
-<tr><th data-en="total wall" data-zh="总墙钟">total wall</th><td>0.371 s</td></tr>
+<tr><th data-en="total wall" data-zh="总墙钟">total wall</th><td>0.248 s</td></tr>
 <tr><th data-en="model" data-zh="模型">model</th><td><code>recorded golden patch</code></td></tr>
 <tr><th data-en="quantization" data-zh="量化">quantization</th><td><code>-</code></td></tr>
 <tr><th data-en="reward" data-zh="奖励">reward</th><td>1.0</td></tr>
@@ -1569,18 +1726,18 @@ endmodule
 
 <table>
 <tr><th data-en="stage" data-zh="阶段">stage</th><th class="num" data-en="ms" data-zh="毫秒">ms</th></tr>
-<tr><td>data</td><td class="num"><span class="bar" style="width:38.2px"></span>87.82 ms</td></tr>
-<tr><td>model</td><td class="num"><span class="bar" style="width:2.1px"></span>4.76 ms</td></tr>
+<tr><td>data</td><td class="num"><span class="bar" style="width:10.7px"></span>19.78 ms</td></tr>
+<tr><td>model</td><td class="num"><span class="bar" style="width:2.2px"></span>4.09 ms</td></tr>
 <tr><td>training</td><td class="num"><span class="bar" style="width:0.0px"></span>0.04 ms</td></tr>
 <tr><td>inference</td><td class="num"><span class="bar" style="width:0.0px"></span>0 ms</td></tr>
 <tr><td>harness</td><td class="num"><span class="bar" style="width:0.0px"></span>0 ms</td></tr>
-<tr><td>eval</td><td class="num"><span class="bar" style="width:120.0px"></span>275.97 ms</td></tr>
+<tr><td>eval</td><td class="num"><span class="bar" style="width:120.0px"></span>222.5 ms</td></tr>
 <tr><td>safety</td><td class="num"><span class="bar" style="width:0.0px"></span>0.02 ms</td></tr>
-<tr><td>ops</td><td class="num"><span class="bar" style="width:0.5px"></span>1.25 ms</td></tr>
+<tr><td>ops</td><td class="num"><span class="bar" style="width:0.4px"></span>0.82 ms</td></tr>
 <tr><th data-en="trace spans" data-zh="Trace span 数">trace spans</th><td>1</td></tr>
 <tr><th data-en="feedback verified" data-zh="已核验反馈">feedback verified</th><td>1</td></tr>
 <tr><th data-en="aug exported" data-zh="导出增强数">aug exported</th><td>1</td></tr>
-<tr><th data-en="total wall" data-zh="总墙钟">total wall</th><td>0.371 s</td></tr>
+<tr><th data-en="total wall" data-zh="总墙钟">total wall</th><td>0.248 s</td></tr>
 <tr><th data-en="profile" data-zh="profile">profile</th><td><code>local-smoke</code></td></tr>
 </table><div class="actions">
 <button class="btn" type="button" data-copy="make smoke" data-en="run ops smoke" data-zh="运行运维 smoke">run ops smoke</button>
@@ -1591,6 +1748,7 @@ endmodule
 <script>
 (() => {
   const root = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
   const toggle = document.getElementById("lang-toggle");
   const langMenu = document.getElementById("lang-menu");
   const langChoices = [...document.querySelectorAll("[data-lang-choice]")];
@@ -1605,6 +1763,8 @@ endmodule
   const roleOverrideKey = sessionKey + "-roles";
   const permissionOverrideKey = sessionKey + "-permissions";
   const languageKey = sessionKey + "-language";
+  const themeKey = sessionKey + "-theme";
+  const annotationStateKey = sessionKey + "-annotations";
   const LOGGED_OUT_SENTINEL = "__signed_out__";
   const accountToggle = document.getElementById("account-toggle");
   const accountMenu = document.getElementById("account-menu");
@@ -1623,6 +1783,7 @@ endmodule
     ...document.querySelectorAll("[data-en-placeholder][data-zh-placeholder]")
   ];
   let lang = "en";
+  let theme = "light";
   let currentUserId = null;
   let feedbackStatusKey = "";
   let feedbackStatusClass = "";
@@ -1839,6 +2000,52 @@ endmodule
       return;
     }
   }
+  function loadTheme() {
+    try {
+      const stored = localStorage.getItem(themeKey);
+      if (stored === "dark" || stored === "light") {
+        theme = stored;
+      }
+    } catch (error) {
+      return;
+    }
+  }
+  function saveTheme() {
+    try {
+      localStorage.setItem(themeKey, theme);
+    } catch (error) {
+      return;
+    }
+  }
+  function applyTheme() {
+    if (theme === "dark") {
+      root.setAttribute("data-theme", "dark");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    if (themeToggle) {
+      const sun = themeToggle.querySelector("[data-theme-sun]");
+      const moon = themeToggle.querySelector("[data-theme-moon]");
+      if (sun) {
+        sun.hidden = theme !== "dark";
+      }
+      if (moon) {
+        moon.hidden = theme === "dark";
+      }
+      const label = theme === "dark"
+        ? uiText("Switch to light mode", "切换浅色模式")
+        : uiText("Switch to dark mode", "切换深色模式");
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.setAttribute("title", label);
+    }
+  }
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      theme = theme === "dark" ? "light" : "dark";
+      saveTheme();
+      applyTheme();
+    });
+  }
   function resetDemoData() {
     try {
       localStorage.removeItem(roleOverrideKey);
@@ -1977,6 +2184,7 @@ endmodule
     renderAccount();
     renderPeople();
     renderFeedbackStatus();
+    applyTheme();
     filterDatasetBrowsers();
     filterAnnotationPlatforms();
     for (const panel of document.querySelectorAll("[data-stage-panel]")) {
@@ -2044,7 +2252,23 @@ endmodule
       filterDataset(browser);
     }
   }
-  function annotationMatches(row, selects) {
+  function currentAnnotatorSlug(platform) {
+    const user = currentUser();
+    if (!user || user.role !== "annotator") {
+      return null;
+    }
+    const members = [...platform.querySelectorAll("[data-annotation-member]")];
+    const slugs = members.map((m) => m.dataset.annotator || "");
+    const byName = String(user.name_en || "").trim().toLowerCase().replace(/\s+/g, "-");
+    if (slugs.includes(byName)) {
+      return byName;
+    }
+    return slugs[0] || null;
+  }
+  function annotationMatches(row, selects, ownSlug) {
+    if (ownSlug && row.getAttribute("data-annotator") !== ownSlug) {
+      return false;
+    }
     for (const select of selects) {
       if (!select.value) {
         continue;
@@ -2058,18 +2282,28 @@ endmodule
   }
   function filterAnnotationPlatform(platform) {
     const selects = [...platform.querySelectorAll("[data-annotation-select]")];
+    const ownSlug = currentAnnotatorSlug(platform);
+    const annotatorSelect = platform.querySelector('[data-annotation-select="annotator"]');
+    if (annotatorSelect) {
+      if (ownSlug) {
+        annotatorSelect.value = ownSlug;
+        annotatorSelect.disabled = true;
+      } else {
+        annotatorSelect.disabled = false;
+      }
+    }
     const tasks = [...platform.querySelectorAll("[data-annotation-task]")];
     const members = [...platform.querySelectorAll("[data-annotation-member]")];
     let visible = 0;
     for (const task of tasks) {
-      const show = annotationMatches(task, selects);
+      const show = annotationMatches(task, selects, ownSlug);
       task.hidden = !show;
       if (show) {
         visible += 1;
       }
     }
     for (const member of members) {
-      member.hidden = !annotationMatches(member, selects);
+      member.hidden = !annotationMatches(member, selects, ownSlug);
     }
     const count = platform.querySelector("[data-annotation-count]");
     if (count) {
@@ -2084,7 +2318,154 @@ endmodule
     }
   }
   function filterAnnotationPlatforms() {
-    for (const platform of annotationPlatforms) {
+    function loadAnnotationState() {
+    try {
+      return JSON.parse(localStorage.getItem(annotationStateKey) || "{}");
+    } catch (error) {
+      return {};
+    }
+  }
+  function saveAnnotationState(state) {
+    try {
+      localStorage.setItem(annotationStateKey, JSON.stringify(state));
+    } catch (error) {
+      return;
+    }
+  }
+  function applyAnnotationDecision(taskId, verdict, note) {
+    const state = loadAnnotationState();
+    state[taskId] = { verdict: verdict, note: note || "" };
+    saveAnnotationState(state);
+    const row = document.querySelector('[data-annotation-task="' + taskId + '"]');
+    if (row) {
+      const statusCell = row.querySelector("[data-annotation-status-cell]");
+      if (statusCell) {
+        if (verdict === "approved") {
+          statusCell.innerHTML = '<span class="pass" data-en="approved" data-zh="已通过">' + uiText("approved", "已通过") + "</span>";
+        } else {
+          statusCell.innerHTML = '<span class="fail" data-en="needs fix" data-zh="需修正">' + uiText("needs fix", "需修正") + "</span>";
+        }
+      }
+    }
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (dialog) {
+      const statusEl = dialog.querySelector("[data-annotation-dialog-status]");
+      if (statusEl) {
+        statusEl.textContent = verdict === "approved"
+          ? uiText("Approved", "已通过")
+          : uiText("Needs fix", "需修正");
+      }
+    }
+  }
+  function visibleAnnotationIds(platform) {
+    if (!platform) {
+      return [];
+    }
+    return [...platform.querySelectorAll("[data-annotation-task]")]
+      .filter((row) => !row.hidden)
+      .map((row) => row.dataset.annotationTask || "");
+  }
+  function openAnnotationDialog(taskId) {
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return;
+    }
+    const state = loadAnnotationState();
+    const saved = state[taskId];
+    const noteEl = dialog.querySelector("[data-annotation-note]");
+    if (noteEl && saved && typeof saved.note === "string") {
+      noteEl.value = saved.note;
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(taskId);
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (prevBtn) {
+      prevBtn.disabled = idx <= 0;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = idx < 0 || idx >= ids.length - 1;
+    }
+  }
+  function stepAnnotationDialog(dialog, delta) {
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(dialog.dataset.annotationDialog || "");
+    const targetId = ids[idx + delta];
+    if (!targetId) {
+      return false;
+    }
+    dialog.close();
+    openAnnotationDialog(targetId);
+    return true;
+  }
+  for (const row of document.querySelectorAll("[data-annotation-task]")) {
+    row.addEventListener("click", () => {
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel) {
+        return;
+      }
+      openAnnotationDialog(row.dataset.annotationTask || "");
+    });
+  }
+  for (const dialog of document.querySelectorAll("[data-annotation-dialog]")) {
+    const taskId = dialog.dataset.annotationDialog || "";
+    const close = dialog.querySelector("[data-annotation-close]");
+    if (close) {
+      close.addEventListener("click", () => dialog.close());
+    }
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => stepAnnotationDialog(dialog, -1));
+    }
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => stepAnnotationDialog(dialog, 1));
+    }
+    const approveBtn = dialog.querySelector("[data-annotation-approve]");
+    if (approveBtn) {
+      approveBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Annotation approved", "已审核通过"));
+      });
+    }
+    const approveNextBtn = dialog.querySelector("[data-annotation-approve-next]");
+    if (approveNextBtn) {
+      approveNextBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Approved, moving to next", "已通过，进入下一条"));
+        if (!stepAnnotationDialog(dialog, 1)) {
+          dialog.close();
+        }
+      });
+    }
+    const rejectBtn = dialog.querySelector("[data-annotation-reject]");
+    if (rejectBtn) {
+      rejectBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "needs_fix", noteEl ? noteEl.value : "");
+        showToast(uiText("Marked as needs fix", "已退回重标"));
+      });
+    }
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+  }
+  const savedAnnotations = loadAnnotationState();
+  for (const [savedId, savedItem] of Object.entries(savedAnnotations)) {
+    if (savedItem && savedItem.verdict) {
+      applyAnnotationDecision(savedId, savedItem.verdict, savedItem.note || "");
+    }
+  }
+  for (const platform of annotationPlatforms) {
       filterAnnotationPlatform(platform);
     }
   }
@@ -2408,6 +2789,7 @@ endmodule
     }
     renderAccount();
     renderPeople();
+    filterAnnotationPlatforms();
   }
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => showStage(tab.dataset.stageTab, { reveal: true }));
@@ -2436,6 +2818,8 @@ endmodule
     });
   });
   loadLanguage();
+  loadTheme();
+  applyTheme();
   loadRoleOverrides();
   loadPermissionOverrides();
   loadCurrentUser();
@@ -2496,6 +2880,153 @@ endmodule
         }
         filterDataset(browser);
       });
+    }
+  }
+  function loadAnnotationState() {
+    try {
+      return JSON.parse(localStorage.getItem(annotationStateKey) || "{}");
+    } catch (error) {
+      return {};
+    }
+  }
+  function saveAnnotationState(state) {
+    try {
+      localStorage.setItem(annotationStateKey, JSON.stringify(state));
+    } catch (error) {
+      return;
+    }
+  }
+  function applyAnnotationDecision(taskId, verdict, note) {
+    const state = loadAnnotationState();
+    state[taskId] = { verdict: verdict, note: note || "" };
+    saveAnnotationState(state);
+    const row = document.querySelector('[data-annotation-task="' + taskId + '"]');
+    if (row) {
+      const statusCell = row.querySelector("[data-annotation-status-cell]");
+      if (statusCell) {
+        if (verdict === "approved") {
+          statusCell.innerHTML = '<span class="pass" data-en="approved" data-zh="已通过">' + uiText("approved", "已通过") + "</span>";
+        } else {
+          statusCell.innerHTML = '<span class="fail" data-en="needs fix" data-zh="需修正">' + uiText("needs fix", "需修正") + "</span>";
+        }
+      }
+    }
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (dialog) {
+      const statusEl = dialog.querySelector("[data-annotation-dialog-status]");
+      if (statusEl) {
+        statusEl.textContent = verdict === "approved"
+          ? uiText("Approved", "已通过")
+          : uiText("Needs fix", "需修正");
+      }
+    }
+  }
+  function visibleAnnotationIds(platform) {
+    if (!platform) {
+      return [];
+    }
+    return [...platform.querySelectorAll("[data-annotation-task]")]
+      .filter((row) => !row.hidden)
+      .map((row) => row.dataset.annotationTask || "");
+  }
+  function openAnnotationDialog(taskId) {
+    const dialog = document.querySelector('[data-annotation-dialog="' + taskId + '"]');
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return;
+    }
+    const state = loadAnnotationState();
+    const saved = state[taskId];
+    const noteEl = dialog.querySelector("[data-annotation-note]");
+    if (noteEl && saved && typeof saved.note === "string") {
+      noteEl.value = saved.note;
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(taskId);
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (prevBtn) {
+      prevBtn.disabled = idx <= 0;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = idx < 0 || idx >= ids.length - 1;
+    }
+  }
+  function stepAnnotationDialog(dialog, delta) {
+    const platform = dialog.closest("[data-annotation-platform]");
+    const ids = visibleAnnotationIds(platform);
+    const idx = ids.indexOf(dialog.dataset.annotationDialog || "");
+    const targetId = ids[idx + delta];
+    if (!targetId) {
+      return false;
+    }
+    dialog.close();
+    openAnnotationDialog(targetId);
+    return true;
+  }
+  for (const row of document.querySelectorAll("[data-annotation-task]")) {
+    row.addEventListener("click", () => {
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel) {
+        return;
+      }
+      openAnnotationDialog(row.dataset.annotationTask || "");
+    });
+  }
+  for (const dialog of document.querySelectorAll("[data-annotation-dialog]")) {
+    const taskId = dialog.dataset.annotationDialog || "";
+    const close = dialog.querySelector("[data-annotation-close]");
+    if (close) {
+      close.addEventListener("click", () => dialog.close());
+    }
+    const prevBtn = dialog.querySelector("[data-annotation-prev]");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => stepAnnotationDialog(dialog, -1));
+    }
+    const nextBtn = dialog.querySelector("[data-annotation-next]");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => stepAnnotationDialog(dialog, 1));
+    }
+    const approveBtn = dialog.querySelector("[data-annotation-approve]");
+    if (approveBtn) {
+      approveBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Annotation approved", "已审核通过"));
+      });
+    }
+    const approveNextBtn = dialog.querySelector("[data-annotation-approve-next]");
+    if (approveNextBtn) {
+      approveNextBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "approved", noteEl ? noteEl.value : "");
+        showToast(uiText("Approved, moving to next", "已通过，进入下一条"));
+        if (!stepAnnotationDialog(dialog, 1)) {
+          dialog.close();
+        }
+      });
+    }
+    const rejectBtn = dialog.querySelector("[data-annotation-reject]");
+    if (rejectBtn) {
+      rejectBtn.addEventListener("click", () => {
+        const noteEl = dialog.querySelector("[data-annotation-note]");
+        applyAnnotationDecision(taskId, "needs_fix", noteEl ? noteEl.value : "");
+        showToast(uiText("Marked as needs fix", "已退回重标"));
+      });
+    }
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+  }
+  const savedAnnotations = loadAnnotationState();
+  for (const [savedId, savedItem] of Object.entries(savedAnnotations)) {
+    if (savedItem && savedItem.verdict) {
+      applyAnnotationDecision(savedId, savedItem.verdict, savedItem.note || "");
     }
   }
   for (const platform of annotationPlatforms) {

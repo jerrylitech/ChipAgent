@@ -13,6 +13,8 @@ spec:
       num-cpus: "0"          # keep the head free of rtlcodingagent/data/training tasks
     template:
       spec:
+        nodeSelector:
+          node-pool: cpu-pool
         containers:
           - name: ray-head
             image: rayproject/ray:2.40.0-py312
@@ -32,6 +34,8 @@ spec:
         num-cpus: "16"
       template:
         spec:
+          nodeSelector:
+            node-pool: cpu-pool
           containers:
             - name: ray-worker
               image: rayproject/ray:2.40.0-py312
@@ -46,6 +50,8 @@ spec:
         num-gpus: "8"
       template:
         spec:
+          nodeSelector:
+            node-pool: gpu-train-pool
           containers:
             - name: ray-worker
               image: rayproject/ray:2.40.0-py312-gpu
