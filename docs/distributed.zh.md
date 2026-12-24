@@ -37,6 +37,30 @@ flowchart TB
 | SFT（Pro 备选） | ms-swift + DeepSpeed ZeRO-3 | torchrun 多节点 | `rtlcodingagent/train/swift_sft.sh`、`rtlcodingagent/train/configs/zero3.json` |
 | 推理 | vLLM | TP / PP / DP，MoE 开 EP；单机 `mp`、多节点 `ray` | `rtlcodingagent/serve/launch_vllm.sh`、`rtlcodingagent/serve/launch_teacher.sh` |
 
+## 预设 GPU 集群与负载落点
+
+`deploy/ray/cluster.yaml` 定义预设 KubeRay 集群：
+
+| 池 | Kubernetes 落点 | 单节点 CPU / 内存 | GPU | 副本 |
+|---|---|---|---|---|
+| head | CPU 节点组 | 8 CPU / 32 GiB | 无 | 1 |
+| cpu-workers | CPU 节点组，Ray Data 漏斗 | 16 CPU / 64 GiB | 无 | 4（min 2，max 16） |
+| gpu-workers | GPU 节点组，verl actor / ref / rollout | 96 CPU / 800 GiB | 8x H100-80G（`nvidia.com/gpu`） | 2（min 0，max 8，64 GPU 上限） |
+
+| 负载 | 运行时 | 落点 | GPU 分配 | 扩缩规则 |
+|---|---|---|---|---|
+| 数据漏斗 | Ray Data `map_batches` | cpu-workers | 无 GPU | 按 Ray Data 队列长度自动扩缩 |
+| SFT / RFT | verl FSDP | gpu-workers，整节点分配 | Flash 2 节点 = 16 H100 | 按节点整组申请 8 GPU |
+| RL / OPD | verl Megatron + vLLM rollout | gpu-workers | Flash 2 节点 = 16 H100；Pro 8 节点 = 64 H100 | 整节点分配；教师独立 |
+| 推理服务 | vLLM 学生 / 教师 | 推理 GPU 节点组 | 学生 16 GPU；教师 4 GPU | 与训练隔离 |
+| 验证沙盒 | Docker `rtlcodingagent/sim` | Compose 或 Kubernetes CPU 池 | 无 GPU，单副本 4 CPU / 8 GiB | HTTP 扇出；默认 4，示例 8 副本 |
+| 遥测 | OTel / Prometheus / Grafana | Kubernetes CPU 服务 | 无 GPU | 固定小规模 |
+
+Docker 镜像与 Kubernetes 资源请求遵循同一划分：数据与沙盒 Pod 只申请 CPU 与内存，
+固定在 CPU 节点组；训练与推理 Pod 申请 `nvidia.com/gpu`，固定在 GPU 节点组。
+`SANDBOX_URLS` 让 trainer 或漏斗指向 CPU 沙盒池，沙盒副本扩展不消耗 GPU 配额。
+训练任务不与沙盒或遥测共享 GPU。
+
 ## 集群拉起
 
 Kubernetes（KubeRay）：

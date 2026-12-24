@@ -52,6 +52,26 @@ The base model has no native thinking mode, so three views are distilled and mix
 `artifacts/sft/mixture/train.jsonl` concatenates the three views; `rtlcodingagent/train/configs/sft.yaml`
 trains on the mixture. Every view records kept/dropped counters in the funnel.
 
+## Golden code usage
+
+Golden code in this repository means the sample's reference `rtl` plus the
+black-box `tb` generated from it. It anchors data construction and verification;
+it is not copied into training targets or compared for string similarity.
+
+- The spec is reverse-generated from the reference RTL, and the TB is
+  forward-generated from the reference RTL.
+- Funnel gate 5 keeps a sample only when its TB passes on the reference RTL
+  under Icarus and Verilator with agreeing verdicts.
+- CoT-IFT and TIR-IFT samples are kept only when the emitted RTL passes the same
+  dual-simulator TB at `sim_pass` or `ppa`; RFT rejection sampling uses the same
+  verification.
+- RL scores syntax, then per-test TB pass fraction under dual simulation, then
+  PPA after `sim_pass`; there is no similarity reward to the golden RTL.
+- The smoke golden patch is a recorded solution that exercises the reward ladder
+  (reward 1.0, gate `ppa`); it is a wiring check, not a quality gate.
+- Model cards and the open-flow signoff proxy state which checks ran; commercial
+  DRC/LVS/ERC and golden STA are not claimed (`docs/eval-signoff.md`).
+
 ## Verification gates (funnel)
 
 1. ingest: raw RTL / open pairs collected, storage and token counters recorded.

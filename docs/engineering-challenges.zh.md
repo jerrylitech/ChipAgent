@@ -2,11 +2,10 @@
 
 > English: [engineering-challenges.md](engineering-challenges.md)
 
-本仓库的产品定位是 RTL / IC 设计 Agent 的生产级工厂：把开放 RTL 语料与
-开放 EDA 流程变成可信的芯片设计 Agent——进来是规格，出去是可综合 RTL 与
+本仓库定义面向 RTL / IC 设计 Agent 的开放生命周期：把开放 RTL 语料与
+开放 EDA 流程变成芯片设计 Agent——进来是规格，出去是可综合 RTL 与
 已验证的 testbench，并附带 PPA 与 signoff 式证据。覆盖重心是 DE / DV 加
-开放流程上的 SYN / STA；DFT、PD、K库、IP定制任务以明确就绪状态入目录，
-不假装已就绪。
+开放流程上的 SYN / STA；DFT、PD、K库、IP定制任务以明确就绪状态入目录。
 
 本文档按生命周期阶段（data -> model -> training -> inference -> harness ->
 eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针对它们的关键
@@ -222,10 +221,11 @@ Dockerfile / `Makefile.cocotb` / `pdk/`）、`rtlcodingagent/serve/`、`deploy/r
 - **IC Task 定义是万物的单位**：`docs/ic-task-taxonomy.zh.md` 里每个任务
   跨 DE / DV / DFT / SYN / STA / PD / K库 / IP 方向都带显式输入 / 输出 /
   正确性标准，各有就绪状态与已知缺口。
-- **Context / Ontology / Skill / Tool 四层**（`docs/context-ontology.zh.md`）：
+- **Context、Ontology、记忆、MCP、Skill 与 Tool**（`docs/context-ontology.zh.md`）：
   ontology 管项目实体（规格、设计阶段、数据版本、流程依赖、历史问题），
-  context-pack 管检索，skill-registry 管可复用流程，tool-contract 管每个
-  可调用项。
+  context-pack 管检索，五个记忆存储均带工程师签收规则，MCP 网关提供分 scope
+  服务与钉死 schema，skill-registry 包含 `phamcuong21478/rtl-skills`
+  （Apache-2.0）的 RTL/EDA 工作流 Skill，tool-contract 管每个可调用项。
 - **多 harness 注册表**：`harness_registry.py` 在多个 Agent 循环下跑同一
   契约；`pass_at_k_runner.py` 把 harness 当可测组件对待。
 - **平台集成是接线工作。** IC Agent 产品坐在普通工程系统之上：

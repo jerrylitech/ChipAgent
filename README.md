@@ -4,10 +4,11 @@
 
 English | [中文](README.zh.md)
 
-**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subproject: production-grade factory for RTL (Verilog / SystemVerilog) code models.**
+**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subproject: an open eight-stage lifecycle for RTL (Verilog / SystemVerilog) code models.**
 
-RTL Coding Agent turns open RTL corpora into verified code models: every lifecycle stage is
-reproducible from scripts in this repository, with telemetry-first operations.
+RTL Coding Agent turns open RTL corpora into verified code models. Every lifecycle stage has
+scripts, configs, bilingual design docs, and acceptance criteria in this repository, with
+telemetry-first operations.
 
 data -> model -> training -> inference -> harness -> evaluation -> safety -> operations
 
@@ -20,7 +21,7 @@ data -> model -> training -> inference -> harness -> evaluation -> safety -> ope
 | Harness | `rtlcodingagent/harness/`, `rtlcodingagent/sandbox/` | multi-harness registry (our loop, mimoagent, pi, mini-swe-agent) over one EpisodeTrace, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
 | Evaluation | `rtlcodingagent/eval/` | VerilogEval, RTLLM, CVDP (open split), pass@k reporter with failure attribution |
 | Safety | `docs/safety-playbook.md` | pre-release red/blue gates: reward hacking, verifier loopholes, hardware Trojans, contamination checks; layered gates, every attack becomes a regression test |
-| Operations | `rtlcodingagent/telemetry/`, `rtlcodingagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, rtlcodingagent/data / eval kanban, release gates |
+| Operations | `rtlcodingagent/telemetry/`, `rtlcodingagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, eight-stage smoke dashboard with annotation / feedback / smoke tabs, local feedback collector, data / eval kanban, release gates |
 
 ## Quickstart
 
@@ -41,15 +42,26 @@ make train-opd         # on-policy distillation: dense teacher KL + progressive 
 make train-grpo        # verl GRPO with verifiable rewards (2 nodes); train-grpo-pro: Megatron 8 nodes
 make eval              # pass@k suites + reporter + regression gate
 make dashboard         # Streamlit kanban: data funnel, eval leaderboard, bad cases
+make smoke             # CPU smoke episode + eight-stage dashboard with annotation / feedback tabs (golden tier)
+SMOKE_WITH_MODEL=1 make smoke   # opt-in model tier
 make test lint typecheck   # CPU-only checks: lint, types, unit tests
 ```
+
+`make test lint typecheck` and `make smoke` run on CPU. The smoke runner writes
+`artifacts/smoke/dashboard.html` (eight-stage bilingual dashboard with ANNOTATION,
+FEEDBACK, PEOPLE and SMOKE tabs, an account menu with demo sign-in, account switching
+and role-based tab access, and reference-scale telemetry); the FEEDBACK tab posts to the local
+feedback collector
+(`python -m rtlcodingagent.harness.user_feedback_collector serve`,
+`http://127.0.0.1:8787/feedback`). Verified consenting submissions export as augmentation
+candidates. Training and serving configs are plan artifacts; CI runs CPU tests only.
 
 Step-by-step walkthrough with checks and troubleshooting: `docs/tutorial.md` and the
 project homepage. Cluster topology and sizing: `docs/distributed.md`.
 
-Nothing above requires commercial EDA licenses. Commercial tools (VCS / Design Compiler /
-PrimeTime / UVM simulators) are supported through the adapter contract in
-`docs/eda-semantic-delta.md`, not required.
+None of the commands above require commercial EDA licenses. Commercial tools (VCS / Design
+Compiler / PrimeTime / UVM simulators) are supported through the adapter contract in
+`docs/eda-semantic-delta.md`.
 
 ## Design docs
 
@@ -66,7 +78,8 @@ PrimeTime / UVM simulators) are supported through the adapter contract in
 - `docs/scale-and-units.md` - units doctrine and per-stage volume targets
 - `docs/dataset-budget.md` - subset statistics estimates (rows, tokens, storage, per-sample sizes) and mixing ratios
 - `docs/eda-semantic-delta.md` - open vs commercial EDA semantics, adapter contract
-- `docs/ops-runbook.md` - telemetry, SLOs, retention, bad-case mining and response ladder, pre-launch checklist, release gates
+- `docs/ops-runbook.md` - telemetry, SLOs, retention, bad-case mining and response ladder, feedback collection, pre-launch checklist, release gates
+- `docs/safety-playbook.md` - pre-release red/blue gates, reward-hacking probes, release gates
 - `docs/ic-task-taxonomy.md` - flow-to-task method and the DE/DV/DFT/SYN/STA/PD/K-lib/IP catalog
 - `docs/context-ontology.md` - ontology, context packs, skill registry, tool contracts
 - `docs/eval-signoff.md` - coverage instrumentation and the open-flow signoff proxy gate
@@ -92,21 +105,21 @@ Every doc has a Chinese counterpart (`*.zh.md`).
   per-instance Docker environments and rule-style verifiers (`docs/data-spec.md`);
   the dataset itself has no RTL tasks.
 
-Safety sits before Ops: nothing ships until the red/blue playbook
-(`docs/safety-playbook.md`) passes; canary and rollback gates then live in Ops.
+The red/blue safety playbook (`docs/safety-playbook.md`) passes before release; canary and
+rollback gates then run in Ops.
 
 ## Consumers
 
-Third-party coding agents consume the served endpoint as ordinary clients — the public
-evidence that it serves real agent workloads, not only benchmarks:
+Third-party coding agents consume the served endpoint as ordinary clients:
 
 - `consumers/pi-demo/` — [Pi](https://github.com/earendil-works/pi) (MIT): OpenAI-compatible provider config
 - `consumers/codex-demo/` — [Codex](https://github.com/openai/codex) (Apache-2.0): custom `model_providers` config
 - `consumers/claude-code-demo/` — [Claude Code](https://github.com/anthropics/claude-code): Anthropic Messages route on the same endpoint
 - `consumers/mimo-code-demo/` — [MiMo Code](https://github.com/XiaomiMiMo/MiMo-Code): Custom Provider config
+- `consumers/deepseek-harness-demo/` — [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT): custom OpenAI-compatible provider in `cordis.patch.yml`
 
 Pi is also one optional black-box harness among several in multi-harness RL
-(`rtlcodingagent/harness/harness_registry.py`); nothing depends on any single consumer.
+(`rtlcodingagent/harness/harness_registry.py`); no component depends on a single consumer.
 
 ## License
 

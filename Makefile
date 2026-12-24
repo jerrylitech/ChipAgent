@@ -3,7 +3,7 @@ SANDBOX_REPLICAS ?= 4
 
 .PHONY: data data-ray sandbox-build sandbox-up sandbox-scale serve serve-teacher \
         train-sft train-rft train-opd opd-audit train-grpo train-dapo train-grpo-pro train-sft-pro \
-        ray-sft ray-grpo ray-dapo ray-opd cluster-up cluster-down eval dashboard telemetry-up test lint format typecheck smoke
+        ray-sft ray-grpo ray-dapo ray-opd cluster-up cluster-down eval dashboard telemetry-up test lint format typecheck smoke site-dashboard
 
 data:
 	$(PY) -m rtlcodingagent.data.ingest
@@ -102,3 +102,6 @@ typecheck:
 # `make sandbox-up`); --live-sandbox replays the golden patch on the live tools.
 smoke:
 	$(PY) -m rtlcodingagent.harness.smoke_episode_runner --profile data/smoke/smoke_profile.yaml
+
+site-dashboard: smoke
+	cp artifacts/smoke/dashboard.html site/dashboard.html

@@ -43,6 +43,29 @@ the open sim/syn/sta path today. Commercial or missing-open adapters (OpenROAD f
 ngspice for K库) plug in there; until then those tasks stay `roadmap` in the taxonomy and
 their criteria are reviewable but not executable.
 
+## Automated failure analysis and repair routing
+
+Failure analysis follows the AutoFA pattern. Every failed rollout passes a
+preflight cheating check before judging; flagged rollouts are counted
+separately and never train. The judge labels one failure mode per failed
+rollout at the earliest non-recovered step and attributes the outcome cause to
+model, harness or grader. Each label carries an evidence receipt: `trace`,
+`verifier`, `artifacts` and `raw_outcome` are each marked included or absent;
+missing evidence is recorded as absent, never guessed, and an under-evidenced
+failure makes the judge abstain with `outcome_cause_unavailable`.
+
+Repair suggestions map each fault to the incremental ladder in
+`docs/ops-runbook.md`: Rung 1 harness / verifier / data-rule repair with no
+training, Rung 2 incremental SFT, Rung 3 on-policy distillation (OPD), Rung 4
+RLVR GRPO / DAPO. Unattributed failures never enter training.
+
+A failure detector is promotable only when it covers more than 1% of failures,
+reaches `ppv_at_pi0` >= 70%, keeps judge adherence >= 90% in completed
+review, and comes from at least 5 distinct source tasks; repeated rollouts of
+one task count once. Dashboard EVAL renders automated failure analysis (KPIs,
+failure modes with evidence receipts and repair routes) and failure detector
+quality separately from pass@k trends.
+
 ## Gate pipeline
 
 `make eval` → coverage + signoff proxy → regression slicing → release gate

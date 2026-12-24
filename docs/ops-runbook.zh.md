@@ -125,3 +125,22 @@ GROUP BY 1, 2 ORDER BY n DESC;
 - **Git 与数据平台**：release tag 钉死 checkpoint + data card + 漏斗 release；context pack
   中的 `data_version` 是 Git、漏斗与 trace store 之间的 join key，任何晋升结果可追溯到
   一个 commit 与一次数据 release。
+
+## 用户反馈采集与核验
+
+- smoke dashboard 的运维面板把反馈提交到本地采集器
+  `http://127.0.0.1:8787/feedback`。启动命令：
+  `python -m rtlcodingagent.harness.user_feedback_collector serve`；记录写入
+  `artifacts/user-feedback.jsonl`（可用 `--store` 覆盖）。
+- 发送失败或离线时，提交留在浏览器 `localStorage` 的 `rtl-feedback-queue`，
+  下次加载 dashboard 自动重试；表单也可把当前队列下载为 JSONL。每条提交包含
+  分类、严重级别、阶段、摘要、详情、期望行为、可选的 trace / gate / flow /
+  task 引用与显式数据增强同意。不采集音频与凭据。
+- HTTP 契约：`POST /feedback`（新建返回 201，重复 `feedback_id` 返回 200）、
+  `GET /healthz`、`GET /feedback/summary`；超过 64 KiB 的请求被拒绝。
+- 核验与导出：
+  `python -m rtlcodingagent.harness.user_feedback_collector status --id <feedback_id> --status verified --note "<note>"`、
+  `... summary`、`... export --out artifacts/feedback-augmentation.jsonl`。
+  状态为 `submitted`、`triaged`、`verified`、`rejected`；只有 `verified` 且
+  同意的记录会导出为数据增强候选。
+- 导出的候选带着 `trace_ref` 进入数据增强或回归队列；未核验反馈绝不直接训练。

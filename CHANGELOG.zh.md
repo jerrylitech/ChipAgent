@@ -13,9 +13,10 @@
   阶梯并写 EpisodeTrace JSON 的 smoke episode runner
   （`rtlcodingagent/harness/smoke_episode_runner.py`）、smoke profile 配置与
   golden 档测试。奖励阶梯现在把任务的 top 模块转发给沙盒。
-- 除 Pi 外新增 Codex、Claude Code 与 MiMo Code 消费者演示
-  （`consumers/codex-demo/`、`consumers/claude-code-demo/`、`consumers/mimo-code-demo/`），
-  各自带原生配置样例与双语 README：第三方编程 CLI 零改动消费所服务的 endpoint。
+- 除 Pi 外新增 Codex、Claude Code、MiMo Code 与 DeepSeek Harness 消费者演示
+  （`consumers/codex-demo/`、`consumers/claude-code-demo/`、`consumers/mimo-code-demo/`、
+  `consumers/deepseek-harness-demo/`），各自带原生配置样例与双语 README：第三方编程 CLI
+  零改动消费所服务的 endpoint。
 - `docs/engineering-challenges.zh.md`（含英文版）：逐阶段项目难点与麻烦点、
   关键设计判断、人与AI分工、期望结果与验收条件、相关文档与代码，覆盖
   八阶段生命周期。

@@ -7,6 +7,7 @@ whose final_rtl and reward are consumed by the trainer.
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from typing import Any, cast
 
@@ -21,6 +22,14 @@ SYSTEM = (
     "sim and ppa to check your candidate; iterate until tests pass, then answer with the "
     "final Verilog module only."
 )
+
+
+_RTL_FENCE = re.compile(r"```(?:[A-Za-z0-9_+-]+)?\s*\n(.*?)```", re.DOTALL)
+
+
+def extract_rtl(text: str) -> str:
+    match = _RTL_FENCE.search(text)
+    return (match.group(1) if match else text).strip() + "\n"
 
 
 def run_episode(client: OpenAI, model: str, task: dict, max_turns: int = 6) -> EpisodeTrace:
@@ -38,7 +47,7 @@ def run_episode(client: OpenAI, model: str, task: dict, max_turns: int = 6) -> E
         msg = resp.choices[0].message
         messages.append(msg.model_dump(exclude_none=True))
         if not msg.tool_calls:
-            trace.final_rtl = msg.content or ""
+            trace.final_rtl = extract_rtl(msg.content or "")
             break
         for tc in msg.tool_calls:
             if tc.type != "function":

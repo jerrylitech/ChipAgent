@@ -66,6 +66,20 @@
 - rollout 预算 1e8-1e9 token（见 `docs/scale-and-units.zh.md`）；验证成本由递进 reward 与
   (code hash, constraints) 缓存约束。
 
+## 检查点与模型管理
+
+每次完成的训练或优化任务登记一条检查点记录：检查点 id、基座模型、阶段、优化器步数、
+数据版本、评测门禁结果、产物路径与 SHA-256 摘要、状态。看板状态为 `superseded`、
+`kept`、`promoted`、`canary`。晋升要求 eval gate 优于记录基线，并通过
+`docs/eval-signoff.zh.md` 的开源流程 signoff 代理；`canary` 在切片上运行到流量门通过。
+注册表保留当前晋升检查点与历史晋升检查点，用于一步回滚（`docs/ops-runbook.zh.md`）。
+
+模型管理是一张表，每个检查点一行：状态、基座与许可、用途、训练数据版本、评测证据、
+局限、安全门、产物摘要、负责人 / 状态。smoke 检查点标注仅验证接线，不是质量门。
+行内记录实际跑了哪些检查：开源流程代理包括 Verilator lint、OpenSTA、coverage 与
+双仿真一致性；不声称商业 DRC/LVS/ERC 或 golden STA。看板模型栏用这张模型管理表
+呈现检查点注册表，不再拆成卡片布局。
+
 ## 消融开关
 
 - 基座规模/线：Flash <-> Pro，经配置 path。

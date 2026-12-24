@@ -2,13 +2,11 @@
 
 > 中文版: [engineering-challenges.zh.md](engineering-challenges.zh.md)
 
-The product behind this repository is a production-grade factory for RTL / IC
-design agents: it turns open RTL corpora and open EDA flows into a trustworthy
-chip-design agent — specification in, synthesizable RTL and verified
+The repository defines an open lifecycle for RTL / IC design agents: it turns
+open RTL corpora and open EDA flows into a chip-design agent — specification in, synthesizable RTL and verified
 testbenches out, with PPA and signoff-style evidence attached. The coverage
 center of gravity is DE / DV with SYN / STA through the open flow; DFT, PD,
-K-library and IP-custom tasks are catalogued with explicit readiness states
-rather than pretended.
+K-library and IP-custom tasks are catalogued with explicit readiness states.
 
 This doc records, for each lifecycle stage (data -> model -> training ->
 inference -> harness -> eval -> safety -> ops), five things: the engineering
@@ -246,8 +244,9 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
   high-valuable and verifiable.
 - **Context is versioned state.** Spec, design stage, data
   versions, flow dependencies and historical issues change over a project;
-  a context architecture (ontology / context-pack / skill-registry /
-  tool-contract) must track them or the agent reasons over stale truth.
+  a context architecture (ontology / context-pack / memory / MCP gateway /
+  skill-registry / tool-contract) must track them or the agent reasons over
+  stale truth.
 - **The trajectory chain must be one contract.** Task — Context — agent
   actions — tool feedback — engineer corrections — engineering outcome must be
   the same serialization for simulated episodes and real corrections, or
@@ -268,11 +267,13 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
   `docs/ic-task-taxonomy.md` carries explicit input / output / correctness
   criterion across the DE / DV / DFT / SYN / STA / PD / K-library / IP
   directions, each with a readiness state and known gaps.
-- **Context / Ontology / Skill / Tool four layers**
+- **Context, ontology, memory, MCP, skills and tools**
   (`docs/context-ontology.md`): ontology for project entities (spec, design
   stage, data versions, flow deps, historical issues), context-packs for
-  retrieval, skill-registry for reusable procedures, tool-contracts for
-  every callable.
+  retrieval, five memory stores with engineer signoff, an MCP gateway with
+  scoped servers and pinned schemas, a skill registry including the
+  `phamcuong21478/rtl-skills` (Apache-2.0) RTL/EDA workflow skills, and
+  tool-contracts for every callable.
 - **Multi-harness registry**: `harness_registry.py` runs the same contract
   under several agent loops; `pass_at_k_runner.py` treats the harness as a
   measurable component.

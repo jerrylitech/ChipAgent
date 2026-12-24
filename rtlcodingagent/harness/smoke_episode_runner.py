@@ -11,7 +11,9 @@ Validates wiring and latency magnitude, not model quality (docs/smoke-test.md):
   OpenAI-compatible endpoint (`SMOKE_MODEL_BASE_URL`); tool calls then hit the
   live sandbox (`make sandbox-up`, `SANDBOX_URL`). ~15 min budget.
 
-Output lands in `artifacts/smoke/`: `episode-trace.json` and `smoke-report.json`.
+Output lands in `artifacts/smoke/`: `episode-trace.json`, `smoke-report.json`
+and `dashboard.html` (a temporary dashboard rendered from the run; the CLI
+prints its `file://` link to the terminal).
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ import yaml
 from openai import OpenAI
 
 from rtlcodingagent.harness.agent_loop import run_episode
+from rtlcodingagent.harness.smoke_dashboard import dashboard_link, write_smoke_dashboard
+from rtlcodingagent.harness.stage_smoke_pipeline import run_all_stage_smokes
 from rtlcodingagent.harness.tool_call_schema import EpisodeTrace
 from rtlcodingagent.sandbox.client import CompileResult, PPAResult, Sandbox, SimResult
 from rtlcodingagent.train import reward as reward_module
@@ -132,13 +136,14 @@ def run_smoke(
     started = time.perf_counter()
     task = load_smoke_task(profile["task"])
     task_id = str(task["extra_info"]["id"])
+    top = str(task["extra_info"].get("top", "dut"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     recorded_calls: list[dict] = []
+    golden_rtl = pathlib.Path(profile["golden_patch"]).read_text(encoding="utf-8")
     if with_model:
         trace = run_model_episode(task, profile)
     else:
-        golden_rtl = pathlib.Path(profile["golden_patch"]).read_text(encoding="utf-8")
         if live_sandbox:
             reward_module._CACHE.clear()
             score, gate = reward_module.compute_reward(golden_rtl, task, use_ppa=True)
@@ -164,20 +169,40 @@ def run_smoke(
             "trace_written": trace_path.exists(),
         }
     else:
-        expected_top = str(task["extra_info"].get("top", "dut"))
         acceptance = {
             "gate_reached_ppa": trace.gate == "ppa",
             "reward_at_or_above_min": trace.reward is not None and trace.reward >= min_reward,
-            "tool_top_from_task": all(call.get("top") == expected_top for call in recorded_calls),
+            "tool_top_from_task": all(call.get("top") == top for call in recorded_calls),
             "trace_written": trace_path.exists(),
         }
+    stage_smokes = run_all_stage_smokes(
+        profile=profile,
+        task=task,
+        golden_rtl=trace.final_rtl or golden_rtl,
+        recorded_calls=recorded_calls,
+        turns_count=len(trace.turns),
+        reward_score=trace.reward,
+        gate=trace.gate,
+        out_dir=out_dir,
+    )
+    funnel_counters = stage_smokes["data"].pop("funnel_counters", {})
+    stage_ms = {k: float(v.get("wall_ms", 0.0)) for k, v in stage_smokes.items()}
+    acceptance["all_8_stages_passed"] = all(
+        bool(item.get("ok")) for item in stage_smokes.values()
+    )
     report = {
         "profile": str(profile.get("name", "")),
         "tier": "model" if with_model else "golden",
         "task_id": task_id,
+        "top": top,
+        "model_id": str(profile.get("model_id", "")) if with_model else "",
+        "quantization": str(profile.get("quantization", "")) if with_model else "",
         "reward": trace.reward,
         "gate": trace.gate,
         "tool_calls": recorded_calls,
+        "funnel_counters": funnel_counters,
+        "stage_ms": stage_ms,
+        "stage_smokes": stage_smokes,
         "acceptance": acceptance,
         "ok": all(acceptance.values()),
         "wall_s": round(time.perf_counter() - started, 3),
@@ -185,6 +210,7 @@ def run_smoke(
     (out_dir / "smoke-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    write_smoke_dashboard(out_dir)
     return report
 
 
@@ -208,6 +234,7 @@ def main() -> None:
     out_dir = pathlib.Path(args.out or profile.get("out_dir", "artifacts/smoke"))
     report = run_smoke(profile, with_model, args.live_sandbox, out_dir)
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(f"dashboard: {dashboard_link(out_dir)}")
     sys.exit(0 if report["ok"] else 1)
 
 

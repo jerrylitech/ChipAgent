@@ -37,6 +37,32 @@ flowchart TB
 | SFT (Pro alt) | ms-swift + DeepSpeed ZeRO-3 | torchrun multi-node | `rtlcodingagent/train/swift_sft.sh`, `rtlcodingagent/train/configs/zero3.json` |
 | Inference | vLLM | TP / PP / DP, EP for MoE; `mp` single-node, `ray` multi-node | `rtlcodingagent/serve/launch_vllm.sh`, `rtlcodingagent/serve/launch_teacher.sh` |
 
+## Preset GPU cluster and workload placement
+
+`deploy/ray/cluster.yaml` defines the preset KubeRay cluster:
+
+| Pool | Kubernetes placement | CPU / memory per node | GPU | Replicas |
+|---|---|---|---|---|
+| head | CPU node group | 8 CPU / 32 GiB | none | 1 |
+| cpu-workers | CPU node group, Ray Data funnel | 16 CPU / 64 GiB | none | 4 (min 2, max 16) |
+| gpu-workers | GPU node group, verl actor / ref / rollout | 96 CPU / 800 GiB | 8x H100-80G (`nvidia.com/gpu`) | 2 (min 0, max 8, 64 GPU ceiling) |
+
+| Workload | Runtime | Placement | GPU allocation | Scaling rule |
+|---|---|---|---|---|
+| Data funnel | Ray Data `map_batches` | cpu-workers | no GPU | autoscaled by Ray Data queue depth |
+| SFT / RFT | verl FSDP | gpu-workers, one whole node per job | Flash 2 nodes = 16 H100 | gang allocate 8 GPUs per node |
+| RL / OPD | verl Megatron + vLLM rollout | gpu-workers | Flash 2 nodes = 16 H100; Pro 8 nodes = 64 H100 | whole-node allocation; teacher separate |
+| Inference serving | vLLM student / teacher | serving GPU node group | student 16 GPUs; teacher 4 GPUs | kept separate from training |
+| Verification sandbox | Docker `rtlcodingagent/sim` | Compose or Kubernetes CPU pool | no GPU, 4 CPU / 8 GiB per replica | HTTP fan-out; default 4, example 8 replicas |
+| Telemetry | OTel / Prometheus / Grafana | Kubernetes CPU services | no GPU | fixed small footprint |
+
+Docker images and Kubernetes requests follow the same split: data and sandbox
+pods request CPU and memory only and are pinned to the CPU node group; training
+and inference pods request `nvidia.com/gpu` and are pinned to the GPU node
+group. `SANDBOX_URLS` points the trainer or funnel at the CPU sandbox pool, so
+sandbox replicas scale without consuming GPU quota. Training jobs do not share
+GPUs with sandbox or telemetry.
+
 ## Bringing up a cluster
 
 Kubernetes (KubeRay):

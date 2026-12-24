@@ -74,6 +74,26 @@ license-clean, which is why they are the default teachers.
 - Rollout budget 1e8-1e9 tokens (see `docs/scale-and-units.md`); verification cost bounded by
   the progressive reward and (code hash, constraints) caching.
 
+## Checkpoint and model management
+
+Every completed training or optimization run registers a checkpoint record:
+checkpoint id, base model, stage, optimizer step, data release, eval gate
+result, artifact path and SHA-256 digest, and status. Dashboard statuses are
+`superseded`, `kept`, `promoted` and `canary`. Promotion requires the eval gate
+to beat the recorded baseline and the signoff proxy in `docs/eval-signoff.md`
+to pass; `canary` stays on a slice until traffic gates clear. The registry
+retains the current promoted checkpoint plus prior promoted checkpoints for
+one-step rollback (`docs/ops-runbook.md`).
+
+Model management is one table with one row per checkpoint: status, base model
+and license, intended use, training data release, eval evidence, limitations,
+safety gates, artifact digest, and owner / status. A smoke checkpoint is
+labelled wiring only and is not a quality gate. The row records exactly which
+checks ran: the open-flow proxy covers Verilator lint, OpenSTA, coverage and
+dual-simulator agreement; commercial DRC/LVS/ERC and golden STA are not
+claimed. Dashboard Model renders the checkpoint registry as this model
+management table, with no separate card layout.
+
 ## Ablation switches
 
 - Base scale/line: Flash <-> Pro via config path.

@@ -48,6 +48,22 @@
 `artifacts/sft/mixture/train.jsonl` 拼接三个视图；`rtlcodingagent/train/configs/sft.yaml` 在混合集上训练。
 每个视图都向漏斗写入 kept/dropped 计数。
 
+## 黄金代码用法
+
+本仓库的黄金代码指样本的参考 `rtl` 与由它生成的黑盒 `tb`。它锚定数据构造与验证，
+不复制进训练目标，也不做字符串相似度比较。
+
+- `spec` 由参考 RTL 反向生成，`tb` 由参考 RTL 正向生成。
+- 漏斗第 5 道门仅当 TB 在参考 RTL 上通过 Icarus 与 Verilator 且判定一致时保留样本。
+- CoT-IFT 与 TIR-IFT 仅当产出 RTL 通过同一双仿真 TB 且到达 `sim_pass` 或 `ppa` 时保留；
+  RFT 拒绝采样走同一验证。
+- RL 依次打语法分、双仿真下逐测试 TB 通过率、`sim_pass` 后的 PPA 分；没有针对黄金 RTL
+  的相似度奖励。
+- smoke 黄金补丁是记录在案的解，用来跑通 reward 阶梯（reward 1.0，stage `ppa`）；
+  它是接线检查，不是质量门。
+- 模型卡与开源流程 signoff 代理写明实际跑了哪些检查；不声称商业 DRC/LVS/ERC 与
+  golden STA（`docs/eval-signoff.zh.md`）。
+
 ## 验证门（漏斗）
 
 1. ingest：收集原始 RTL / 开源配对，记录存储与 token 计数。

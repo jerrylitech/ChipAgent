@@ -1,7 +1,7 @@
 {
   "prompt": [
     {
-      "content": "Implement an 8-bit up counter named `count8` in Verilog. Ports: `clk` (input, rising-edge), `rst` (input, synchronous reset, active high), `en` (input, count enable), `count` (output [7:0]). On each rising edge: if `rst` is high, `count` clears to 0; otherwise if `en` is high, `count` increments by 1 and wraps at 256; otherwise `count` holds. No other behavior is required. Answer with the final Verilog module only."
+      "content": "Implement an 8-bit up counter named `counter8` in Verilog. Ports: `clk` (input, rising-edge), `rst` (input, synchronous reset, active high), `en` (input, count enable), `count` (output [7:0]). On each rising edge: if `rst` is high, `count` clears to 0; otherwise if `en` is high, `count` increments by 1 and wraps at 256; otherwise `count` holds. No other behavior is required. Answer with the final Verilog module only."
     }
   ],
   "extra_info": {

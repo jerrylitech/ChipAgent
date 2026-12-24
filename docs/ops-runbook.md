@@ -139,3 +139,27 @@ against a stale baseline.
 - **Git and data platform**: release tags pin checkpoint + data card + funnel release;
   `data_version` in the context pack is the join key between Git, the funnel and the trace
   store, so any promoted result is traceable to one commit and one data release.
+
+## User feedback collection and verification
+
+- The smoke dashboard ops panel posts feedback to the local collector at
+  `http://127.0.0.1:8787/feedback`. Start it with
+  `python -m rtlcodingagent.harness.user_feedback_collector serve`; records land
+  in `artifacts/user-feedback.jsonl` (override with `--store`).
+- Failed or offline submissions stay in browser `localStorage` under
+  `rtl-feedback-queue` and retry on the next dashboard load. The form can also
+  download the queue as JSONL. Each submission carries category, severity,
+  stage, summary, details, expected behavior, optional trace/gate/flow/task
+  references and explicit augmentation consent. Audio and credentials are not
+  collected.
+- HTTP contract: `POST /feedback` (201 on create, 200 on duplicate
+  `feedback_id`), `GET /healthz`, `GET /feedback/summary`; requests over 64 KiB
+  are rejected.
+- Triage and export:
+  `python -m rtlcodingagent.harness.user_feedback_collector status --id <feedback_id> --status verified --note "<note>"`,
+  `... summary`, and
+  `... export --out artifacts/feedback-augmentation.jsonl`. Statuses are
+  `submitted`, `triaged`, `verified` and `rejected`; only `verified` records with
+  consent are exported as augmentation candidates.
+- Exported candidates enter the augmentation or regression queue with their
+  `trace_ref`; unverified feedback never trains directly.

@@ -7,7 +7,7 @@ This file is the task's `reward_model.ground_truth`: the sandbox compiles it as
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import RisingEdge
+from cocotb.triggers import RisingEdge, Timer
 
 
 def _start_clock(dut):
@@ -17,6 +17,7 @@ def _start_clock(dut):
 async def _tick(dut, cycles=1):
     for _ in range(cycles):
         await RisingEdge(dut.clk)
+        await Timer(1, unit="ns")
 
 
 @cocotb.test()

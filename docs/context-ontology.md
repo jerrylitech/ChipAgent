@@ -1,9 +1,10 @@
-# Context, ontology, skills and tools
+# Context, ontology, memory, MCP, skills and tools
 
-The model only sees what the harness packs. This doc defines the four layers that make an
+The model only sees what the harness packs. This doc defines the layers that make an
 IC task intelligible to the agent: the **ontology** (what exists in a project), the
-**context pack** (what this task needs now), the **skill registry** (how work is done), and
-the **tool contract** (what the sandbox will execute).
+**context pack** (what this task needs now), **memory** (what persists across turns and
+tasks), the **skill registry** (how work is done), the **MCP gateway** (how tools are
+exposed), and the **tool contract** (what the sandbox will execute).
 
 ## Ontology
 
@@ -31,6 +32,51 @@ criterion from `docs/ic-task-taxonomy.md`. The pack is hashed; the hash lands in
 trajectory (`docs/trajectory-schema.md`) so any result is reproducible against the exact
 context the agent saw. Retrieval is RAG over ontology + trace store, never over raw logs.
 
+## Memory
+
+### Dynamic memory
+
+Dynamic memory is split into five stores with separate write rules:
+
+| store | scope | contents | write / read rule |
+| --- | --- | --- | --- |
+| Context pack | per task | spec excerpt, stage, pinned data version, upstream artifacts | rebuilt per task; hash lands in trajectory |
+| Turn scratchpad | per turn | tool results, failing assertions, open hypotheses | append only; cleared after episode |
+| Issue memory | per issue family | symptom, root cause, engineer-signed correction, trace id | engineer signoff before reuse |
+| Semantic registry | per release | ontology + skill registry + tool schemas | hash pinned per release |
+| Memory guard | deny by default | proprietary RTL and licensed library content | redaction + schema check before write |
+
+Every score records the context hash; issue-memory reuse requires an engineer-signed
+correction. Proprietary RTL and licensed content are denied before any write.
+
+### Static memory
+
+Static memory holds versioned, hash-pinned specifications and blocking
+checklists the RTL agent is allowed to read, never learned traffic context.
+Checklists are part of static memory, not a separate store.
+Agents retrieve it per stage, and every trajectory records the registry hash
+in its context snapshot. Spec changes are versioned like code and rerun the
+eval gate before promotion.
+
+Pinned specs (agent-facing only): `docs/ic-task-taxonomy.md`,
+`docs/context-ontology.md`, `docs/data-spec.md`, `docs/safety-playbook.md`.
+Internal training, eval and topology docs (`docs/reward-design.md`,
+`docs/eval-signoff.md`, `docs/distributed.md`) stay out of the agent context.
+Blocking checklists are bound to stages:
+
+| Checklist | Stage | Blocking rule |
+|---|---|---|
+| `interface-contract` | rollout | module ports match the task skeleton before submission |
+| `tool-contract` | rollout | tool names and typed arguments match the sandbox schema |
+| `dual-sim-signoff` | eval | Icarus and Verilator agree before promotion |
+| `functional-signoff` | eval | declared functional bins close without regression |
+| `ppa-signoff` | eval | PPA stays inside the declared envelope when enabled |
+| `failure-report` | eval | failed run reports attribution and trace id |
+
+The dashboard Memory section renders static memory (counts, spec table and
+checklist table) and the dynamic memory stores. Tools (execution table and
+tool-call contract) sit alongside memory.
+
 ## Skill registry
 
 A skill = named procedure with a prompt template, a tool allowlist and a correctness
@@ -45,6 +91,24 @@ prompt_template: skills/cov-close.md
 ```
 
 Skills are versioned like code; a skill change reruns the eval gate before promotion.
+The registry includes internal skills (`cov-close`, `tool-contract`) and open-source
+RTL/EDA workflow skills referenced from `phamcuong21478/rtl-skills` (Apache-2.0):
+`varch`, `vdesign`, `vfill`, `vexplain`, `vdoc`, `vsynth`, `vtestgen`, `vtestrun`,
+`vdebug` and `vflow`. The open-source skills are prompt/workflow references, not runtime
+dependencies; every call still goes through the sandbox tool contract.
+
+## MCP gateway
+
+Tool exposure follows the Model Context Protocol shape: each server declares tools,
+typed input/output schema, transport and scopes. The gateway rules are:
+
+- **Transport**: stdio for local sandbox tools; HTTP for the internal trace store.
+- **Authorization**: per-server scopes; deny-by-default tool allowlist.
+- **Schema pinning**: MCP tool descriptor and JSON schema hash pinned per release.
+- **Mirror**: each MCP descriptor is mirrored to an OpenAI tool schema for the agent loop.
+- **Audit**: every call records server, tool, scope, arguments digest, result status and
+  trace id; free-form shell calls stay at zero.
+- **Failure handling**: timeout and denial return a structured result with a span.
 
 ## Tool contract
 

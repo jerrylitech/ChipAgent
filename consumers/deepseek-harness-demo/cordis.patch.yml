@@ -1,0 +1,12 @@
+# Copy to $DSH_HOME/profiles/web/cordis.patch.yml (the default profile for `dsh web`).
+- id: llm-pi-ai
+  config:
+    providers:
+      rtlcodingagent:
+        apiKeyEnv: RTLCODINGAGENT_VLLM_API_KEY
+        api: openai-completions
+        baseURL: http://localhost:8000/v1
+        compat:
+          maxTokensField: max_tokens
+        models:
+          - id: XiaomiMiMo/MiMo-V2.6-Flash

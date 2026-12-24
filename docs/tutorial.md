@@ -105,7 +105,7 @@ curl -s localhost:8000/v1/chat/completions -H 'content-type: application/json' -
 ```
 
 The same endpoint serves rollout, eval and external consumers (`consumers/`: Pi, Codex,
-Claude Code, MiMo Code demos).
+Claude Code, MiMo Code and DeepSeek Harness demos).
 
 ## 5. SFT and rejection sampling (RFT)
 

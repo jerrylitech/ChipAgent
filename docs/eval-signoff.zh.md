@@ -40,6 +40,24 @@ tool 契约预留 `drc`、`lvs`、`atpg`、`spice` 插槽，带类型化契约�
 商业或缺失开源适配器（PD 用 OpenROAD、K库 用 ngspice）插在那里；在此之前这些任务在分类
 学中保持 `roadmap`，标准可评审但不可执行。
 
+## 自动失败分析与修补路径
+
+失败分析采用 AutoFA 模式。每条失败 rollout 在评估前先过预检作弊检查；被标记的
+rollout 单独计数且不进入训练。评估器在最早未恢复步骤为每条失败 rollout 标注
+唯一失败模式，并把结果归因到模型、harness 或 grader。每条标注携带证据回执：
+`trace`、`verifier`、`artifacts`、`raw_outcome` 逐项标记 included / absent；
+缺失证据按 absent 记录、不猜测，证据不足时评估器以 `outcome_cause_unavailable`
+弃权。
+
+修补建议把每类故障映射到 `docs/ops-runbook.zh.md` 的增量阶梯：第 1 级 harness /
+verifier / 数据规则修补，不训练；第 2 级增量 SFT；第 3 级 on-policy 蒸馏（OPD）；
+第 4 级 RLVR GRPO / DAPO。未归因的失败不进入训练。
+
+失败检测器只有同时满足以下条件才可晋升：覆盖超过 1% 的失败、`ppv_at_pi0` >= 70%、
+已完成复核中评估器遵循率 >= 90%、来自至少 5 个不同源任务；同一任务的重复 rollout
+只计一次。看板评测栏把自动失败分析（指标、带证据回执与修补路径的失败模式）和
+失败检测器质量与 pass@k 趋势分开呈现。
+
 ## 门流水线
 
 `make eval` → coverage + signoff 代理 → 回归切片 → 发布门（`docs/ops-runbook.zh.md`）。

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ from fastapi import FastAPI
 from prometheus_client import Counter, Histogram, start_http_server
 from pydantic import BaseModel
 
+from rtlcodingagent.sandbox.sim_result_parser import sim_outcome
 from rtlcodingagent.telemetry.opentelemetry_tracing import setup
 
 setup("sandbox")
@@ -22,7 +24,8 @@ app = FastAPI(title="rtlcodingagent sandbox")
 SIM_WALLTIME = Histogram("sandbox_sim_walltime_seconds", "sim walltime", ["simulator"])
 SIM_TIMEOUTS = Counter("sandbox_timeouts_total", "timed out runs", ["stage"])
 GATE_PASS = Counter("sandbox_gate_pass_total", "gate passes", ["gate"])
-PPA_DIR = pathlib.Path("/opt/pdk")
+PPA_DIR = pathlib.Path(os.environ.get("SANDBOX_PDK_DIR", "/opt/pdk"))
+MAKEFILE_TEMPLATE = pathlib.Path(__file__).with_name("Makefile.cocotb")
 
 
 class CompileReq(BaseModel):
@@ -99,7 +102,7 @@ def compile_(req: CompileReq) -> dict:
 @app.post("/sim")
 def sim(req: SimReq) -> dict:
     wd = _workdir(req.sources)
-    shutil.copy("/app/Makefile.cocotb", wd / "Makefile")
+    shutil.copy(MAKEFILE_TEMPLATE, wd / "Makefile")
     t0 = time.time()
     try:
         rc, log = _run(
@@ -117,13 +120,13 @@ def sim(req: SimReq) -> dict:
         )
         wall = time.time() - t0
         SIM_WALLTIME.labels(simulator=req.simulator).observe(wall)
-        passed = rc == 0 and "FAIL" not in log
+        passed, tests, failures = sim_outcome(rc, log)
         if passed:
             GATE_PASS.labels(gate="sim").inc()
         return {
             "passed": passed,
-            "tests": log.count("PASS"),
-            "failures": log.count("FAIL"),
+            "tests": tests,
+            "failures": failures,
             "walltime_s": wall,
             "log": log[-4000:],
             "simulator": req.simulator,
