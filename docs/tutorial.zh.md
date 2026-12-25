@@ -134,7 +134,7 @@ make train-opd     # 仅当审计显示有意义的差距
 审计打印 `mean_reverse_kl`；接近零说明教师增益有限，OPD 算力不如投给 RL。训练期间每条
 打分 rollout 产生 `opd` span（teacher、mean KL、stage、reward）进入 trace store。
 
-检查：Grafana KL 面板下行；stage 分布从 `parse/elab/compile` 移向 `sim_pass/ppa`。
+检查：Grafana KL 面板下行；stage 分布从 `syntax` / `disagree` 移向 `sim_pass/ppa`。
 
 ## 7. RL：GRPO / DAPO / Pro 线
 
@@ -189,7 +189,7 @@ issue（repro、trace id、stage、假设）；被接受的 issue 加数据规�
 | `/compile` 总失败 | sources 混入 python TB？ | server 按扩展名过滤 HDL；你的适配器也要同样做 |
 | sim p95 告警 | 池子规模 vs 语料长尾 | 扩副本；单任务 timeout 已约束落后者 |
 | 分歧告警 | TB 语义漂移或 hacking | 隔离 TB、双仿真重验、查 trace |
-| reward 卡在 0.2 | 能编译但双仿真分歧 | 见上；绝不靠"奖励分歧"来修 |
+| reward 卡在 0.0 或 0.1 | 一个或两个语法工具失败 | 修语法；两个工具都通过才进入 L1 |
 | advantage 全零 | 全组同阶段失败 | 阶梯给部分分；仍为零说明任务太难——DAPO filter_groups |
 | vLLM 启动 OOM | `MAX_MODEL_LEN` x 并发 | 降 len/utilization，加 TP |
 | NCCL 挂起 | 网络 / 落后 rank | `NCCL_ASYNC_ERROR_HANDLING=1`，从 checkpoint 续跑 |

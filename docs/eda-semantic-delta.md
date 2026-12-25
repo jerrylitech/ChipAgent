@@ -22,10 +22,9 @@ schemas: `/compile`, `/sim`, `/ppa`. Responses carry `simulator`, `version`, `se
 
 ## Reward-hacking mitigation
 
-- Functional reward requires **dual-simulator agreement** (Icarus and Verilator verdicts match).
-  A sample that passes only one simulator is flagged, not rewarded.
-- PPA reward is gated behind functional pass and cached by (code hash, constraints), so
-  synthesis/STA cost is paid once per unique candidate.
+- Functional reward averages the pass fractions from Icarus and Verilator; a verdict mismatch is
+  flagged as `disagree` and blocks PPA, but keeps the averaged function score.
+- PPA reward is gated behind both simulators passing all tests and cached by (code hash, constraints),
+  so synthesis/STA cost is paid once per unique candidate.
 - Every reward component is logged with its semantic mode; the reporter attributes failures
-  per stage (parse / elab / compile / disagree / sim_partial / sim_pass / ppa) instead of a
-  single scalar.
+  per stage (syntax / disagree / sim_partial / sim_pass / ppa) instead of a single scalar.

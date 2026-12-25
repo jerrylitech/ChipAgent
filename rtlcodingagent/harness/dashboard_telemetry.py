@@ -1306,7 +1306,7 @@ def _build_model() -> dict:
                 {
                     "label_en": "Safety gates",
                     "label_zh": "安全门",
-                    "value": "license audit | PII redaction | dual-sim disagreement cap 0.2 | contamination check",
+                    "value": "license audit | PII redaction | disagreement flagged; PPA blocked | contamination check",
                 },
                 {
                     "label_en": "Artifact",
@@ -1352,7 +1352,7 @@ def _build_model() -> dict:
                 {
                     "label_en": "Safety gates",
                     "label_zh": "安全门",
-                    "value": "license audit | PII redaction | disagreement cap | canary rollback",
+                    "value": "license audit | PII redaction | disagreement flagged | canary rollback",
                 },
                 {
                     "label_en": "Artifact",
@@ -3807,8 +3807,8 @@ def _standardize_telemetry(raw: dict) -> dict:
                 {
                     "label_en": "Reward ladder",
                     "label_zh": "奖励阶梯",
-                    "evidence": "compile -> sim -> PPA, partial credit at every layer",
-                    "target": "4 layers",
+                    "evidence": "syntax + function averages -> PPA",
+                    "target": "3 layers",
                     "status": "pass",
                 },
                 {
@@ -3849,7 +3849,7 @@ def _standardize_telemetry(raw: dict) -> dict:
                 {
                     "label_en": "Dual-sim tripwire",
                     "label_zh": "双仿真绊线",
-                    "evidence": "disagreement 0.34% | function score zeroed below < 1% gate",
+                    "evidence": "disagreement 0.34% | function averaged; PPA blocked; < 1% gate",
                     "target": "< 1.0%",
                     "status": "pass",
                 },
@@ -3870,7 +3870,7 @@ def _standardize_telemetry(raw: dict) -> dict:
                 {
                     "label_en": "Reward arithmetic tests",
                     "label_zh": "奖励算术测试",
-                    "evidence": "ladder monotonicity / disagreement cap / PPA gate / cache unit tests green",
+                    "evidence": "syntax mean / disagreement average / PPA gate / cache unit tests green",
                     "target": "100% pass",
                     "status": "pass",
                 },

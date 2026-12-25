@@ -135,7 +135,7 @@ The audit prints `mean_reverse_kl`; near-zero means the teacher adds little and 
 is better spent on RL. During training, every scored rollout emits an `opd` span (teacher,
 mean KL, stage, reward) into the trace store.
 
-Check: Grafana KL panel trends down; stage distribution shifts from `parse/elab/compile`
+Check: Grafana KL panel trends down; stage distribution shifts from `syntax` / `disagree`
 toward `sim_pass/ppa`.
 
 ## 7. RL: GRPO / DAPO / Pro line
@@ -194,7 +194,7 @@ production behavior back to data and training config (`docs/ops-runbook.md`).
 | `/compile` always fails | sources include the python TB? | server filters HDL by extension; ensure your adapter does the same |
 | sim p95 alert | pool size vs corpus tail | scale replicas; per-task timeout already bounds stragglers |
 | disagreement alert | TB semantic drift or hacking | quarantine TB, re-verify dual-sim, inspect traces |
-| reward stuck at 0.2 | samples compile but sims disagree | see above; never "fix" by rewarding disagreement |
+| reward stuck at 0.0 or 0.1 | one or both syntax tools fail | fix syntax; both tools must pass to open L1 |
 | all-zero advantages | whole group fails at one stage | ladder gives partial credit; if still zero, task too hard — DAPO filter_groups |
 | vLLM OOM at startup | `MAX_MODEL_LEN` x concurrency | lower len/utilization, raise TP |
 | NCCL hang | fabric / straggler | `NCCL_ASYNC_ERROR_HANDLING=1`, resume from checkpoint |

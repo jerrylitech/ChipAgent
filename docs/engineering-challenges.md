@@ -149,14 +149,15 @@ contracts the first runs must report against, not results already achieved.
 
 ### Key design judgments
 
-- **A progressive reward ladder**: syntax (iverilog / verilator-lint) ->
-  function (dual-sim mean, disagreement -> 0) -> PPA (Yosys / OpenSTA,
-  target-relative, gated behind function pass, cached). Layered score
-  `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`, weights via `REWARD_W_*`.
-- **Disagreement is a safety tripwire**: dual-sim
-  disagreement zeroes the function score and increments `DISAGREE`
-  (`rtlcodingagent/train/reward.py`); the disagreement rate is watched as a
-  reward-hacking alarm (< 1% target).
+- **A progressive reward ladder**: syntax (iverilog / verilator-lint pass
+  average) -> function (dual-sim pass-fraction mean, including disagreement)
+  -> PPA (Yosys / OpenSTA, target-relative, gated behind both simulators
+  passing, cached). Layered score `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`,
+  weights via `REWARD_W_*`.
+- **Disagreement is a safety tripwire**: dual-sim verdict mismatch keeps the
+  averaged function score but sets stage `disagree`, blocks PPA and the OPD
+  KL bonus, and increments `DISAGREE` (`rtlcodingagent/train/reward.py`); the
+  disagreement rate is watched as a reward-hacking alarm (< 1% target).
 - **Ladder of training stages**: SFT -> RFT (rejection sampling) -> OPD ->
   RLVR (GRPO / DAPO configs), with a pre-registered ablation matrix holding
   data, harness and eval constant (`docs/training-objectives.md`).
@@ -172,8 +173,8 @@ contracts the first runs must report against, not results already achieved.
 
 ### Expected outcomes and acceptance criteria
 
-- Reward arithmetic unit-tested: ladder monotonicity, disagreement cap, PPA
-  gating, cache behavior (`tests/test_reward.py`).
+- Reward arithmetic unit-tested: syntax two-tool mean, dual-sim disagreement
+  averaging with PPA blocked, PPA gating, cache behavior (`tests/test_reward.py`).
 - No promotion without `pass_at_k_reporter.gate()` non-regression vs the
   recorded baseline; zero regression is a hard gate.
 - Dual-sim disagreement rate under threshold; every disagreement trace lands
@@ -385,9 +386,9 @@ pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
 ### Key design judgments
 
 - **Red/blue gates before release** (`docs/safety-playbook.md`): reward-hacking
-  probes, disagreement-cap checks and regression-episode requirements sit in
+  probes, disagreement-watch checks and regression-episode requirements sit in
   the release path, not in a wiki page.
-- **Disagreement cap as a standing watchdog** (target < 1%): a rising rate
+- **Disagreement watch as a standing watchdog** (target < 1%): a rising rate
   alarms ops before it poisons rewards.
 - **License orchestration is a contract**: admitted sources
   and models are recorded with terms; what cannot be recorded does not enter.

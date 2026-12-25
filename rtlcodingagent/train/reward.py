@@ -1,12 +1,10 @@
 """Progressive dense verifiable reward: syntax -> function -> PPA.
 
-Each layer is gated by the previous one, but every layer emits continuous partial credit
-inside the deepest level the sample reaches, so even broken rollouts carry gradient signal:
-
-    R = w_syn * S_syn + w_fun * S_fun + w_ppa * S_ppa,  R in [0, 1]
-
-Dual-simulator disagreement caps R at the syntax layer and raises a reward-hacking counter.
-Results are cached by (code hash, weights, constraints). See docs/reward-design.md.
+Each layer is gated by the previous one. Syntax is the average of the Icarus compile and
+Verilator lint checks; function is always the average of both simulators' pass fractions.
+Dual-simulator disagreement raises a reward-hacking counter and blocks PPA, but still keeps
+the averaged function score. Results are cached by (code hash, weights, constraints).
+See docs/reward-design.md.
 """
 
 from __future__ import annotations
@@ -35,14 +33,8 @@ def _weights(use_ppa: bool) -> tuple[float, float, float]:
 
 
 def _syntax_score(comp) -> tuple[float, str]:
-    """Milestones parse -> elaboration -> compile, with 1/(1+errors) shaping inside a stage."""
-    if not comp.parse_ok:
-        return 0.25 / (1 + comp.parse_errors), "parse"
-    if not comp.elab_ok:
-        return 0.25 + 0.25 / (1 + comp.elab_errors), "elab"
-    if not comp.ok:
-        return 0.5 + 0.25 / (1 + comp.compile_errors), "compile"
-    return 1.0, "syntax"
+    """Average the two syntax checks: Icarus compile and Verilator lint."""
+    return 0.5 * (float(comp.ok) + float(comp.elab_ok)), "syntax"
 
 
 def _pass_frac(r) -> float:
@@ -81,6 +73,7 @@ def compute_reward(code: str, task: dict, use_ppa: bool | None = None) -> tuple[
     if s_syn == 1.0:
         a = _SB.sim(sources, top=top, simulator="icarus")
         b = _SB.sim(sources, top=top, simulator="verilator")
+        s_fun = 0.5 * (_pass_frac(a) + _pass_frac(b))
         if a.passed != b.passed:
             stage = "disagree"
             DISAGREE.inc()
@@ -89,10 +82,8 @@ def compute_reward(code: str, task: dict, use_ppa: bool | None = None) -> tuple[
                 job="reward",
                 registry=REGISTRY,
             )
-        else:
-            s_fun = 0.5 * (_pass_frac(a) + _pass_frac(b))
-            stage = "sim_pass" if a.passed and b.passed else "sim_partial"
-            if stage == "sim_pass" and use_ppa:
+        elif a.passed and b.passed:
+            if use_ppa:
                 ppa = _SB.ppa(
                     sources,
                     top=top,
@@ -102,6 +93,10 @@ def compute_reward(code: str, task: dict, use_ppa: bool | None = None) -> tuple[
                 )
                 s_ppa = _ppa_score(ppa, target)
                 stage = "ppa"
+            else:
+                stage = "sim_pass"
+        else:
+            stage = "sim_partial"
     total = w_syn * s_syn + w_fun * s_fun + w_ppa * s_ppa
     record_span(
         "reward",

@@ -39,11 +39,11 @@ R       = w_out * R_gated(y) + w_kl * mean_t(r_t)           # OPD_W_OUT=1.0, OPD
 ```
 
 `R_gated` is the progressive dense reward (`rtlcodingagent/train/reward.py`, `docs/reward-design.md`):
-syntax -> function -> PPA, with continuous partial credit per layer. Stages `parse`, `elab`,
-`compile` and `disagree` return the pure outcome reward with **no KL bonus**, so malformed
-code and dual-simulator disagreement (reward-hacking signal) are never rewarded by the
-distillation term. `kl_coef` in `rtlcodingagent/train/configs/opd.yaml` is 0: the teacher KL in the
-reward replaces the reference-model KL penalty.
+syntax -> function -> PPA, with syntax and function averaged across their two tools. Stages
+`syntax` and `disagree` return the pure outcome reward with **no KL bonus**, so malformed
+code and dual-simulator disagreement are never rewarded by the distillation term. `kl_coef` in
+`rtlcodingagent/train/configs/opd.yaml` is 0: the teacher KL in the reward replaces the
+reference-model KL penalty.
 
 ## Multi-harness RLVR
 

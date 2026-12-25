@@ -17,8 +17,7 @@ def test_combine_weights():
 
 def test_gates_block_kl_bonus():
     opd.W_OUT, opd.W_KL = 1.0, 0.5
-    assert opd.combine(0.1, "compile", [5.0]) == 0.1
-    assert opd.combine(0.05, "parse", [5.0]) == 0.05
+    assert opd.combine(0.1, "syntax", [5.0]) == 0.1
     assert opd.combine(0.2, "disagree", [5.0]) == 0.2
     assert opd.combine(0.4, "sim_pass", []) == 0.4
 

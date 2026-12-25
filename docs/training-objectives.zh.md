@@ -35,8 +35,8 @@ R       = w_out * R_gated(y) + w_kl * mean_t(r_t)           # OPD_W_OUT=1.0, OPD
 ```
 
 `R_gated` 即递进稠密 reward（`rtlcodingagent/train/reward.py`、`docs/reward-design.zh.md`）：语法 -> 功能 ->
-PPA，逐层连续部分分。`parse`、`elab`、`compile`、`disagree` 阶段只返回纯结果 reward、
-**不给 KL 加成**，因此畸形代码与双仿真分歧（reward-hacking 信号）绝不会被蒸馏项奖励。
+PPA，语法与功能均取两工具平均。`syntax`、`disagree` 阶段只返回纯结果 reward、
+**不给 KL 加成**，因此畸形代码与双仿真分歧绝不会被蒸馏项奖励。
 `rtlcodingagent/train/configs/opd.yaml` 中 `kl_coef` 为 0：reward 内的教师 KL
 取代参考模型 KL 惩罚。
 

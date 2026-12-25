@@ -25,8 +25,10 @@ grader (reward hacking), and dangerous code shipping into real hardware
 - **Stage gates before scoring**: compile, dual-sim equivalence and lint
   each gate the reward ladder; nothing scores until it clears
   (`rtlcodingagent/harness/tool_registry.py`).
-- **Disagreement cap**: two simulators must agree; disagreement caps the
-  reward and is never rewarded itself (`rtlcodingagent/train/reward.py`).
+- **Disagreement watch**: two simulators must agree for PPA; a verdict
+  mismatch keeps the averaged function score but sets stage `disagree`,
+  blocks PPA and the OPD KL bonus, and raises the alert counter
+  (`rtlcodingagent/train/reward.py`).
 - **PPA behind functional pass**: area/power credit exists only after every
   functional test passes — no timing reward for broken logic.
 - **Equivalence checks**: generated RTL is checked against the spec intent

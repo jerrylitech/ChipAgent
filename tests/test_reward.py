@@ -37,23 +37,23 @@ def _with(fake):
     reward.push_to_gateway = lambda *a, **k: None
 
 
-def test_syntax_ladder_is_monotone_and_dense():
-    _with(FakeSandbox(parse_ok=False))
-    r_parse, g_parse = reward.compute_reward("x", TASK)
-    _with(FakeSandbox(elab_ok=False))
-    r_elab, g_elab = reward.compute_reward("x", TASK)
-    _with(FakeSandbox(compile_ok=False))
-    r_comp, g_comp = reward.compute_reward("x", TASK)
-    assert (g_parse, g_elab, g_comp) == ("parse", "elab", "compile")
-    assert 0.0 < r_parse < r_elab < r_comp < 0.2
+def test_syntax_score_is_average_of_tool_checks():
+    _with(FakeSandbox(compile_ok=False, elab_ok=True))
+    r_one, g_one = reward.compute_reward("x", TASK)
+    _with(FakeSandbox(compile_ok=True, elab_ok=False))
+    r_two, g_two = reward.compute_reward("x", TASK)
+    assert g_one == g_two == "syntax"
+    assert abs(r_one - reward.W_SYN * 0.5) < 1e-9
+    assert abs(r_two - reward.W_SYN * 0.5) < 1e-9
+    _with(FakeSandbox(compile_ok=False, elab_ok=False))
+    assert reward.compute_reward("x", TASK) == (0.0, "syntax")
 
 
-def test_disagree_caps_at_syntax_layer():
-    _with(FakeSandbox(a_pass=True, b_pass=False))
-    r, gate = reward.compute_reward("x", TASK)
-    assert gate == "disagree" and r == reward.W_SYN
-    _with(FakeSandbox(a_pass=False, b_pass=False, failures=1))
-    assert reward.compute_reward("x", TASK)[0] > r
+def test_disagree_keeps_averaged_function_score_and_blocks_ppa():
+    _with(FakeSandbox(a_pass=True, b_pass=False, failures=1))
+    r, gate = reward.compute_reward("x", TASK, use_ppa=True)
+    assert gate == "disagree"
+    assert abs(r - (reward.W_SYN + reward.W_FUN * 0.875)) < 1e-9
 
 
 def test_per_test_partial_credit():

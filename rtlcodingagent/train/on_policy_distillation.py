@@ -3,7 +3,7 @@
 The student samples from its own policy; a served teacher scores the student's own tokens.
 The per-token reverse-KL estimate (logp_T - logp_S) is averaged into a dense reward and added
 to the progressive outcome reward. Syntax failures and dual-sim disagreement keep the pure
-outcome reward, so malformed or reward-hacking trajectories never earn a distillation bonus.
+outcome reward, so malformed or inconsistent trajectories never earn a distillation bonus.
 See docs/training-objectives.md for the ladder, teacher tiers and serving modes.
 """
 
@@ -32,7 +32,7 @@ def dense_kl(student_lp: list[float], teacher_lp: list[float]) -> list[float]:
 
 
 def combine(base: float, gate: str, kl: list[float]) -> float:
-    if gate in ("parse", "elab", "compile", "disagree") or not kl:
+    if gate in ("syntax", "disagree") or not kl:
         return base
     return W_OUT * base + W_KL * sum(kl) / len(kl)
 
@@ -81,7 +81,7 @@ def compute_reward(code: str, task: dict, use_ppa: bool | None = None) -> tuple[
     base, gate = outcome.compute_reward(code, task, use_ppa)
     info = task.get("extra_info", {})
     student_lp = info.get("student_logprobs") or []
-    if not student_lp or gate in ("parse", "elab", "compile", "disagree"):
+    if not student_lp or gate in ("syntax", "disagree"):
         return base, gate
     teacher_lp = teacher_logprobs(
         teacher_client(), TEACHER_MODEL, _prompt_text(task), code, len(student_lp)

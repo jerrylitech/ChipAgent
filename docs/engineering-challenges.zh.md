@@ -124,13 +124,13 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 
 ### 关键设计判断
 
-- **渐进式奖励阶梯**：语法（iverilog / verilator-lint）-> 功能（双仿真
-  均值，分歧 -> 0）-> PPA（Yosys / OpenSTA，相对目标，门在功能通过之后，
-  带缓存）。分层得分 `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`，权重走
-  `REWARD_W_*`。
-- **分歧是安全绊线：**双仿真分歧把功能分清零并累加 `DISAGREE`
-  （`rtlcodingagent/train/reward.py`）；分歧率作为奖励作弊警报被监控
-  （目标 < 1%）。
+- **渐进式奖励阶梯**：语法（iverilog / verilator-lint 通过均值）-> 功能（双仿真
+  通过率均值，结论不一致也取均值）-> PPA（Yosys / OpenSTA，相对目标，门在双仿真
+  全部通过之后，带缓存）。分层得分 `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`，
+  权重走 `REWARD_W_*`。
+- **分歧是安全绊线：**双仿真结论不一致时保留平均功能分，但标记 `disagree`、阻断
+  PPA 与 OPD KL 加成，并累加 `DISAGREE`（`rtlcodingagent/train/reward.py`）；
+  分歧率作为奖励作弊警报被监控（目标 < 1%）。
 - **训练阶梯**：SFT -> RFT（拒绝采样）-> OPD -> RLVR（GRPO / DAPO 配置），
   配预注册消融矩阵，固定数据、harness 与评测门（`docs/training-objectives.zh.md`）。
 - **段级过程信用**：tool_feedback 与 engineer_corrections 段承载过程奖励
@@ -143,8 +143,8 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 
 ### 期望结果与验收条件
 
-- 奖励算术有单元测试：阶梯单调性、分歧上限、PPA 门控、缓存行为
-  （`tests/test_reward.py`）。
+- 奖励算术有单元测试：语法双工具均值、双仿真分歧仍取平均且阻断 PPA、PPA 门控、
+  缓存行为（`tests/test_reward.py`）。
 - 不过 `pass_at_k_reporter.gate()` 对记录基线不回归就不晋升；零回归是
   硬门。
 - 双仿真分歧率低于阈值；每条分歧轨迹进坏例看板，不许删掉了事。

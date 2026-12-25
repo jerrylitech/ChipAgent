@@ -22,7 +22,8 @@
 
 - **打分前的阶段门**：compile、双仿真等价、lint 各自把守奖励阶梯；
   不过门就不打分（`rtlcodingagent/harness/tool_registry.py`）。
-- **分歧封顶**：两个仿真器必须一致；分歧封顶奖励，且分歧本身绝不获奖励
+- **分歧监视**：两个仿真器都通过全部测试才进入 PPA；结论不一致时保留平均功能分，
+  但标记 `disagree`、阻断 PPA 与 OPD KL 加成，并累加告警计数
   （`rtlcodingagent/train/reward.py`）。
 - **PPA 以功能全过为门**：面积/功耗奖励只在全部功能测试通过之后存在——
   坏逻辑拿不到时序奖励。

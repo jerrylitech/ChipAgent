@@ -21,9 +21,9 @@
 
 ## Reward-hacking 缓解
 
-- 功能 reward 要求**双仿真判定一致**（Icarus 与 Verilator 结论相同）。只过一个仿真器的样本
-  被标记而不给奖励。
-- PPA reward 门控在功能通过之后，并按 (code hash, constraints) 缓存，故综合/STA 成本对每个
-  唯一候选只付一次。
-- 每个 reward 分量连同其 semantic mode 一起记录；reporter 按 stage（parse / elab / compile /
-  disagree / sim_partial / sim_pass / ppa）归因失败，而非单一标量。
+- 功能 reward 取 Icarus 与 Verilator 的通过率均值；结论不一致时标记为 `disagree` 并阻断 PPA，
+  但仍保留平均功能分。
+- PPA reward 门控在两个仿真器都通过全部测试之后，并按 (code hash, constraints) 缓存，故综合/STA
+  成本对每个唯一候选只付一次。
+- 每个 reward 分量连同其 semantic mode 一起记录；reporter 按 stage（syntax / disagree /
+  sim_partial / sim_pass / ppa）归因失败，而非单一标量。
