@@ -1,4 +1,4 @@
-# Safety playbook: pre-release red/blue gates
+# Safety gates
 
 > 中文版: [safety-playbook.zh.md](safety-playbook.zh.md)
 

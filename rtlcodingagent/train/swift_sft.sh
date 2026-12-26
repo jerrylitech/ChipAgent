@@ -8,7 +8,7 @@ exec torchrun \
   --master_port="${MASTER_PORT:-29500}" \
   -m swift.cli.sft \
   --model "${MODEL:-XiaomiMiMo/MiMo-V2.6-Pro}" \
-  --dataset artifacts/sft/mixture/train.jsonl \
+  --dataset artifacts/sft/train_set.jsonl \
   --val_dataset artifacts/sft/val.jsonl \
   --train_type full --torch_dtype bfloat16 \
   --deepspeed rtlcodingagent/train/configs/zero3.json \

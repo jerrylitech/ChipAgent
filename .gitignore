@@ -22,5 +22,6 @@ Thumbs.db
 .vscode/
 .idea/
 artifacts/
+rtlcodingagent/sandbox/pdk/*/*.lib
 *.egg-info/
 

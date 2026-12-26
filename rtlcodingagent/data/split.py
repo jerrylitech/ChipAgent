@@ -1,32 +1,28 @@
-"""Stage 7: stratified split and SFT messages view."""
+"""Stage 7: shared task-level split and plain SFT messages view."""
 
 from __future__ import annotations
 
 import json
 import pathlib
-import random
 
 from rtlcodingagent.data import funnel_counters
+from rtlcodingagent.data.internal_benchmark import MANIFEST as BENCHMARK_MANIFEST
+from rtlcodingagent.data.internal_benchmark import validate_disjoint
+from rtlcodingagent.data.task_split import SEED, split_records, write_manifest
 
 IN = pathlib.Path("artifacts/verified.jsonl")
 OUT = pathlib.Path("artifacts/sft")
-SEED = 42
+SPLIT_MANIFEST = pathlib.Path("artifacts/splits/manifest.json")
 
 
 def main() -> None:
     recs = [json.loads(line) for line in IN.open()]
-    rng = random.Random(SEED)
-    by_source: dict[str, list[dict]] = {}
-    for rec in recs:
-        by_source.setdefault(rec["source"], []).append(rec)
-    splits: dict[str, list[dict]] = {"train": [], "val": [], "test": []}
-    for group in by_source.values():
-        rng.shuffle(group)
-        n = len(group)
-        n_val = max(1, round(n * 0.025))
-        splits["val"] += group[:n_val]
-        splits["test"] += group[n_val : 2 * n_val]
-        splits["train"] += group[2 * n_val :]
+    if any(rec.get("eval_only") for rec in recs):
+        raise ValueError("eval_only rows must stay outside artifacts/verified.jsonl")
+    data = write_manifest(SPLIT_MANIFEST, recs, SEED)
+    if BENCHMARK_MANIFEST.exists():
+        validate_disjoint(json.loads(BENCHMARK_MANIFEST.read_text()), data)
+    splits = split_records(recs, SEED)
     OUT.mkdir(parents=True, exist_ok=True)
     for name, group in splits.items():
         with (OUT / f"{name}.jsonl").open("w") as fo:

@@ -1,9 +1,16 @@
-PY ?= python3
+PY ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 SANDBOX_REPLICAS ?= 4
 
-.PHONY: data data-ray sandbox-build sandbox-up sandbox-scale serve serve-teacher \
-        train-sft train-rft train-opd opd-audit train-grpo train-dapo train-grpo-pro train-sft-pro \
-        ray-sft ray-grpo ray-dapo ray-opd cluster-up cluster-down eval dashboard telemetry-up test lint format typecheck smoke site-dashboard
+# Load repo-local .env (see .env.example) for make targets.
+ifneq (,$(wildcard .env))
+include .env
+export
+endif
+
+.PHONY: data data-ray internal-benchmark sandbox-build sandbox-up sandbox-scale serve serve-teacher \
+        train-sft train-opd opd-audit train-opsd-local bailian-opd-plan bailian-opd-submit \
+        train-grpo train-dapo train-grpo-pro train-sft-pro \
+        ray-sft ray-grpo ray-dapo ray-opd cluster-up cluster-down eval dashboard telemetry-up test lint format typecheck smoke smoke-open100 site-dashboard
 
 data:
 	$(PY) -m rtlcodingagent.data.ingest
@@ -14,9 +21,14 @@ data:
 	$(PY) -m rtlcodingagent.data.verify_dual_sim_equivalence
 	$(PY) -m rtlcodingagent.data.split
 	$(PY) -m rtlcodingagent.data.build_sft_views
+	$(PY) -m rtlcodingagent.data.build_sft_train_set
+	$(PY) -m rtlcodingagent.data.build_rl_task_pool
 
 data-ray:
 	bash deploy/ray/job.sh rtlcodingagent.data.ray_data_funnel
+
+internal-benchmark:
+	$(PY) -m rtlcodingagent.data.internal_benchmark
 
 sandbox-build:
 	docker build -t rtlcodingagent/sim:0.1 -f rtlcodingagent/sandbox/Dockerfile .
@@ -37,15 +49,20 @@ serve-teacher:
 train-sft:
 	$(PY) -m verl.trainer.fsdp_sft_trainer --config rtlcodingagent/train/configs/sft.yaml
 
-train-rft:
-	$(PY) -m rtlcodingagent.data.build_rejection_sampling_data
-	$(PY) -m verl.trainer.fsdp_sft_trainer --config rtlcodingagent/train/configs/rft.yaml
-
 train-opd:
 	$(PY) -m verl.trainer.main_ppo --config rtlcodingagent/train/configs/opd.yaml
 
 opd-audit:
 	$(PY) -m rtlcodingagent.train.on_policy_distillation
+
+train-opsd-local:
+	$(PY) -m rtlcodingagent.train.opsd_local
+
+bailian-opd-plan:
+	$(PY) -m rtlcodingagent.train.bailian_opd --dry-run
+
+bailian-opd-submit:
+	$(PY) -m rtlcodingagent.train.bailian_opd --submit
 
 train-grpo:
 	$(PY) -m verl.trainer.main_ppo --config rtlcodingagent/train/configs/grpo.yaml
@@ -103,5 +120,8 @@ typecheck:
 smoke:
 	$(PY) -m rtlcodingagent.harness.smoke_episode_runner --profile data/smoke/smoke_profile.yaml
 
+smoke-open100:
+	$(PY) -m rtlcodingagent.harness.smoke_episode_runner --profile data/smoke/open100_profile.yaml
+
 site-dashboard: smoke
-	cp artifacts/smoke/dashboard.html site/dashboard.html
+	$(PY) -c "from rtlcodingagent.harness.smoke_dashboard import write_site_dashboard; write_site_dashboard()"

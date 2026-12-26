@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -15,6 +16,7 @@ from prometheus_client import Counter, Histogram, start_http_server
 from pydantic import BaseModel
 
 from rtlcodingagent.sandbox.sim_result_parser import sim_outcome
+from rtlcodingagent.sandbox.verilator_coverage import parse_verilator_coverage
 from rtlcodingagent.telemetry.opentelemetry_tracing import setup
 
 setup("sandbox")
@@ -36,6 +38,7 @@ class CompileReq(BaseModel):
 class SimReq(CompileReq):
     simulator: str = "icarus"
     timeout_s: float = 60.0
+    coverage: bool = False
 
 
 class PPAReq(CompileReq):
@@ -53,6 +56,22 @@ def _workdir(sources: dict[str, str]) -> pathlib.Path:
 
 def _hdl(sources: dict[str, str]) -> list[str]:
     return [k for k in sources if k.endswith((".v", ".sv", ".vh"))]
+
+
+def _last_float(line: str) -> float | None:
+    for tok in reversed(line.split()):
+        if tok.endswith("%"):
+            continue
+        try:
+            return float(tok)
+        except ValueError:
+            continue
+    return None
+
+
+def _violated_slack(line: str) -> float | None:
+    m = re.search(r"(-?\d+(?:\.\d+)?)\s+slack\s+\(VIOLATED\)", line)
+    return float(m.group(1)) if m else None
 
 
 def _run(cmd: list[str], cwd: pathlib.Path, timeout: float) -> tuple[int, str]:
@@ -103,6 +122,10 @@ def compile_(req: CompileReq) -> dict:
 def sim(req: SimReq) -> dict:
     wd = _workdir(req.sources)
     shutil.copy(MAKEFILE_TEMPLATE, wd / "Makefile")
+    cov_file = wd / "coverage.dat"
+    cov_args: list[str] = []
+    if req.coverage and req.simulator == "verilator":
+        cov_args = ["EXTRA_ARGS=--coverage", f"SIM_ARGS=+verilator+coverage+file+{cov_file.name}"]
     t0 = time.time()
     try:
         rc, log = _run(
@@ -114,6 +137,7 @@ def sim(req: SimReq) -> dict:
                 f"TOPLEVEL={req.top}",
                 f"MODULE={pathlib.Path(next(k for k in req.sources if k.startswith('test'))).stem}",
                 f"VERILOG_SOURCES={' '.join(_hdl(req.sources))}",
+                *cov_args,
             ],
             wd,
             req.timeout_s,
@@ -123,6 +147,7 @@ def sim(req: SimReq) -> dict:
         passed, tests, failures = sim_outcome(rc, log)
         if passed:
             GATE_PASS.labels(gate="sim").inc()
+        coverage = parse_verilator_coverage(cov_file) if cov_args else None
         return {
             "passed": passed,
             "tests": tests,
@@ -131,6 +156,7 @@ def sim(req: SimReq) -> dict:
             "log": log[-4000:],
             "simulator": req.simulator,
             "semantic_mode": "4-state" if req.simulator == "icarus" else "2-state",
+            "coverage": coverage,
         }
     finally:
         shutil.rmtree(wd, ignore_errors=True)
@@ -169,12 +195,14 @@ def ppa(req: PPAReq) -> dict:
         rc2, log2 = _run(["sta", "-exit", "sta.tcl"], wd, 120)
         wns = power = 0.0
         for line in log2.splitlines():
-            if "slack" in line and "VIOLATED" in line:
-                wns = float(line.split()[-1])
-            if "Total" in line and "Power" not in line:
-                parts = line.split()
-                if len(parts) >= 2:
-                    power = float(parts[-1])
+            slack = _violated_slack(line)
+            if slack is not None:
+                wns = slack
+            if line.strip().startswith("Total") and "Power" not in line:
+                total = _last_float(line)
+                # sta report_power prints watts; the PPA contract is mW.
+                if total is not None:
+                    power = total * 1000.0
         if rc == 0 and rc2 == 0:
             GATE_PASS.labels(gate="ppa").inc()
         return {

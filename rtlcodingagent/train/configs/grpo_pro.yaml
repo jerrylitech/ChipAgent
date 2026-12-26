@@ -6,7 +6,7 @@ data:
   max_response_length: 4096
 actor_rollout_ref:
   model:
-    path: artifacts/ckpt/rft-pro
+    path: artifacts/ckpt/sft-pro
   actor:
     strategy: megatron
     optim:

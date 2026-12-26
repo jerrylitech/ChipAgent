@@ -1,4 +1,4 @@
-# Engineering challenges by lifecycle stage
+# Engineering challenges
 
 > 中文版: [engineering-challenges.zh.md](engineering-challenges.zh.md)
 
@@ -15,7 +15,7 @@ how work splits between humans and AI, the expected outcome with acceptance
 criteria, and where each item lives in the repo. Thresholds stated here are
 contracts the first runs must report against, not results already achieved.
 
-## 01 / DATA - a funnel where every label is expensive
+## 1 / DATA - a funnel where every label is expensive
 
 ### Challenges and pain points
 
@@ -34,10 +34,9 @@ contracts the first runs must report against, not results already achieved.
   tasks. Diversity (module families, spec styles), accuracy (verified vs
   claimed), difficulty distribution and task coverage must be measured per
   release — not assumed.
-- **SFT and RL want different slices.** SFT wants clean demonstrations in
-  IFT / CoT / TIR views; RL wants a verifiable task pool with difficulty
-  spread and rejection-sampling candidates. One pool serving both starves one
-  of them.
+- **SFT and RL want different slices.** SFT wants plain spec-to-RTL pairs plus
+  rejection-sampled teacher trajectories; RL wants a verifiable task pool with
+  difficulty spread. One pool serving both starves one of them.
 
 ### Key design judgments
 
@@ -50,14 +49,22 @@ contracts the first runs must report against, not results already achieved.
 - **Teacher-generated annotations are proposals.** `annotate.py` lets a
   teacher LLM draft specs and testbenches; deterministic simulators decide
   whether the draft is true.
-- **One normalized pool, three generated views**: `build_sft_views.py`
-  (IFT / CoT / TIR), `build_rejection_sampling_data.py` (RFT candidates),
-  `build_rl_task_pool.py` (RL contract) — all traceable to a release, none
-  hand-edited.
+- **One normalized pool, generated views**: `build_sft_views.py` (plain and
+  rejection-sampled trajectory views), `build_sft_train_set.py` (SFT training
+  set), and `build_rl_task_pool.py` (RL contract) — all traceable to a
+  release, none hand-edited.
+- **TB reliability is a gate, not a sample filter**: a testbench enters the pool
+  only after dual-sim agreement on the reference RTL, Verilator branch/toggle
+  coverage, and operator-mutant kill rate (`tb_reliability.py`).
+- **Module scope and empirical difficulty are separate fields**: `module_scope`
+  comes from RTL module declarations; `difficulty` is derived from model pass
+  rate or reward distribution (`task_difficulty.py`), never from structure or
+  timing labels. `task_split.py` freezes one task-level train/val/test manifest
+  shared by SFT, OPD and RL (`docs/data-splits.md`).
 - **Data value is a measured four-tuple per release**: diversity (module-
   family and style spread), accuracy (dual-sim verified rate), difficulty
-  distribution (stratified buckets via `split.py`), task coverage (task type x
-  direction matrix from the task taxonomy).
+  distribution (empirical buckets from rollout evidence), task coverage (task
+  type x direction matrix from the task taxonomy).
 
 ### Human / AI split
 
@@ -75,16 +82,15 @@ contracts the first runs must report against, not results already achieved.
 - SFT rows are dual-sim verified before admission; RL rows carry verifiable
   correctness criteria; the four-tuple (diversity / accuracy / difficulty /
   coverage) is reported per release.
-- SFT / RFT / RL views generated, never hand-edited.
+- SFT / RL views generated, never hand-edited.
 
 ### Related docs and code
 
 `docs/data-spec.md`, `docs/scale-and-units.md`, `docs/ic-task-taxonomy.md`;
 `rtlcodingagent/data/` (funnel stages, `build_sft_views.py`,
-`build_rejection_sampling_data.py`, `build_rl_task_pool.py`,
-`funnel_counters.py`, `sources.yaml`).
+`build_rl_task_pool.py`, `tb_reliability.py`, `funnel_counters.py`, `sources.yaml`).
 
-## 02 / MODEL - HDL semantics
+## 2 / MODEL - HDL semantics
 
 ### Challenges and pain points
 
@@ -129,7 +135,7 @@ contracts the first runs must report against, not results already achieved.
 `docs/model-selection.md`, `docs/scale-and-units.md`;
 `rtlcodingagent/train/on_policy_distillation.py`, `rtlcodingagent/harness/tool_call_schema.py`.
 
-## 03 / TRAINING - verifiable but gameable rewards
+## 3 / TRAINING - verifiable but gameable rewards
 
 ### Challenges and pain points
 
@@ -143,24 +149,25 @@ contracts the first runs must report against, not results already achieved.
 - **PPA is meaningless without function.** A faster design that computes the
   wrong thing is worthless; PPA rewards must be gated behind function passes
   or the policy will buy PPA with correctness.
-- **Stage-differentiated data.** SFT wants clean verified demonstrations;
-  RFT wants ranked candidates; RLVR wants hard verifiable tasks with
-  difficulty spread; each needs its own pool from the same release.
+- **Stage-differentiated data.** SFT takes clean verified demonstrations and
+  rejection-sampled teacher trajectories; RLVR takes verifiable tasks with
+  empirical difficulty spread; each consumes its own view from the same release
+  and split manifest.
 
 ### Key design judgments
 
 - **A progressive reward ladder**: syntax (iverilog / verilator-lint pass
   average) -> function (dual-sim pass-fraction mean, including disagreement)
   -> PPA (Yosys / OpenSTA, target-relative, gated behind both simulators
-  passing, cached). Layered score `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`,
+  passing, cached). Layered score `R = 0.2 * S_syn + 0.5 * S_fun + 0.3 * S_ppa`,
   weights via `REWARD_W_*`.
 - **Disagreement is a safety tripwire**: dual-sim verdict mismatch keeps the
   averaged function score but sets stage `disagree`, blocks PPA and the OPD
   KL bonus, and increments `DISAGREE` (`rtlcodingagent/train/reward.py`); the
   disagreement rate is watched as a reward-hacking alarm (< 1% target).
-- **Ladder of training stages**: SFT -> RFT (rejection sampling) -> OPD ->
-  RLVR (GRPO / DAPO configs), with a pre-registered ablation matrix holding
-  data, harness and eval constant (`docs/training-objectives.md`).
+- **Ladder of training stages**: SFT (including the rejection-sampled trajectory
+  view) -> OPD -> RLVR (GRPO / DAPO configs), with a pre-registered ablation matrix
+  holding data, harness and eval constant (`docs/training-objectives.md`).
 - **Process credit at the segment level**: tool_feedback and
   engineer_corrections segments carry the evidence for process rewards;
   outcome rewards alone are not enough for multi-step debugging episodes.
@@ -183,10 +190,10 @@ contracts the first runs must report against, not results already achieved.
 ### Related docs and code
 
 `docs/training-objectives.md`, `docs/reward-design.md`;
-`rtlcodingagent/train/reward.py`, `rtlcodingagent/train/configs/` (sft / rft / opd /
+`rtlcodingagent/train/reward.py`, `rtlcodingagent/train/configs/` (sft / opd /
 grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 
-## 04 / INFERENCE - EDA wall-clock dominates
+## 4 / INFERENCE - EDA wall-clock dominates
 
 ### Challenges and pain points
 
@@ -234,7 +241,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 `rtlcodingagent/sandbox/` (server / client / Dockerfile / `Makefile.cocotb` /
 `pdk/`), `rtlcodingagent/serve/`, `deploy/ray/`.
 
-## 05 / HARNESS - turning tacit engineering into contracts
+## 5 / HARNESS - turning tacit engineering into contracts
 
 ### Challenges and pain points
 
@@ -268,7 +275,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
   `docs/ic-task-taxonomy.md` carries explicit input / output / correctness
   criterion across the DE / DV / DFT / SYN / STA / PD / K-library / IP
   directions, each with a readiness state and known gaps.
-- **Context, ontology, memory, MCP, skills and tools**
+- **Context and tools**
   (`docs/context-ontology.md`): ontology for project entities (spec, design
   stage, data versions, flow deps, historical issues), context-packs for
   retrieval, five memory stores with engineer signoff, an MCP gateway with
@@ -315,7 +322,7 @@ grpo / grpo_pro / dapo), `rtlcodingagent/eval/pass_at_k_reporter.py`.
 `rtlcodingagent/harness/` (agent_loop, harness_registry, tool_call_schema,
 tool_registry, pass_at_k_runner).
 
-## 06 / EVAL - correctness at multiple layers
+## 6 / EVAL - correctness at multiple layers
 
 ### Challenges and pain points
 
@@ -369,7 +376,7 @@ tool_registry, pass_at_k_runner).
 `docs/eval-signoff.md`; `rtlcodingagent/eval/` (benchmark_adapters,
 pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
 
-## 07 / SAFETY - hacking, IP and provenance
+## 7 / SAFETY - hacking, IP and provenance
 
 ### Challenges and pain points
 
@@ -411,7 +418,7 @@ pass_at_k_reporter), `rtlcodingagent/harness/pass_at_k_runner.py`.
 `docs/safety-playbook.md`; `rtlcodingagent/train/reward.py`,
 `rtlcodingagent/data/sources.yaml`, `rtlcodingagent/dashboard/app.py`.
 
-## 08 / OPS - flywheel operations
+## 8 / OPS - flywheel operations
 
 ### Challenges and pain points
 

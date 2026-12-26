@@ -1,4 +1,4 @@
-# Open vs commercial EDA semantics, and the adapter contract
+# EDA semantics and adapters
 
 > 中文版: [eda-semantic-delta.zh.md](eda-semantic-delta.zh.md)
 

@@ -1,4 +1,4 @@
-# Reward design: progressive gated verification reward
+# Reward design
 
 `rtlcodingagent/train/reward.py` scores every rollout with a three-layer ladder — **syntax -> function ->
 PPA**. Each layer gates the next. Syntax is the average of the Icarus compile and Verilator lint

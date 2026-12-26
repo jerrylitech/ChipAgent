@@ -32,7 +32,9 @@ def extract_rtl(text: str) -> str:
     return (match.group(1) if match else text).strip() + "\n"
 
 
-def run_episode(client: OpenAI, model: str, task: dict, max_turns: int = 6) -> EpisodeTrace:
+def run_episode(
+    client: OpenAI, model: str, task: dict, max_turns: int = 6, extra_body: dict | None = None
+) -> EpisodeTrace:
     trace = EpisodeTrace(task_id=task["extra_info"]["id"])
     messages = [
         {"role": "system", "content": SYSTEM},
@@ -43,12 +45,16 @@ def run_episode(client: OpenAI, model: str, task: dict, max_turns: int = 6) -> E
             model=model,
             messages=cast(Any, messages),
             tools=cast(Any, TOOL_SCHEMAS),
+            extra_body=extra_body or {},
         )
         msg = resp.choices[0].message
         messages.append(msg.model_dump(exclude_none=True))
+        reasoning = getattr(msg, "reasoning_content", None) or ""
         if not msg.tool_calls:
             trace.final_rtl = extract_rtl(msg.content or "")
+            trace.final_reasoning = reasoning
             break
+        batch = len(trace.turns)
         for tc in msg.tool_calls:
             if tc.type != "function":
                 continue
@@ -58,7 +64,14 @@ def run_episode(client: OpenAI, model: str, task: dict, max_turns: int = 6) -> E
                 arguments=json.loads(tc.function.arguments or "{}"),
             )
             ret = execute(call)
-            trace.turns.append({"call": call.model_dump(), "return": ret.model_dump()})
+            trace.turns.append(
+                {
+                    "call": call.model_dump(),
+                    "return": ret.model_dump(),
+                    "reasoning": reasoning,
+                    "batch": batch,
+                }
+            )
             messages.append({"role": "tool", "tool_call_id": tc.id, "content": ret.content})
     trace.reward, trace.gate = compute_reward(trace.final_rtl, task)
     return trace

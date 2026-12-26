@@ -1,6 +1,12 @@
 import json
 
-from rtlcodingagent.data.build_rl_task_pool import DATASET_TYPE, DOCKER_IMAGE, build_rows
+from rtlcodingagent.data.build_rl_task_pool import (
+    DATASET_TYPE,
+    DOCKER_IMAGE,
+    build_rows,
+    select_pool,
+)
+from rtlcodingagent.data.task_split import split_records
 from rtlcodingagent.harness.harness_registry import REGISTRY
 
 REC = {
@@ -41,6 +47,9 @@ def test_rows_follow_rl_oss_contract():
     assert instance["problem_statement"] == REC["spec"]
     assert instance["port_meta"] == REC["port_meta"]
     assert instance["ppa"]["liberty"] == "nangate45"
+    assert instance["module_scope"] == "single-module"
+    assert instance["difficulty"] == "unrated"
+    assert instance["split"] in {"train", "val", "test"}
 
 
 def test_harness_mix_rotates():
@@ -48,3 +57,14 @@ def test_harness_mix_rotates():
     labels = [row["agent_name"] for row in rows]
     assert labels[:4] == labels[4:8]
     assert set(labels) == set(REGISTRY)
+
+
+def test_select_pool_keeps_all_splits_when_capacity_exceeds_pool():
+    recs = _recs(16)
+    selected = select_pool(recs, 4096)
+    expected = split_records(recs)
+    assert {
+        name: sorted(rec["id"] for rec in group) for name, group in selected.items()
+    } == {
+        name: sorted(rec["id"] for rec in group) for name, group in expected.items()
+    }

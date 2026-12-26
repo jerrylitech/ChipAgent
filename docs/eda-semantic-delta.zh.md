@@ -1,6 +1,6 @@
 > English: [eda-semantic-delta.md](eda-semantic-delta.md)
 
-# 开源与商业 EDA 的语义差异，及适配器契约
+# EDA 语义与适配器
 
 流水线全开源运行。商业工具是同一 HTTP 契约（`rtlcodingagent/sandbox/server.py`）后的可选适配器，绝非依赖。
 

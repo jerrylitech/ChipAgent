@@ -94,16 +94,19 @@ mixing:
     parser_aligned_unverified: 0.3
     raw_ingest: 0.0  # excluded from SFT
   sft_form_token_share:
-    plain: 0.4
-    coT_IFT: 0.4
-    tir_IFT: 0.2
+    plain: 0.35
+    coT_IFT: 0.35
+    tir_IFT: 0.15
+    rejection: 0.15
   source_caps:
     max_share_per_subset: 0.4
     min_rows_for_floor: 2.0e4
     floor_share: 0.05
     max_repetition_epochs: 10
   curated_upsample_token_share: [0.2, 0.3]
-  rft:
+  sft_rejection:
+    dual_sim_only: true
+    group_size: 4
     kept_share_is_the_knob: true
   rl_task_bucket_share:
     DE: 0.6

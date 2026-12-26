@@ -49,10 +49,20 @@ class RecordedSandbox(Sandbox):
         return CompileResult(**self.results["compile"])
 
     def sim(
-        self, sources: dict[str, str], top: str = "dut", simulator: str = "icarus"
+        self,
+        sources: dict[str, str],
+        top: str = "dut",
+        simulator: str = "icarus",
+        coverage: bool = False,
     ) -> SimResult:
         self.calls.append(
-            {"tool": "sim", "top": top, "simulator": simulator, "files": sorted(sources)}
+            {
+                "tool": "sim",
+                "top": top,
+                "simulator": simulator,
+                "coverage": coverage,
+                "files": sorted(sources),
+            }
         )
         return SimResult(**self.results["sim"][simulator])
 

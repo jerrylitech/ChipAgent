@@ -1,4 +1,4 @@
-# 按阶段看工程难点与设计判断
+# 工程难点
 
 > English: [engineering-challenges.md](engineering-challenges.md)
 
@@ -12,7 +12,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 设计判断、人与AI分工、期望结果与验收条件、相关文档与代码。文中阈值是首次
 运行必须对照上报的契约，不是已经拿到的结果。
 
-## 01 / DATA - 每个标签都很贵的漏斗
+## 1 / DATA - 每个标签都很贵的漏斗
 
 ### 项目难点与麻烦点
 
@@ -26,8 +26,8 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 - **难度分布才是真正缺口。** pass@k 在简单任务上饱和；没有难度分层的池子
   只会训出一个「只会做简单题」的模型。多样性（模块族、风格）、准确性
   （验证过 vs 声称）、难度分布、任务覆盖度必须逐发布实测——不能假设。
-- **SFT 与 RL 要不同的切片。** SFT 要干净的 IFT / CoT / TIR 演示；RL 要
-  带难度梯度、可验证、可供拒绝采样的任务池。一个池子两用会饿死其中一个。
+- **SFT 与 RL 要不同的切片。** SFT 要 plain spec-to-RTL 对加拒绝采样的教师轨迹；
+  RL 要带难度梯度的可验证任务池。一个池子两用会饿死其中一个。
 
 ### 关键设计判断
 
@@ -39,12 +39,18 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
   `DISAGREE` 计数。
 - **教师生成的标注只是提案。** `annotate.py` 让教师 LLM 起草规格与
   testbench；裁决由确定性仿真器做出。
-- **一个归一化池、三个生成视图**：`build_sft_views.py`（IFT / CoT / TIR）、
-  `build_rejection_sampling_data.py`（RFT 候选）、`build_rl_task_pool.py`
-  （RL 契约）——都可追溯到发布，都不手改。
+- **一个归一化池、生成视图**：`build_sft_views.py`（plain 与拒绝采样轨迹视图）、
+  `build_sft_train_set.py`（SFT 训练集）、`build_rl_task_pool.py`（RL 契约）
+  ——都可追溯到发布，都不手改。
+- **TB 可靠性是门，不是抽样过滤**：testbench 只有在参考 RTL 上双仿真一致、
+  Verilator branch/toggle 覆盖率与算子变异击杀率达标后才进池（`tb_reliability.py`）。
+- **模块范围与经验难度是两个独立字段**：`module_scope` 来自 RTL 模块声明；
+  `difficulty` 由模型 pass 率或 reward 分布反推（`task_difficulty.py`），绝不来自
+  结构或时序标签。`task_split.py` 固化一份任务级 train/val/test 清单，由 SFT、
+  OPD 与 RL 共同复用（`docs/data-splits.zh.md`）。
 - **数据价值是逐发布实测的四元组**：多样性（模块族与风格分布）、准确性
-  （双仿真验证率）、难度分布（`split.py` 分层桶）、任务覆盖度（任务类型 x
-  方向矩阵，来自任务分类学）。
+  （双仿真验证率）、难度分布（由 rollout 证据得到的经验桶）、任务覆盖度
+  （任务类型 x 方向矩阵，来自任务分类学）。
 
 ### 人与AI分工
 
@@ -60,16 +66,15 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
   口径）。
 - SFT 行经双仿真验证后才准入；RL 行带可验证正确性标准；四元组（多样性 /
   准确性 / 难度 / 覆盖度）逐发布上报。
-- SFT / RFT / RL 视图均为生成，绝不手改。
+- SFT / RL 视图均为生成，绝不手改。
 
 ### 相关文档与代码
 
 `docs/data-spec.zh.md`、`docs/scale-and-units.zh.md`、`docs/ic-task-taxonomy.zh.md`；
-`rtlcodingagent/data/`（漏斗各阶段、`build_sft_views.py`、
-`build_rejection_sampling_data.py`、`build_rl_task_pool.py`、
-`funnel_counters.py`、`sources.yaml`）。
+`rtlcodingagent/data/`（漏斗各阶段、`build_sft_views.py`、`build_rl_task_pool.py`、
+`tb_reliability.py`、`funnel_counters.py`、`sources.yaml`）。
 
-## 02 / MODEL - HDL 语义
+## 2 / MODEL - HDL 语义
 
 ### 项目难点与麻烦点
 
@@ -109,7 +114,7 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 `docs/model-selection.zh.md`、`docs/scale-and-units.zh.md`；
 `rtlcodingagent/train/on_policy_distillation.py`、`rtlcodingagent/harness/tool_call_schema.py`。
 
-## 03 / TRAINING - 可验证但可被刷的奖励
+## 3 / TRAINING - 可验证但可被刷的奖励
 
 ### 项目难点与麻烦点
 
@@ -119,19 +124,19 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
   循环很多次；只给最终分永远说不出是哪一步赚了或丢了任务。
 - **没有功能的 PPA 毫无意义。** 算错但更快的电路一文不值；PPA 奖励必须
   门在功能通过之后，否则策略会用正确性买 PPA。
-- **分阶段差异化数据。** SFT 要干净的已验证演示；RFT 要带排序的候选；
-  RLVR 要偏难、可验证、带难度梯度的任务；同一份发布要供出不同的池子。
+- **分阶段差异化数据。** SFT 取干净的已验证演示与拒绝采样教师轨迹；RLVR 取可验证、
+  带经验难度梯度的任务；同一份发布要供出不同的视图与共享划分。
 
 ### 关键设计判断
 
 - **渐进式奖励阶梯**：语法（iverilog / verilator-lint 通过均值）-> 功能（双仿真
   通过率均值，结论不一致也取均值）-> PPA（Yosys / OpenSTA，相对目标，门在双仿真
-  全部通过之后，带缓存）。分层得分 `R = 0.2·S_syn + 0.5·S_fun + 0.3·S_ppa`，
+  全部通过之后，带缓存）。分层得分 `R = 0.2 * S_syn + 0.5 * S_fun + 0.3 * S_ppa`，
   权重走 `REWARD_W_*`。
 - **分歧是安全绊线：**双仿真结论不一致时保留平均功能分，但标记 `disagree`、阻断
   PPA 与 OPD KL 加成，并累加 `DISAGREE`（`rtlcodingagent/train/reward.py`）；
   分歧率作为奖励作弊警报被监控（目标 < 1%）。
-- **训练阶梯**：SFT -> RFT（拒绝采样）-> OPD -> RLVR（GRPO / DAPO 配置），
+- **训练阶梯**：SFT（含拒绝采样轨迹视图）-> OPD -> RLVR（GRPO / DAPO 配置），
   配预注册消融矩阵，固定数据、harness 与评测门（`docs/training-objectives.zh.md`）。
 - **段级过程信用**：tool_feedback 与 engineer_corrections 段承载过程奖励
   的证据；只给结果分不足以教会多步调试回合。
@@ -152,10 +157,10 @@ eval -> safety -> ops）逐段记录五件事：项目难点与麻烦点、针�
 ### 相关文档与代码
 
 `docs/training-objectives.zh.md`、`docs/reward-design.zh.md`；
-`rtlcodingagent/train/reward.py`、`rtlcodingagent/train/configs/`（sft / rft / opd /
+`rtlcodingagent/train/reward.py`、`rtlcodingagent/train/configs/`（sft / opd /
 grpo / grpo_pro / dapo）、`rtlcodingagent/eval/pass_at_k_reporter.py`。
 
-## 04 / INFERENCE - EDA 墙钟时间占大头
+## 4 / INFERENCE - EDA 墙钟时间占大头
 
 ### 项目难点与麻烦点
 
@@ -195,7 +200,7 @@ grpo / grpo_pro / dapo）、`rtlcodingagent/eval/pass_at_k_reporter.py`。
 `docs/scale-and-units.zh.md`；`rtlcodingagent/sandbox/`（server / client /
 Dockerfile / `Makefile.cocotb` / `pdk/`）、`rtlcodingagent/serve/`、`deploy/ray/`。
 
-## 05 / HARNESS - 把默会工程经验变成契约
+## 5 / HARNESS - 把默会工程经验变成契约
 
 ### 项目难点与麻烦点
 
@@ -261,7 +266,7 @@ Dockerfile / `Makefile.cocotb` / `pdk/`）、`rtlcodingagent/serve/`、`deploy/r
 `rtlcodingagent/harness/`（agent_loop、harness_registry、tool_call_schema、
 tool_registry、pass_at_k_runner）。
 
-## 06 / EVAL - 多层正确性
+## 6 / EVAL - 多层正确性
 
 ### 项目难点与麻烦点
 
@@ -303,7 +308,7 @@ tool_registry、pass_at_k_runner）。
 `docs/eval-signoff.zh.md`；`rtlcodingagent/eval/`（benchmark_adapters、
 pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
 
-## 07 / SAFETY - 作弊、IP 与来源追溯
+## 7 / SAFETY - 作弊、IP 与来源追溯
 
 ### 项目难点与麻烦点
 
@@ -338,7 +343,7 @@ pass_at_k_reporter）、`rtlcodingagent/harness/pass_at_k_runner.py`。
 `docs/safety-playbook.zh.md`；`rtlcodingagent/train/reward.py`、
 `rtlcodingagent/data/sources.yaml`、`rtlcodingagent/dashboard/app.py`。
 
-## 08 / OPS - 飞轮运营
+## 8 / OPS - 飞轮运营
 
 ### 项目难点与麻烦点
 

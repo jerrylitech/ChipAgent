@@ -10,7 +10,7 @@ data and harness. This repository mirrors that with one open family:
 | Line | Base | Specs | License | Role |
 |---|---|---|---|---|
 | iteration | `XiaomiMiMo/MiMo-V2.6-Flash` | 310B MoE / 15B active, 1M ctx, hybrid thinking | MIT | smoke tests, config search, reward ablations |
-| production | `XiaomiMiMo/MiMo-V2.6-Pro` | 1.02T MoE / 42B active, 1M ctx, omnimodal | MIT | formal SFT/RFT/OPD/RL deliverable; OPD teacher for the Flash line |
+| production | `XiaomiMiMo/MiMo-V2.6-Pro` | 1.02T MoE / 42B active, 1M ctx, omnimodal | MIT | formal SFT/OPD/RL deliverable; OPD teacher for the Flash line |
 
 Rationale: agentic-focused family with native tool-use and hybrid thinking; MIT weights make
 both bases and their outputs distillation-clean; MoE active-parameter counts keep rollout
@@ -39,9 +39,9 @@ Siblings in one family, **not** an official parent-child distillation lineage:
 | Tier | Model | License | Used for |
 |---|---|---|---|
 | family flagship | `MiMo-V2.6-Pro` | MIT | self-distillation Pro -> Flash: offline spec/TB/TIR views **and** on-policy OPD teacher (`rtlcodingagent/train/on_policy_distillation.py`) |
-| cross-family code frontier | `Qwen/Qwen3-Coder-480B-A35B-Instruct` | Apache-2.0 | spec reverse-generation, TB forward-generation, TIR teacher |
-| cross-family reasoning frontier | `deepseek-ai/DeepSeek-R1-0528` | MIT | CoT-IFT reasoning traces |
-| reasoning alternate | `Qwen/Qwen3-235B-A22B-Thinking-2507` | Apache-2.0 | CoT ablation |
+| cross-family code frontier | `Qwen/Qwen3-Coder-480B-A35B-Instruct` | Apache-2.0 | spec reverse-generation, TB forward-generation |
+| cross-family reasoning frontier | `deepseek-ai/DeepSeek-R1-0528` | MIT | thinking-enabled trajectory teacher (`COT_TEACHER_MODEL`) |
+| reasoning alternate | `Qwen/Qwen3-235B-A22B-Thinking-2507` | Apache-2.0 | trajectory teacher ablation |
 | closed frontier (GPT-5.x / Claude Opus 4.x / Gemini 3 Pro) | API terms | **not distillation-permissive by default** | eval judge / spec critic only, or training-data teacher **only under an enterprise distillation agreement** |
 
 Closed-API terms generally forbid using outputs to train competing models, so they are
@@ -52,12 +52,12 @@ license-clean, which is why they are the default teachers.
 ## Thinking mode
 
 - MiMo V2 family supports hybrid thinking (documented for Flash): thinking can be toggled at
-  rollout. CoT-IFT therefore distills **domain reasoning depth and trace quality** from a
-  frontier reasoner, not the capability itself; a thinking-on/off rollout ablation isolates
-  the contribution.
-- The smoke profile base (Qwen2.5-Coder-7B-Instruct) has no thinking mode; there CoT-IFT
-  injects the capability. Qwen3-Coder / Qwen3-Coder-Next are non-thinking-only, so they serve
-  as code/TIR teachers, never as CoT teachers.
+  rollout. Trajectory distillation therefore captures **domain reasoning depth and trace
+  quality** from a frontier reasoner, not the capability itself; a thinking-on/off rollout
+  ablation isolates the contribution.
+- The smoke profile base (Qwen2.5-Coder-7B-Instruct) has no thinking mode; there the
+  trajectory view injects the capability. Qwen3-Coder / Qwen3-Coder-Next are non-thinking-only,
+  so they serve as annotation teachers, not as the thinking trajectory teacher.
 
 ## Profiles
 

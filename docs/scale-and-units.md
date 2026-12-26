@@ -25,7 +25,7 @@ tokens; one curated RTL sample (spec + RTL + TB) ~= 2-4k tokens.
 | normalize + dedup | 3.0e5 | 6e8 | ~2.5 GB | expect 15-20% drop |
 | align + length filter | 1.5-2e5 | 3-4e8 | ~1.5 GB | parser-based alignment ok-rate target >= 80% |
 | dual-sim verify -> curated SFT | 2-5e4 | 0.5-1.5e8 | ~0.3 GB | 30-50% pass; 3-4e5 simulator runs |
-| RFT teacher generation | 2-5e4 tasks x G=4-8 | 2-8e8 generated, ~1e8 kept | ~0.5 GB | sim-verified rejection sampling |
+| SFT trajectory sampling | 2-5e4 tasks x G=2 | 2-4e8 generated, ~1-2e8 kept | ~0.5 GB | rejection-sampled; dual-sim verified, pass count sets difficulty |
 | RL task pool | 1-3e3 tasks | - | ~50 MB | TB + port_meta + PPA constraints per task |
 | RL rollouts | 1.5e5-6e5 completions | 2e8-8e8 | traces ~GB | 300-1000 steps x 64 prompts x G=8 x ~1.5k tok; hundreds of sandbox CPU-hours |
 | evaluation | ~1e3 tasks x k=10-20 x 3-5 ckpt | 0.5-1.5e8 | ~GB | VerilogEval + RTLLM + CVDP open split |

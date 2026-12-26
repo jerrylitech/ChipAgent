@@ -1,0 +1,20 @@
+# Open-source data-flow smoke profile: 100 real RTL samples from permissive
+# open-source repositories replace the synthetic data stage inputs. Episode
+# tool replay still reuses counter8 so the full eight-stage dashboard runs on CPU.
+name: local-smoke-open100
+task: data/smoke/counter8/task.json
+golden_patch: data/smoke/counter8/golden_counter8.v
+recorded_tool_results: data/smoke/counter8/recorded_tool_results.json
+data_samples: data/smoke/open100/raw.jsonl
+data_expected_records: 100
+data_expected_deduped: 100
+out_dir: artifacts/smoke-open100
+
+min_reward: 0.9
+max_turns: 6
+
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+quantization: 4bit
+model_base_url_env: SMOKE_MODEL_BASE_URL
+
+budget_minutes: 15

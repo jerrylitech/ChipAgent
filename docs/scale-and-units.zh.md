@@ -23,7 +23,7 @@
 | normalize + dedup | 3.0e5 | 6e8 | ~2.5 GB | 预期丢弃 15-20% |
 | align + 长度过滤 | 1.5-2e5 | 3-4e8 | ~1.5 GB | 解析器对齐 ok 率目标 >= 80% |
 | 双仿真验证 -> 精选 SFT | 2-5e4 | 0.5-1.5e8 | ~0.3 GB | 通过率 30-50%；3-4e5 次仿真 |
-| RFT 教师生成 | 2-5e4 task x G=4-8 | 生成 2-8e8，保留 ~1e8 | ~0.5 GB | 仿真验证的拒绝采样 |
+| SFT 轨迹采样 | 2-5e4 task x G=2 | 生成 2-4e8，保留 ~1-2e8 | ~0.5 GB | 拒绝采样；双仿真验证，通过次数定难度 |
 | RL task 池 | 1-3e3 tasks | - | ~50 MB | 每 task 带 TB + port_meta + PPA 约束 |
 | RL rollouts | 1.5e5-6e5 completions | 2e8-8e8 | traces GB 级 | 300-1000 步 x 64 prompts x G=8 x ~1.5k tok；数百沙盒 CPU 小时 |
 | 评测 | ~1e3 tasks x k=10-20 x 3-5 ckpt | 0.5-1.5e8 | ~GB | VerilogEval + RTLLM + CVDP 开源 split |

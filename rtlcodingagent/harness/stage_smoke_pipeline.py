@@ -21,6 +21,8 @@ import yaml
 from datasketch import MinHash, MinHashLSH
 
 from rtlcodingagent.data import normalize as data_normalize
+from rtlcodingagent.data.task_difficulty import classify_difficulty, classify_module_scope
+from rtlcodingagent.data.task_split import split_records, write_manifest
 from rtlcodingagent.eval import pass_at_k_reporter
 from rtlcodingagent.harness.user_feedback_collector import (
     append_feedback,
@@ -39,13 +41,11 @@ def _ngrams(text: str, n: int = 8) -> set[tuple[str, ...]]:
     return {tuple(tokens[i : i + n]) for i in range(len(tokens) - n + 1)}
 
 
-def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict) -> dict:
-    t0 = time.perf_counter()
-    stage_dir.mkdir(parents=True, exist_ok=True)
+def _synthetic_raw_records(golden_rtl: str, task: dict) -> list[dict]:
     prompt_text = "\n".join(
         m.get("content", "") for m in task.get("prompt", []) if m.get("role") == "user"
     )
-    raw_records = [
+    return [
         {
             "id": "smoke-001",
             "source": "CodeV",
@@ -95,6 +95,36 @@ def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict) -> dic
             ),
         },
     ]
+
+
+def _load_raw_records(profile: dict, golden_rtl: str, task: dict) -> tuple[list[dict], str | None]:
+    samples_path = profile.get("data_samples")
+    if not samples_path:
+        return _synthetic_raw_records(golden_rtl, task), None
+    path = pathlib.Path(str(samples_path))
+    records = [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
+    expected = profile.get("data_expected_records")
+    if expected is not None and len(records) != int(expected):
+        raise ValueError(f"{path}: expected {expected} records, found {len(records)}")
+    if any(not rec.get("id") or "rtl" not in rec for rec in records):
+        raise ValueError(f"{path}: every record needs id and rtl")
+    return records, str(path)
+
+
+def _spec_for(rec: dict) -> str:
+    if rec.get("spec"):
+        return str(rec["spec"])
+    source = rec.get("source", "open-source")
+    location = rec.get("path") or rec.get("split_group") or rec["id"]
+    return f"Open-source RTL sample: {source} / {location}"
+
+
+def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict, profile: dict) -> dict:
+    t0 = time.perf_counter()
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    raw_records, samples_path = _load_raw_records(profile, golden_rtl, task)
     raw_path = stage_dir / "raw.jsonl"
     raw_path.write_text(
         "\n".join(json.dumps(r, ensure_ascii=False) for r in raw_records) + "\n",
@@ -108,7 +138,22 @@ def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict) -> dic
         if "module" not in rtl:
             norm_dropped += 1
             continue
-        normalized.append({**rec, "rtl": rtl, "port_meta": data_normalize.parse_ports(rtl)})
+        normalized.append(
+            {
+                **rec,
+                "rtl": rtl,
+                "port_meta": data_normalize.parse_ports(rtl),
+                "module_scope": classify_module_scope(rtl),
+                "difficulty": classify_difficulty(
+                    pass_rate=rec.get("eval_pass_rate"),
+                    mean_reward=rec.get("eval_mean_reward"),
+                ),
+            }
+        )
+    (stage_dir / "normalized.jsonl").write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in normalized) + "\n",
+        encoding="utf-8",
+    )
 
     seen: set[str] = set()
     lsh = MinHashLSH(threshold=0.8, num_perm=128)
@@ -128,15 +173,29 @@ def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict) -> dic
         seen.add(digest)
         lsh.insert(rec["id"], mh)
         deduped.append(rec)
+    (stage_dir / "deduped.jsonl").write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in deduped) + "\n",
+        encoding="utf-8",
+    )
 
-    rng = random.Random(42)
-    shuffled = list(deduped)
-    rng.shuffle(shuffled)
-    splits = {
-        "train": shuffled[:2],
-        "val": shuffled[2:3],
-        "test": shuffled[3:],
-    }
+    if samples_path is not None:
+        splits = split_records(deduped)
+        for split_name, rows in splits.items():
+            for row in rows:
+                row["split"] = split_name
+        split_manifest_path = stage_dir / "split-manifest.json"
+        write_manifest(split_manifest_path, deduped)
+    else:
+        split_manifest_path = None
+        rng = random.Random(42)
+        shuffled = list(deduped)
+        rng.shuffle(shuffled)
+        splits = {
+            "train": shuffled[:2],
+            "val": shuffled[2:3],
+            "test": shuffled[3:],
+        }
+
     sft_dir = stage_dir / "sft"
     sft_dir.mkdir(parents=True, exist_ok=True)
     for split_name, rows in splits.items():
@@ -145,7 +204,7 @@ def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict) -> dic
                 json.dumps(
                     {
                         "messages": [
-                            {"role": "user", "content": r["spec"]},
+                            {"role": "user", "content": _spec_for(r)},
                             {"role": "assistant", "content": r["rtl"]},
                         ]
                     },
@@ -157,19 +216,19 @@ def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict) -> dic
             encoding="utf-8",
         )
 
+    split_note = f"train={len(splits['train'])},val={len(splits['val'])},test={len(splits['test'])}"
     db_path = stage_dir / "funnel.duckdb"
     con = duckdb.connect(str(db_path))
     con.execute(
-        "CREATE OR REPLACE TABLE funnel "
-        "(stage VARCHAR, kept BIGINT, dropped BIGINT, note VARCHAR)"
+        "CREATE OR REPLACE TABLE funnel (stage VARCHAR, kept BIGINT, dropped BIGINT, note VARCHAR)"
     )
     con.executemany(
         "INSERT INTO funnel VALUES (?, ?, ?, ?)",
         [
-            ("ingest", len(raw_records), 0, "seeded"),
+            ("ingest", len(raw_records), 0, samples_path or "seeded"),
             ("normalize", len(normalized), norm_dropped, "port_meta"),
             ("dedup", len(deduped), dedup_dropped, "sha256+minhash"),
-            ("split", len(deduped), 0, "train=2,val=1,test=1"),
+            ("split", len(deduped), 0, split_note),
         ],
     )
     con.close()
@@ -180,16 +239,24 @@ def _run_data_stage(stage_dir: pathlib.Path, golden_rtl: str, task: dict) -> dic
         "dedup": {"kept": len(deduped), "dropped": dedup_dropped},
         "split": {"kept": len(deduped), "dropped": 0},
     }
+    expected_dedup = int(
+        profile.get("data_expected_deduped", len(raw_records) if samples_path else 4)
+    )
+    split_ok = all(splits.values()) if samples_path else True
     return {
         "stage": "data",
-        "ok": len(deduped) == 4 and (sft_dir / "train.jsonl").exists(),
+        "ok": len(deduped) == expected_dedup and split_ok and (sft_dir / "train.jsonl").exists(),
         "wall_ms": round((time.perf_counter() - t0) * 1000, 2),
         "mode": "cpu-local",
+        "dataset": samples_path or "synthetic-smoke",
         "summary": (
             f"raw={len(raw_records)} -> norm={len(normalized)} "
             f"-> dedup={len(deduped)} -> train={len(splits['train'])}/"
             f"val={len(splits['val'])}/test={len(splits['test'])}"
         ),
+        "split_counts": {name: len(rows) for name, rows in splits.items()},
+        "split_manifest_path": str(split_manifest_path) if split_manifest_path else None,
+        "sources": sorted({str(r.get("source")) for r in raw_records if r.get("source")}),
         "funnel_counters": funnel_counters,
         "sft_train_path": str(sft_dir / "train.jsonl"),
         "deduped_records": deduped,
@@ -399,7 +466,7 @@ def run_all_stage_smokes(
 ) -> dict[str, dict]:
     """Run CPU/mock smoke checks across all 8 lifecycle stages under `out_dir/stage_runs`."""
     runs_dir = out_dir / "stage_runs"
-    data_res = _run_data_stage(runs_dir / "data", golden_rtl, task)
+    data_res = _run_data_stage(runs_dir / "data", golden_rtl, task, profile)
     sft_train_path = pathlib.Path(data_res.pop("sft_train_path"))
     deduped_records = data_res.pop("deduped_records")
 

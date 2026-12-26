@@ -1,4 +1,4 @@
-# Context, ontology, memory, MCP, skills and tools
+# Context and tools
 
 The model only sees what the harness packs. This doc defines the layers that make an
 IC task intelligible to the agent: the **ontology** (what exists in a project), the

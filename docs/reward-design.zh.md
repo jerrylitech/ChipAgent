@@ -1,4 +1,4 @@
-# 奖励设计：逐层门控的稠密验证 reward
+# 奖励设计
 
 `rtlcodingagent/train/reward.py` 用三层阶梯给每条 rollout 打分——**语法 -> 功能 -> PPA**。每一层
 以上一层通过为门控。语法分取 Icarus 编译与 Verilator lint 两项检查的平均；功能分始终取两仿真器

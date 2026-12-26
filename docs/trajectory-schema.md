@@ -27,9 +27,10 @@ outcome: {gate: sim_pass, s_syn: 1.0, s_fun: 0.8, s_ppa: null, coverage: {line: 
 - **tool_feedback**: structured, typed, hashed; never raw logs. Coverage/STA summaries live
   here, which is how `docs/eval-signoff.md` results join the trajectory.
 - **engineer_corrections**: type in {fix, reject, redirect}; diff hash + rationale + role.
-  Corrections are the highest-value training signal: accepted fixes become RFT candidates
-  via `rtlcodingagent/data/build_rejection_sampling_data.py`, rejects become negative rows, redirects revise the skill
-  registry — routing rules that activate once the correction hook lands.
+  Corrections are the highest-value training signal: accepted fixes are candidates for the SFT
+  trajectory view (`rtlcodingagent/data/build_sft_views.py`), kept only after dual-sim
+  verification; rejects become negative rows, redirects revise the skill registry — routing
+  rules that activate once the correction hook lands.
 - **outcome**: stage gate + reward components + coverage/signoff + promotion decision.
 
 ## Storage and mining

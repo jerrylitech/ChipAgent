@@ -64,9 +64,13 @@ def main() -> None:
     kept = chars = 0
     with OUT.open("w") as fh:
         for entry in sources.get("hf", []):
+            if entry.get("kind") == "eval_only":
+                continue
             k, c = ingest_hf(entry, fh)
             kept, chars = kept + k, chars + c
         for entry in sources.get("git", []):
+            if entry.get("kind") == "eval_only":
+                continue
             k, c = ingest_git(entry, fh)
             kept, chars = kept + k, chars + c
     funnel_counters.record("ingest", kept, tokens=int(chars / CHARS_PER_TOKEN))

@@ -26,11 +26,12 @@ class EpisodeTrace(BaseModel):
     task_id: str
     turns: list[dict[str, Any]] = Field(default_factory=list)
     final_rtl: str = ""
+    final_reasoning: str = ""
     reward: float | None = None
     gate: str = ""
 
 
-TOOL_SCHEMAS = [
+TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "type": "function",
         "function": {

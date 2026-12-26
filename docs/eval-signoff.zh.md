@@ -1,4 +1,4 @@
-# Coverage 与 signoff 门
+# 覆盖率与 signoff
 
 仅靠仿真 pass/fail 无法给 RTL 质量排序。本文为 eval gate 补上两个缺失的工程信号：
 **coverage** 与开源流程的 **signoff 代理**。

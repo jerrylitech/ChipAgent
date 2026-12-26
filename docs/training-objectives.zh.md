@@ -2,14 +2,16 @@
 
 # 训练目标
 
-## 阶梯：SFT -> RFT -> OPD -> RLVR
+## 阶梯：SFT -> OPD -> RLVR
 
 | 阶段 | 数据分布 | 监督信号 | 密度 | 仓库入口 |
 |---|---|---|---|---|
-| SFT（plain / CoT-IFT / TIR-IFT） | 静态教师语料 | 教师文本上的 token 交叉熵 | 稠密但 off-policy | `make train-sft` |
-| RFT（拒绝采样微调） | 静态、经仿真验证的教师样本 | 保留样本上的交叉熵 | 稠密但 off-policy | `make train-rft` |
+| SFT（plain / 拒绝采样轨迹） | 静态教师语料 | 教师文本上的 token 交叉熵 | 稠密但 off-policy | `make train-sft` |
 | OPD（在线蒸馏） | **学生自己的 rollout** | 教师 logprobs -> 逐 token 反向 KL reward + 门控结果 reward | 稠密且 on-policy | `make train-opd` |
 | RLVR（GRPO / DAPO） | 学生自己的 rollout | 语法 -> 功能 -> PPA 递进 reward | 逐层稠密，每条轨迹一个标量 | `make train-grpo` / `make train-dapo` |
+
+拒绝采样内嵌在 SFT 轨迹视图（`artifacts/sft/trajectories/train.jsonl`）中：每个任务采样 G 次，
+仅保留双仿真验证通过的轨迹。它是 SFT 训练集的一部分，没有独立训练阶段或独立 checkpoint。
 
 OPD 位于 SFT 与 RL 之间的原因：
 
@@ -102,6 +104,92 @@ Pro 与 Flash 是同家族兄弟而非官方父子蒸馏血缘（见 `docs/model
 从该前缀重新生成一轮，由教师打分。这恰好在结果 reward 最难设计之处（长工具使用链）提供稠密
 监督。
 
+## 云上 OPD 计划
+
+保留两套云上路线；先试 PyTRIO，阿里云百炼作为后备。两条路线使用同一份已验证 RTL prompt
+池，并按同一 held-out 评测门判定。
+
+进度快照：
+
+- 离线数据流：16 条自包含 RTL 任务（10 条单模块、6 条多模块）已走通完整流程。16/16
+  通过 Icarus + Verilator 双仿真验证；划分为 13 train / 2 val / 1 test；SFT 训练集 35
+  行（13 条 plain + 22 条通过拒绝采样的轨迹）；RL pool 16 行，输出 Parquet 与 ms-swift
+  JSONL。
+- 本地训练：已在缓存的 `mlx-community/Qwen2.5-Coder-7B-Instruct-4bit` MLX 模型上执行
+  一次单步 OPSD smoke；完整的 SFT、OPD 或 RLVR 训练尚未运行。CPU smoke、lint、类型检查
+  和单元测试通过。
+- 本地 OPSD：`rtlcodingagent/train/opsd_local.py` 用同一个初始模型作为学生和固定特权
+  教师。本机为 Apple M5（10 个 CPU 核、10 核集成 Apple GPU、24 GB 统一内存；没有独立
+  NVIDIA GPU）。单步 smoke 在任务 `sc-10` 上采样 24 个 completion token，平均反向 KL
+  `0.5257`、loss `0.2629`、单步耗时 `0.929 s`、含模型加载总耗时 `81.76 s`、峰值内存
+  `5.081 GB`。报告位于 `artifacts/opd/local/opsd_report.json`，LoRA 适配器位于
+  `artifacts/opd/local/adapter.safetensors`。
+- PyTRIO：`pytrio-skill`、`pytrio==0.2.13` 与 `swanlab==0.10.7` 已安装到 `.venv`；
+  工作区认证尚未完成（`trio status` 提示需要 `trio login` 或 `PYTRIO_API_KEY`）。
+- 百炼：模板与校验脚本已配置在 `rtlcodingagent/train/configs/bailian_opd.yaml` 和
+  `rtlcodingagent/train/bailian_opd.py`；`make bailian-opd-plan` 校验通过。
+  `DASHSCOPE_API_KEY` 尚未设置，因此未提交任务。
+
+路线 1：PyTRIO（先试）
+
+1. 用 `trio login` 或 `PYTRIO_API_KEY` 认证，`trio status` 确认工作区，并列出可用教师/学生
+   模型；选择 tokenizer 与 chat template 一致的模型对。
+2. 复用 `artifacts/rl/train.parquet` 的 prompt 作为 OPD 数据流。val/test 不参与训练，输入
+   为 prompt-only，由学生在线采样。
+3. 为 `rtlcodingagent/train/on_policy_distillation.py` 增加 PyTRIO 适配器（或新增同目录
+   脚本），使用 `trio.ServiceClient()`、学生 `TrainingClient`、学生 sampler 和教师
+   `SamplingClient`。
+4. 每步：学生采样 completion 并保留 old logprobs；教师对
+   `prompt_tokens + completion_tokens` 计算 logprob；只取 completion 区间对齐；计算
+   `reverse_kl = student_logprob - teacher_logprob` 与
+   `advantage = -kl_penalty_coef * reverse_kl`；用 `loss_fn="importance_sampling"` 训练；
+   用 `save_weights_for_sampler()` 保存 sampler 权重。
+5. 向 SwanLab 记录 `opd/reverse_kl_mean`、`opd/reverse_kl_std`、completion 长度/token
+   吞吐和 trainer 指标。
+6. 先在 train split 上跑小规模 smoke。验收：教师与学生 tokenizer 对齐检查通过；reverse
+   KL 有限且已记录；sampler 权重保存成功；`make eval` 在 val/test 上记录基线且无回退；
+   训练数据不包含 val/test。
+7. 回退条件：认证、兼容模型、配额或 OPD API 阻塞 smoke 时，在不改数据集和评测门的前提下
+   切到路线 2。
+
+本地 OPSD 说明：
+
+- 本机硬件核对：当前工作区为 Apple M5，10 个 CPU 核、10 核集成 Apple GPU、24 GB 统一
+  内存（`sysctl hw.memsize` = 25769803776 字节）。不是 10 张独立 GPU，也没有 NVIDIA 显存。
+  7B 4bit 模型可以放入统一内存，因此本地 smoke 使用单模型 OPSD，而不是同时部署学生和
+  教师两个服务。
+- 目标：学生只根据题目 prompt 采样 completion；教师通过包含 SFT 参考 RTL 的特权 prompt
+  对同一批 completion token 打分；计算 `reverse_kl = student_logprob - teacher_logprob`，
+  令 `advantage = -kl_coef * reverse_kl`，再用 completion-only 的 importance-sampling
+  loss 更新 LoRA。这是 sampled-token 反向 KL，不是全词表 JSD。
+- 运行：`make train-opsd-local` 读取 `artifacts/rl/train.parquet` 与
+  `artifacts/sft/train.jsonl`，按精确 user 内容配对全部 13 条训练 prompt，并将 smoke
+  限制为 1 个任务、1 步、24 个 completion token、4 层 LoRA（rank 8）。dashboard 的
+  TRAINING 页签读取该报告；DATA 页签读取本轮本地数据产物，而不是参考规模规划值。
+- 范围限制：本地 smoke 验证采样、教师对齐、反向 KL advantage、梯度更新和适配器保存；
+  尚未包含 verifier reward、held-out 评测、多步训练或第二个教师 checkpoint。
+
+路线 2：阿里云百炼 OPD（后试）
+
+1. 配置 DashScope 凭据与百炼访问权限；确认同一模型家族、tokenizer 对齐的教师/学生模型。
+   教师必须是百炼模型 ID，而非 HuggingFace 权重路径，且强于学生。
+2. 用 `make bailian-opd-plan` 解析并校验仓库模板；通过 Python SDK `AgenticRL().run(...)`、
+   YAML，或 `make bailian-opd-submit` / `dashscope rl jobs create --config config.yaml`
+   提交。设置 `teacher_model` 启用 OPD；`training.type` 选择全参 `pg_opd` 或
+   `pg_opd_lora`。模板为纯 Model OPD 保留 `functions: null`，仅在 `pg_opd_lora` 时把
+   LoRA 字段放在 `training.hyper_parameters` 下，切换到 `pg_opd` 时移除这些字段。
+   `make bailian-opd-submit` 需要 `DASHSCOPE_API_KEY` 和 `dashscope` CLI；密钥只保留在
+   本地 shell/.env，不写入解析后的 YAML。
+3. 先用同一 prompt 池跑纯 Model OPD（`functions=None`）；如需工具使用监督，再评估用
+   Function Compute 自定义 Rollout 和/或 Reward 组件的 Agentic OPD。
+4. 记录约束：OPD 模式不消费 `kl_loss_coef`；从保存的 checkpoint 继续训练目前需要客户经理
+   开通。
+5. 验收与路线 1 对齐：smoke 任务完成、蒸馏指标可见、held-out 评测门运行成功，并在放大前
+   与 PyTRIO 比较成本和指标。
+
+选择规则：两条路线保持同一 RL pool、教师/学生家族约束与评测门；选择先完成干净 smoke 且在
+同预算内取得可测 held-out 提升的路线。
+
 ## 数据、算力、telemetry
 
 - 不需要新语料：OPD 复用 RL pool prompts（`artifacts/rl/*.parquet`，1-3k 任务）。学生在线
@@ -117,7 +205,8 @@ Pro 与 Flash 是同家族兄弟而非官方父子蒸馏血缘（见 `docs/model
 
 ## 消融矩阵
 
-SFT / SFT+RFT / SFT+OPD / SFT+RL / SFT+OPD+RL，全部在同一数据、harness 与 eval gate 上。
+SFT / SFT+OPD / SFT+RL / SFT+OPD+RL，全部在同一数据、harness 与 eval gate 上。SFT 使用
+由两视图拼成的训练集；轨迹视图（含其拒绝过滤）的消融通过从训练集中移除该视图完成。
 RL 行另做 reward 形状消融：递进稠密阶梯（默认）vs 稀疏二值门控 vs 关 PPA，同数据同预算
 （`docs/reward-design.zh.md`）。
 晋升规则不变：任何目标或教师更换必须重跑 `make eval` 并优于记录基线（`rtlcodingagent/eval/pass_at_k_reporter.py`）。

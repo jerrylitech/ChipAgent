@@ -1,4 +1,4 @@
-# Coverage and signoff gates
+# Coverage and signoff
 
 Simulation pass/fail alone cannot rank RTL quality. This doc adds the two engineering
 signals the eval gate was missing: **coverage** and a **signoff proxy** for the open flow.

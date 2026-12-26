@@ -60,15 +60,14 @@ support. Capable-but-unstable failures (correct construct in support, wrong
 frequency) with mechanically checkable rewards and a pool of tasks go to RL
 first. Hard-case RL on a handful of episodes overfits those episodes, so RL
 opens at pool scale or with templated variants, never on the twenty raw bad
-cases. Partial correctness with a verifier goes to RFT; tool-contract bugs are
-not trained at all.
+cases. Partial correctness with a verifier enters incremental SFT through the
+rejection-sampled trajectory view; tool-contract bugs are not trained at all.
 
 | Rung | Fix class | When | Cost |
 |---|---|---|---|
 | 1. data rule / contract | wrong labels, missing fields, tool contract bug | always first | hours, no training |
-| 2. incremental SFT | knowledge-shaped gaps (missing patterns, format drift) | recurs after rung 1 | one SFT pass, human-reviewed + current mix |
-| 3. RFT | partial correctness (compiles, wrong behavior) and a verifier exists | recurs after rung 2 | rejection sampling on teacher generations |
-| 4. RL (GRPO/DAPO) | exploration / credit-assignment failures with verifiable reward (sim gates, PPA constraints) | capability-shaped, reward is checkable | one RL cycle on the mined tasks |
+| 2. incremental SFT | knowledge-shaped gaps (missing patterns, format drift) and verifier-checked partial fixes via the rejection-sampled trajectory view | recurs after rung 1 | one SFT pass, human-reviewed + current mix |
+| 3. RL (GRPO/DAPO) | exploration / credit-assignment failures with verifiable reward (sim gates, PPA constraints) | capability-shaped, reward is checkable | one RL cycle on the mined tasks |
 
 - Never train on unattributed failures; attribution (planning / tool / params /
   judgment / recovery) is recorded on every mined row.
@@ -85,8 +84,7 @@ not trained at all.
 
 | Rung | new : old mix | rounds | stop |
 |---|---|---|---|
-| incremental SFT | mined human-reviewed <= 30% : replay >= 70% at the `data/dataset-budget.yaml` mix | 1-2 epochs, LR 1/3-1/5 of base SFT | eval gate early stop |
-| RFT | kept sim-verified samples only, <= 40% of the pass mix | one rejection-sampling round (G=4-8) + 1-2 epochs, max 2 rounds | kept yield flattens |
+| incremental SFT | mined human-reviewed <= 30% : replay >= 70% at the `data/dataset-budget.yaml` mix; trajectory view kept dual-sim verified samples only | 1-2 epochs, LR 1/3-1/5 of base SFT | eval gate early stop |
 | RL (GRPO/DAPO) | hard-case tasks 2x weight in the existing pool for one cycle, then 1x | one cycle: 100-300 steps from the current checkpoint, G=8, KL-anchored | reward plateaus or a slice regresses |
 
 Replay follows the current mixing doc, not a uniform sample: it is the anchor

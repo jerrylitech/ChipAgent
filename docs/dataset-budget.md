@@ -1,4 +1,4 @@
-# Dataset budget: subset statistics and mixing
+# Dataset budget
 
 > 中文版: [dataset-budget.zh.md](dataset-budget.zh.md)
 
@@ -64,7 +64,7 @@ ablation plan in `docs/training-objectives.md` replaces them.
 1. **Quality tiers decide eligibility.** dual-sim verified: weight 1.0.
    parser-aligned but unverified: weight 0.3. raw ingest rows: excluded from SFT,
    kept only as the ingest view.
-2. **Form mixture (SFT):** plain / CoT-IFT / TIR-IFT token shares 40 / 40 / 20
+2. **Form composition (SFT):** plain / rejection-sampled trajectory token shares 50 / 50
    (starting value). One `agent_name` per row, forms mixed within an epoch
    (`docs/training-objectives.md`).
 3. **Source caps and floors.** no single subset exceeds 40% of SFT tokens (CodeV
@@ -74,9 +74,9 @@ ablation plan in `docs/training-objectives.md` replaces them.
 4. **Curated upsample.** the 2-5e4 dual-sim verified samples are raised to 20-30%
    of SFT tokens; these rows carry the executable testbench supervision that the
    open instruction sets mostly lack.
-5. **RFT pass.** rejection-sampled teacher generations (sim-verified kept only)
-   feed a second SFT pass; kept share is the mix knob, not a new source
-   (`make train-rft`).
+5. **SFT trajectory view.** rejection-sampled teacher trajectories (dual-sim verified only)
+   enter the SFT training set as the second view; kept share is the mix knob, not a new source
+   (`rtlcodingagent/data/build_sft_views.py`).
 6. **RL task mix.** task counts by taxonomy bucket (`docs/ic-task-taxonomy.md`),
    starting values: DE 60% / DV 20% / SYN+STA 15% / other buckets 5%; every
    admitted bucket keeps a 5% floor. Rollout groups G=8 per prompt; reward
@@ -96,4 +96,4 @@ ablation plan in `docs/training-objectives.md` replaces them.
 - tok/row estimates assume the 3.5 chars/token constant; RTLRepo repo-level rows
   vary by repository and dominate the variance.
 - Mix shares are starting ablation points. No ablation has run; the SFT form
-  mixture and RL bucket shares are the first knobs the training logs revisit.
+  composition and RL bucket shares are the first knobs the training logs revisit.

@@ -7,6 +7,7 @@ import pathlib
 import re
 
 from rtlcodingagent.data import funnel_counters
+from rtlcodingagent.data.task_difficulty import classify_difficulty, classify_module_scope
 
 IN = pathlib.Path("artifacts/raw.jsonl")
 OUT = pathlib.Path("artifacts/normalized.jsonl")
@@ -22,6 +23,14 @@ def parse_ports(rtl: str) -> list[dict]:
     for direction, width, name in PORT_RE.findall(rtl):
         ports.append({"name": name, "direction": direction, "width": width or "1"})
     return ports
+
+
+MODULE_RE = re.compile(r"^\s*module\s+([A-Za-z_]\w*)", re.MULTILINE)
+
+
+def module_name(rtl: str) -> str:
+    match = MODULE_RE.search(COMMENT_RE.sub("", rtl))
+    return match.group(1) if match else "dut"
 
 
 def normalize(rtl: str) -> str:
@@ -41,6 +50,14 @@ def main() -> None:
                 continue
             rec["rtl"] = rtl
             rec["port_meta"] = parse_ports(rtl)
+            rec["module_scope"] = classify_module_scope(rtl)
+            if "eval_pass_rate" in rec or "eval_mean_reward" in rec:
+                rec["difficulty"] = classify_difficulty(
+                    pass_rate=rec.get("eval_pass_rate"),
+                    mean_reward=rec.get("eval_mean_reward"),
+                )
+            else:
+                rec.setdefault("difficulty", "unrated")
             fo.write(json.dumps(rec, ensure_ascii=False) + "\n")
             kept += 1
     funnel_counters.record("normalize", kept, dropped)

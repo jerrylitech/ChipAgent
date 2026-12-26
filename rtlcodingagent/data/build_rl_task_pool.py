@@ -19,6 +19,14 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from rtlcodingagent.data import funnel_counters
+from rtlcodingagent.data.task_difficulty import classify_difficulty, classify_module_scope
+from rtlcodingagent.data.task_split import (
+    SPLIT_NAMES,
+    TEST_FRACTION,
+    VAL_FRACTION,
+    assign_split,
+    split_records,
+)
 from rtlcodingagent.harness.harness_registry import HARNESS_MIX, assign_harnesses
 
 IN = pathlib.Path("artifacts/verified.jsonl")
@@ -41,7 +49,12 @@ def build_rows(pool: list[dict], mix: tuple[str, ...] = HARNESS_MIX) -> list[dic
     harnesses = assign_harnesses(len(pool), mix)
     rows = []
     for index, (rec, agent_name) in enumerate(zip(pool, harnesses)):
-        rec["ppa"] = DEFAULT_PPA
+        ppa = rec.get("ppa") or DEFAULT_PPA
+        module_scope = rec.get("module_scope") or classify_module_scope(rec.get("rtl", ""))
+        difficulty = rec.get("difficulty") or classify_difficulty(
+            pass_rate=rec.get("eval_pass_rate"),
+            mean_reward=rec.get("eval_mean_reward"),
+        )
         instance_json = json.dumps(
             {
                 "cwd": "/workspace",
@@ -50,7 +63,10 @@ def build_rows(pool: list[dict], mix: tuple[str, ...] = HARNESS_MIX) -> list[dic
                 "instance_id": rec["id"],
                 "problem_statement": rec["spec"],
                 "port_meta": rec["port_meta"],
-                "ppa": rec["ppa"],
+                "ppa": ppa,
+                "module_scope": module_scope,
+                "difficulty": difficulty,
+                "split": assign_split(rec),
             },
             ensure_ascii=False,
         )
@@ -72,28 +88,40 @@ def build_rows(pool: list[dict], mix: tuple[str, ...] = HARNESS_MIX) -> list[dic
     return rows
 
 
+def select_pool(recs: list[dict], n: int, seed: int = SEED) -> dict[str, list[dict]]:
+    """Take up to n tasks while preserving the shared train/val/test assignment."""
+    n = min(n, len(recs))
+    by_split = split_records(recs, seed)
+    rng = random.Random(seed)
+    for group in by_split.values():
+        rng.shuffle(group)
+    if n <= 0:
+        return {name: [] for name in SPLIT_NAMES}
+    if n >= len(recs):
+        return by_split
+    n_val = min(len(by_split["val"]), max(1, round(n * VAL_FRACTION)))
+    n_test = min(len(by_split["test"]), max(1, round(n * TEST_FRACTION)))
+    n_train = min(len(by_split["train"]), max(0, n - n_val - n_test))
+    return {
+        "train": by_split["train"][:n_train],
+        "val": by_split["val"][:n_val],
+        "test": by_split["test"][:n_test],
+    }
+
+
 def main() -> None:
-    recs = [json.loads(line) for line in IN.open() if json.loads(line).get("align_ok", True)]
-    rng = random.Random(SEED)
-    rng.shuffle(recs)
-    pool = recs[:N]
+    recs = [rec for rec in (json.loads(line) for line in IN.open()) if rec.get("align_ok", True)]
+    selected = select_pool(recs, N, SEED)
     OUT.mkdir(parents=True, exist_ok=True)
-    rows = build_rows(pool)
-    table = pa.Table.from_pylist(rows)
-    n_val = max(1, round(len(pool) * 0.025))
-    for name, sl in (
-        ("train", slice(2 * n_val, None)),
-        ("val", slice(0, n_val)),
-        ("test", slice(n_val, 2 * n_val)),
-    ):
-        pq.write_table(
-            table.slice(sl.start or 0, (sl.stop or len(rows)) - (sl.start or 0)),
-            OUT / f"{name}.parquet",
-        )
+    total = 0
+    for name in SPLIT_NAMES:
+        rows = build_rows(selected[name])
+        total += len(rows)
+        pq.write_table(pa.Table.from_pylist(rows), OUT / f"{name}.parquet")
         with (OUT / f"{name}.swift.jsonl").open("w") as fo:
-            for row in rows[sl]:
+            for row in rows:
                 fo.write(json.dumps(row, ensure_ascii=False) + "\n")
-    funnel_counters.record("rl_pool", len(pool))
+    funnel_counters.record("rl_pool", total)
 
 
 if __name__ == "__main__":

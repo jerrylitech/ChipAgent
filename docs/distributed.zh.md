@@ -31,7 +31,7 @@ flowchart TB
 | 数据漏斗 | Ray Data `map_batches` | 逐 stage actor 并发，自动扩缩 | `rtlcodingagent/data/ray_data_funnel.py`、`RAY_CONCURRENCY_*` |
 | 近重去重 / 计数 | Ray actor（`DedupIndex`、`Stats`） | 全局单一视图，所有 worker 查询 | `rtlcodingagent/data/ray_data_funnel.py` |
 | 验证 / PPA | 沙盒副本池 | 水平副本数 x 在途请求数 | `deploy/sandbox/compose.yml`、`SANDBOX_URLS` |
-| SFT / RFT | verl `fsdp_sft_trainer` | FSDP 分片 DP，`trainer.nnodes` | `rtlcodingagent/train/configs/sft.yaml`、`rft.yaml` |
+| SFT | verl `fsdp_sft_trainer` | FSDP 分片 DP，`trainer.nnodes` | `rtlcodingagent/train/configs/sft.yaml` |
 | RL / OPD（Flash） | verl `main_ppo` | FSDP DP + vLLM rollout TP2/EP | `rtlcodingagent/train/configs/grpo.yaml`、`dapo.yaml`、`opd.yaml` |
 | RL（Pro） | verl `main_ppo` | Megatron TP4 x PP2 x EP8，8 节点 | `rtlcodingagent/train/configs/grpo_pro.yaml` |
 | SFT（Pro 备选） | ms-swift + DeepSpeed ZeRO-3 | torchrun 多节点 | `rtlcodingagent/train/swift_sft.sh`、`rtlcodingagent/train/configs/zero3.json` |
@@ -56,7 +56,7 @@ flowchart TB
 | 负载 | 运行时 | 落点 | GPU 分配 | 扩缩规则 |
 |---|---|---|---|---|
 | 数据漏斗 | Ray Data `map_batches` | cpu-workers | 无 GPU | 按 Ray Data 队列长度自动扩缩 |
-| SFT / RFT | verl FSDP | gpu-workers，整节点分配 | Flash 2 节点 = 16 H100 | 按节点整组申请 8 GPU |
+| SFT | verl FSDP | gpu-workers，整节点分配 | Flash 2 节点 = 16 H100 | 按节点整组申请 8 GPU |
 | RL / OPD | verl Megatron + vLLM rollout | gpu-workers | Flash 2 节点 = 16 H100；Pro 8 节点 = 64 H100 | 整节点分配；教师独立 |
 | 推理服务 | vLLM 学生 / 教师 | 推理 GPU 节点组 | 学生 16 GPU；教师 4 GPU | 与训练隔离 |
 | 验证沙盒 | Docker `rtlcodingagent/sim` | Compose 或 Kubernetes CPU 池 | 无 GPU，单副本 4 CPU / 8 GiB | HTTP 扇出；默认 4，示例 8 副本 |

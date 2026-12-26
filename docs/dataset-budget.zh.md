@@ -1,4 +1,4 @@
-# 数据集预算：子集统计与配比
+# 数据集预算
 
 > English: [dataset-budget.md](dataset-budget.md)
 
@@ -61,15 +61,16 @@
 
 1. **质量分层决定准入。** 双仿真验证通过：权重 1.0。解析对齐但未验证：权重 0.3。
    原始采集行：不进 SFT，只保留采集视图。
-2. **形态配比（SFT）：** plain / CoT-IFT / TIR-IFT token 占比 40 / 40 / 20（起始值）。
-   每行一个 `agent_name`，同一 epoch 内混形态（`docs/training-objectives.md`）。
+2. **形态组成（SFT）：** plain / 拒绝采样轨迹 token 占比 50 / 50
+   （起始值）。每行一个 `agent_name`，同一 epoch 内混形态（`docs/training-objectives.md`）。
 3. **子集上限与下限。** 单一子集不超过 SFT token 的 40%（CodeV 1.65e5 行的自然占比
    ~43%，压到上限）；行数 ≥ 2e4 的子集保 5% 下限。上下限通过降采样 / 重复实现，
    单行重复不超过 10 个 epoch。
 4. **精选上采样。** 2-5e4 双仿真验证样本提到 SFT token 的 20-30%；这些行带可执行
    testbench 监督，正是开放指令集普遍缺的信号。
-5. **RFT 轮。** 拒绝采样保留的教师生成（仅仿真验证通过）进第二轮 SFT；保留率就是
-   配比旋钮，不引入新源（`make train-rft`）。
+5. **SFT 轨迹视图。** 拒绝采样保留的教师轨迹（仅双仿真验证通过）作为第二个视图
+   并入 SFT 训练集；保留率就是配比旋钮，不引入新源
+   （`rtlcodingagent/data/build_sft_views.py`）。
 6. **RL 任务配比。** 按任务分类桶计数（`docs/ic-task-taxonomy.md`），起始值：
    DE 60% / DV 20% / SYN+STA 15% / 其余桶 5%；每个准入桶保 5% 下限。每 prompt
    rollout 组 G=8；奖励塑形见 `docs/reward-design.md`。

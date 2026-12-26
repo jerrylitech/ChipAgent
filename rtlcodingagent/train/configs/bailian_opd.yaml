@@ -1,0 +1,46 @@
+# Alibaba Cloud Model Studio (Bailian) OPD template.
+# Schema source: https://help.aliyun.com/zh/model-studio/opd-training-config
+# Pass teacher_model to trigger distillation; functions: null means pure Model OPD.
+# Use `make bailian-opd-plan` to resolve env overrides and validate before submit.
+name: "rtlcodingagent-opd"
+
+model:
+  name: "qwen3.5-9b"
+
+teacher_model: "qwen3.5-397b-a17b"
+
+datasets:
+  - type: "training"
+    data_source_type: "file_id"
+    file_name: "artifacts/rl/train.swift.jsonl"
+  - type: "validation"
+    data_source_type: "file_id"
+    file_name: "artifacts/rl/val.swift.jsonl"
+
+functions: null
+
+training:
+  type: "pg_opd_lora"
+  resources:
+    charge_type: "mtu_postpaid"
+    mtu_spec_code: "MTU4"
+    mtu_capacity: 24
+  hyper_parameters:
+    algorithm: "gspo"
+    learning_rate: 1e-6
+    lr_scheduler_type: "cosine"
+    lr_warmup_steps: 0
+    n_epochs: 1
+    batch_size: 128
+    n_rollouts: 8
+    ppo_mini_batch_size: 8
+    max_length: 8192
+    max_prompt_length: 2048
+    eval_steps: 1
+    save_steps: 1
+    save_strategy: "steps"
+    save_total_limit: 2
+    lora_rank: 64
+    lora_alpha: 64
+    lora_dropout: 0
+    lora_target_modules: "all-linear"

@@ -1,5 +1,5 @@
 data:
-  train_files: artifacts/sft/mixture/train.jsonl
+  train_files: artifacts/sft/train_set.jsonl
   val_files: artifacts/sft/val.jsonl
   prompt_key: messages
   max_length: 8192

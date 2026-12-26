@@ -31,7 +31,7 @@ flowchart TB
 | Data funnel | Ray Data `map_batches` | per-stage actor concurrency, autoscaled | `rtlcodingagent/data/ray_data_funnel.py`, `RAY_CONCURRENCY_*` |
 | Near-dup / counters | Ray actors (`DedupIndex`, `Stats`) | one shared view, all workers query | `rtlcodingagent/data/ray_data_funnel.py` |
 | Verification / PPA | sandbox replica pool | horizontal replicas x in-flight requests | `deploy/sandbox/compose.yml`, `SANDBOX_URLS` |
-| SFT / RFT | verl `fsdp_sft_trainer` | FSDP shard DP, `trainer.nnodes` | `rtlcodingagent/train/configs/sft.yaml`, `rft.yaml` |
+| SFT | verl `fsdp_sft_trainer` | FSDP shard DP, `trainer.nnodes` | `rtlcodingagent/train/configs/sft.yaml` |
 | RL / OPD (Flash) | verl `main_ppo` | FSDP DP + vLLM rollout TP2/EP | `rtlcodingagent/train/configs/grpo.yaml`, `dapo.yaml`, `opd.yaml` |
 | RL (Pro) | verl `main_ppo` | Megatron TP4 x PP2 x EP8, 8 nodes | `rtlcodingagent/train/configs/grpo_pro.yaml` |
 | SFT (Pro alt) | ms-swift + DeepSpeed ZeRO-3 | torchrun multi-node | `rtlcodingagent/train/swift_sft.sh`, `rtlcodingagent/train/configs/zero3.json` |
@@ -56,7 +56,7 @@ flowchart TB
 | Workload | Runtime | Placement | GPU allocation | Scaling rule |
 |---|---|---|---|---|
 | Data funnel | Ray Data `map_batches` | cpu-workers | no GPU | autoscaled by Ray Data queue depth |
-| SFT / RFT | verl FSDP | gpu-workers, one whole node per job | Flash 2 nodes = 16 H100 | gang allocate 8 GPUs per node |
+| SFT | verl FSDP | gpu-workers, one whole node per job | Flash 2 nodes = 16 H100 | gang allocate 8 GPUs per node |
 | RL / OPD | verl Megatron + vLLM rollout | gpu-workers | Flash 2 nodes = 16 H100; Pro 8 nodes = 64 H100 | whole-node allocation; teacher separate |
 | Inference serving | vLLM student / teacher | serving GPU node group | student 16 GPUs; teacher 4 GPUs | kept separate from training |
 | Verification sandbox | Docker `rtlcodingagent/sim` | Compose or Kubernetes CPU pool | no GPU, 4 CPU / 8 GiB per replica | HTTP fan-out; default 4, example 8 replicas |

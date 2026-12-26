@@ -9,7 +9,7 @@
 | 线 | 基座 | 规格 | 许可证 | 角色 |
 |---|---|---|---|---|
 | 迭代线 | `XiaomiMiMo/MiMo-V2.6-Flash` | 310B MoE / 15B 激活，1M ctx，混合思考 | MIT | smoke test、配置搜索、reward 消融 |
-| 生产线 | `XiaomiMiMo/MiMo-V2.6-Pro` | 1.02T MoE / 42B 激活，1M ctx，omnimodal | MIT | 正式 SFT/RFT/OPD/RL 交付；Flash 线的 OPD 教师 |
+| 生产线 | `XiaomiMiMo/MiMo-V2.6-Pro` | 1.02T MoE / 42B 激活，1M ctx，omnimodal | MIT | 正式 SFT/OPD/RL 交付；Flash 线的 OPD 教师 |
 
 理由：agentic 导向家族、原生工具使用与混合思考；MIT 权重使基座及其输出均可合规蒸馏；MoE
 激活参数量使 rollout 成本正比于激活而非总参数。HF revision 于 kickoff 时 pin；
@@ -36,9 +36,9 @@
 | Tier | 模型 | 许可证 | 用途 |
 |---|---|---|---|
 | 家族旗舰 | `MiMo-V2.6-Pro` | MIT | Pro -> Flash 自蒸馏：离线 spec/TB/TIR 视图**与**在线 OPD 教师（`rtlcodingagent/train/on_policy_distillation.py`） |
-| 跨家族代码 frontier | `Qwen/Qwen3-Coder-480B-A35B-Instruct` | Apache-2.0 | spec 反向、TB 正向、TIR 教师 |
-| 跨家族推理 frontier | `deepseek-ai/DeepSeek-R1-0528` | MIT | CoT-IFT 推理轨迹 |
-| 推理备选 | `Qwen/Qwen3-235B-A22B-Thinking-2507` | Apache-2.0 | CoT 消融 |
+| 跨家族代码 frontier | `Qwen/Qwen3-Coder-480B-A35B-Instruct` | Apache-2.0 | spec 反向、TB 正向 |
+| 跨家族推理 frontier | `deepseek-ai/DeepSeek-R1-0528` | MIT | 开启思考的轨迹教师（`COT_TEACHER_MODEL`） |
+| 推理备选 | `Qwen/Qwen3-235B-A22B-Thinking-2507` | Apache-2.0 | 轨迹教师消融 |
 | 闭源 frontier（GPT-5.x / Claude Opus 4.x / Gemini 3 Pro） | API 条款 | **默认不允许蒸馏** | 仅作 eval judge / spec critic；或**仅在签署企业蒸馏协议后**作训练数据教师 |
 
 闭源 API 条款普遍禁止用输出训练竞争模型，故默认排除出训练数据生成；用它作教师的公司均签有
@@ -46,10 +46,10 @@
 
 ## 思考模式
 
-- MiMo V2 家族支持混合思考（Flash 有文档）：rollout 可开关思考。因此 CoT-IFT 蒸馏的是**领域
+- MiMo V2 家族支持混合思考（Flash 有文档）：rollout 可开关思考。因此轨迹蒸馏捕获的是**领域
   推理深度与轨迹质量**而非能力本身；thinking-on/off rollout 消融分离其贡献。
-- smoke profile 基座（Qwen2.5-Coder-7B-Instruct）无思考模式；该 profile 下 CoT-IFT 注入能力。
-  Qwen3-Coder / Qwen3-Coder-Next 仅非思考，故只作代码/TIR 教师，不作 CoT 教师。
+- smoke profile 基座（Qwen2.5-Coder-7B-Instruct）无思考模式；该 profile 下轨迹视图注入能力。
+  Qwen3-Coder / Qwen3-Coder-Next 仅非思考，故只作标注教师，不作思考轨迹教师。
 
 ## Profiles
 

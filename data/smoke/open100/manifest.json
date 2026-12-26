@@ -1,0 +1,46 @@
+{
+  "policy": "open100-smoke-v1",
+  "sample_count": 100,
+  "sources": [
+    {
+      "name": "Cores-VeeR-EH1",
+      "repo": "https://github.com/chipsalliance/Cores-VeeR-EH1",
+      "commit": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "selected": 43
+    },
+    {
+      "name": "pulp-axi",
+      "repo": "https://github.com/pulp-platform/axi",
+      "commit": "5210dd43453c63c596d5bad32c4e751dec1396e3",
+      "license": "Solderpad-0.51",
+      "license_file": "LICENSE",
+      "selected": 57
+    }
+  ],
+  "selection": {
+    "rule": "Take sorted SystemVerilog/Verilog design files under design/ (Cores-VeeR-EH1) and src/ (pulp-axi) whose normalized text contains a module declaration; keep the first 43 Cores-VeeR-EH1 files and first 57 pulp-axi files in path order.",
+    "candidate_files": 106,
+    "selected_files": 100,
+    "split_policy": "task-split-v1",
+    "split_counts": {
+      "train": 96,
+      "val": 2,
+      "test": 2
+    },
+    "dedup_expected_kept": 100
+  },
+  "excluded_eval_benchmarks": [
+    "VerilogEval",
+    "RTLLM",
+    "CVDP",
+    "internal-rtl"
+  ],
+  "license_notes": "Solderpad Hardware License 0.51 permits treating the work as Apache-2.0; both source repositories retain their LICENSE files at the recorded commits.",
+  "record_fields": {
+    "rtl": "raw source text",
+    "split_group": "source repository plus repository-relative path",
+    "spec_status": "placeholder; deterministic smoke tier does not run teacher annotation"
+  }
+}

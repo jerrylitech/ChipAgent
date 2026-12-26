@@ -1,4 +1,4 @@
-# Tutorial: from a fresh clone to a production RL run
+# Tutorial
 
 This guide walks the whole lifecycle in order. Every step lists the command, what it produces,
 and what to check before moving on. Two hardware profiles are supported throughout:
@@ -67,6 +67,16 @@ Smoke (single node, small slice):
 make data   # ingest -> normalize -> dedup -> annotate -> align -> verify -> split -> SFT views
 ```
 
+Teacher endpoints and keys live in repo-root `.env` (copy from `.env.example`; `make` targets
+load it automatically). `TEACHER_BASE_URL` is the OpenAI-compatible base URL, including `/v1`,
+for example `http://<teacher-host>:8000/v1`. For direct `python -m` calls without `make`,
+export the same variables in the shell. `make data-ray` submits a remote job; set
+`TEACHER_BASE_URL` on the Ray cluster or pass it through the job runtime environment.
+Teachers that enable thinking mode by default (DeepSeek) need
+`TEACHER_EXTRA_BODY='{"thinking":{"type":"disabled"}}'`; otherwise the reasoning tokens can
+consume the output budget and leave `content` empty. The CoT view re-enables thinking per request
+for its own teacher (`COT_TEACHER_MODEL`).
+
 Production (Ray cluster):
 
 ```bash
@@ -78,9 +88,11 @@ ray job list --address "$RAY_ADDRESS"            # watch status
 ```
 
 Tunables: `RAY_CONCURRENCY_NORMALIZE/DEDUP/ANNOTATE/VERIFY`, `RAY_DATA_IN`. The funnel writes
-the same `artifacts/verified.jsonl` contract in both paths, then `split` produces
-`artifacts/sft/{train,val,test}.jsonl`; `make data` additionally builds the distilled SFT views
-(plain / CoT / TIR) and `rtlcodingagent/data/build_rl_task_pool.py` builds `artifacts/rl/*.parquet`.
+the same `artifacts/verified.jsonl` contract in both paths, then `split` writes the shared
+`artifacts/splits/manifest.json` and `artifacts/sft/{train,val,test}.jsonl`; `make data`
+additionally builds the distilled SFT views (plain / rejection-sampled trajectory), assembles
+the SFT training set, and builds `artifacts/rl/*.parquet` from the same split. Split and reuse
+rules: `docs/data-splits.md`.
 
 Check: `make dashboard` → Data funnel tab shows kept/dropped per stage; disagreement count is
 0 or explained. Units doctrine: `docs/scale-and-units.md`.
@@ -107,16 +119,17 @@ curl -s localhost:8000/v1/chat/completions -H 'content-type: application/json' -
 The same endpoint serves rollout, eval and external consumers (`consumers/`: Pi, Codex,
 Claude Code, MiMo Code and DeepSeek Harness demos).
 
-## 5. SFT and rejection sampling (RFT)
+## 5. SFT
 
 ```bash
-make train-sft     # verl fsdp_sft_trainer on the three-view mixture
-make train-rft     # build_rejection_sampling_data (sim-verified best-of-n) then fine-tune on it
+make train-sft     # verl fsdp_sft_trainer on the SFT training set
 # multi-node:
 make ray-sft
 ```
 
-Outputs: `artifacts/ckpt/sft`, `artifacts/ckpt/rft`. Pro-line SFT alternative:
+The SFT training set combines the plain view and the rejection-sampled trajectory view (G samples
+per task, dual-sim verified, pass count sets difficulty); rejection sampling has no separate
+training stage. Output: `artifacts/ckpt/sft`. Pro-line SFT alternative:
 `NNODES=8 NODE_RANK=0 MASTER_ADDR=<head> bash rtlcodingagent/train/swift_sft.sh` (ms-swift + ZeRO-3).
 
 Check: loss curve in the logger; `artifacts/ckpt/*/config.json` exists; run a 50-prompt eval

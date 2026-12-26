@@ -29,6 +29,7 @@ class SimResult:
     log: str = ""
     simulator: str = ""
     semantic_mode: str = ""
+    coverage: dict | None = None
 
 
 @dataclass
@@ -57,9 +58,16 @@ class Sandbox:
         return CompileResult(**d)
 
     def sim(
-        self, sources: dict[str, str], top: str = "dut", simulator: str = "icarus"
+        self,
+        sources: dict[str, str],
+        top: str = "dut",
+        simulator: str = "icarus",
+        coverage: bool = False,
     ) -> SimResult:
-        d = self._post("/sim", {"sources": sources, "top": top, "simulator": simulator})
+        d = self._post(
+            "/sim",
+            {"sources": sources, "top": top, "simulator": simulator, "coverage": coverage},
+        )
         return SimResult(**d)
 
     def ppa(

@@ -40,6 +40,19 @@ def _tasks_from_dir(root: pathlib.Path) -> list[dict]:
 
 
 def load_suite(name: str) -> list[dict]:
+    if name == "internal":
+        from rtlcodingagent.data.internal_benchmark import load_tasks
+
+        return [
+            {
+                "id": rec["id"],
+                "prompt": [{"role": "user", "content": rec["spec"]}],
+                "tb": rec["tb"],
+                "top": rec.get("top"),
+                "checks": rec.get("checks", []),
+            }
+            for rec in load_tasks()
+        ]
     if name == "verilogeval":
         return _tasks_from_dir(_clone("https://github.com/NVlabs/verilog-eval"))
     if name == "rtllm":

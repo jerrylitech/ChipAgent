@@ -1,4 +1,4 @@
-# Tutorial：从全新 clone 到生产 RL run
+# 教程
 
 本指南按顺序走完整个生命周期。每一步给出命令、产物、以及进入下一步前的检查点。全程支持
 两种硬件 profile：
@@ -67,6 +67,14 @@ Smoke（单机、小切片）：
 make data   # ingest -> normalize -> dedup -> annotate -> align -> verify -> split -> SFT 视图
 ```
 
+教师端点与密钥写在仓库根目录 `.env`（从 `.env.example` 复制；`make` 目标会自动加载）。
+`TEACHER_BASE_URL` 是 OpenAI 兼容的 base URL，需要包含 `/v1`，例如
+`http://<teacher-host>:8000/v1`。不经过 `make` 直接运行 `python -m` 时，需要在 shell 中
+导出同样的环境变量。`make data-ray` 提交的是远端 job，需要在 Ray 集群一侧设置
+`TEACHER_BASE_URL`，或通过 job 的运行时环境传入。默认开启 thinking 模式的教师（DeepSeek）需要设置
+`TEACHER_EXTRA_BODY='{"thinking":{"type":"disabled"}}'`，否则推理 token 会耗尽输出预算，`content`
+为空。CoT 视图会对自己的教师（`COT_TEACHER_MODEL`）按请求重新开启 thinking。
+
 生产（Ray 集群）：
 
 ```bash
@@ -78,9 +86,10 @@ ray job list --address "$RAY_ADDRESS"            # 观察状态
 ```
 
 可调项：`RAY_CONCURRENCY_NORMALIZE/DEDUP/ANNOTATE/VERIFY`、`RAY_DATA_IN`。两条路径都写同一
-份 `artifacts/verified.jsonl` 契约，随后 `split` 产出 `artifacts/sft/{train,val,test}.jsonl`；
-`make data` 还会构建蒸馏 SFT 视图（plain / CoT / TIR），`rtlcodingagent/data/build_rl_task_pool.py` 构建
-`artifacts/rl/*.parquet`。
+份 `artifacts/verified.jsonl` 契约，随后 `split` 写出共享的 `artifacts/splits/manifest.json`
+与 `artifacts/sft/{train,val,test}.jsonl`；`make data` 还会构建蒸馏 SFT 视图
+（plain / 拒绝采样轨迹）、拼接 SFT 训练集，并从同一划分构建 `artifacts/rl/*.parquet`。
+划分与复用规则见 `docs/data-splits.zh.md`。
 
 检查：`make dashboard` → Data funnel 页显示逐 stage kept/dropped；分歧计数为 0 或有解释。
 单位口径见 `docs/scale-and-units.zh.md`。
@@ -107,16 +116,16 @@ curl -s localhost:8000/v1/chat/completions -H 'content-type: application/json' -
 同一 endpoint 服务 rollout、评测与外部消费者（`consumers/`：Pi、Codex、Claude Code、
 MiMo Code 与 DeepSeek Harness 演示）。
 
-## 5. SFT 与拒绝采样（RFT）
+## 5. SFT
 
 ```bash
-make train-sft     # verl fsdp_sft_trainer，三视图混合
-make train-rft     # build_rejection_sampling_data（仿真验证的 best-of-n）后再微调
+make train-sft     # verl fsdp_sft_trainer，SFT 训练集
 # 多节点：
 make ray-sft
 ```
 
-产物：`artifacts/ckpt/sft`、`artifacts/ckpt/rft`。Pro 线 SFT 备选：
+SFT 训练集由 plain 视图与拒绝采样轨迹视图组成（每任务采样 G 次，双仿真验证，通过次数定
+难度）；拒绝采样没有独立训练阶段。产物：`artifacts/ckpt/sft`。Pro 线 SFT 备选：
 `NNODES=8 NODE_RANK=0 MASTER_ADDR=<head> bash rtlcodingagent/train/swift_sft.sh`（ms-swift + ZeRO-3）。
 
 检查：logger 里的 loss 曲线；`artifacts/ckpt/*/config.json` 存在；晋升前先跑 50 prompt 的

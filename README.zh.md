@@ -15,7 +15,7 @@ RTL Coding Agent 把开放 RTL 语料变成经过验证的代码模型。生命�
 |---|---|---|
 | 数据 | `rtlcodingagent/data/` | HF datasets, git, DuckDB + Parquet, MinHash, slang/verible, 双仿真验证；Ray Data 分布式漏斗 |
 | 模型 | `docs/model-selection.zh.md` | MiMo-V2.6-Flash（迭代线）/ MiMo-V2.6-Pro（生产线），MIT 开源权重 |
-| 训练 | `rtlcodingagent/train/` | XiaomiMiMo/verl（Ray + FSDP 多节点，Pro 线 Megatron TP/PP/EP）, SFT 混合, 拒绝采样, 在线蒸馏（OPD）, GRPO / DAPO, 递进稠密 reward（语法 -> 功能 -> PPA） |
+| 训练 | `rtlcodingagent/train/` | XiaomiMiMo/verl（Ray + FSDP 多节点，Pro 线 Megatron TP/PP/EP）, SFT 训练集, 拒绝采样, 在线蒸馏（OPD）, GRPO / DAPO, 递进稠密 reward（语法 -> 功能 -> PPA） |
 | 推理 | `rtlcodingagent/serve/` | vLLM OpenAI-compatible 服务（TP / PP / DP + 专家并行，mp 或 ray executor），rollout / 评测 / 消费者共用 |
 | Harness | `rtlcodingagent/harness/`, `rtlcodingagent/sandbox/` | 多 harness 注册表（我们的 loop、mimoagent、pi、mini-swe-agent），同一种 EpisodeTrace，Docker EDA 沙盒 (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
 | 评测 | `rtlcodingagent/eval/` | VerilogEval, RTLLM, CVDP（开源 split），pass@k reporter 带失败归因 |
@@ -34,7 +34,7 @@ make serve             # vLLM 端点 :8000（TENSOR_PARALLEL_SIZE / ENABLE_EXPER
 make data              # 单机漏斗：ingest -> ... -> split -> 蒸馏视图
 make cluster-up        # KubeRay 集群（或在每台 VM 上跑 deploy/ray/node.sh）
 make data-ray          # Ray Data 分布式漏斗
-make train-sft         # verl SFT（plain + CoT + TIR 混合）；多节点用 make ray-sft
+make train-sft         # verl SFT 用 SFT 训练集（plain + 拒绝采样轨迹）；多节点用 make ray-sft
 make serve-teacher     # OPD 教师端点 :8001
 make opd-audit         # 师生 KL 差距审计：判断 OPD 是否值得投入算力
 make train-opd         # 在线蒸馏：稠密教师 KL + 递进结果 reward
@@ -42,13 +42,15 @@ make train-grpo        # verl GRPO 可验证奖励（2 节点）；train-grpo-pr
 make eval              # pass@k 套件 + reporter + 回归门
 make dashboard         # Streamlit 看板：数据漏斗、评测榜、坏例
 make smoke             # CPU smoke episode + 带标注 / 反馈标签的八阶段 dashboard（golden 档）
+make smoke-open100     # 用 100 条真实开源 RTL 样本跑离线数据阶段 smoke
+make internal-benchmark   # 重新生成冻结的内部 benchmark manifest
 SMOKE_WITH_MODEL=1 make smoke   # 可选模型档
 make test lint typecheck   # 纯 CPU 检查：lint、类型、单元测试
 ```
 
 `make test lint typecheck` 与 `make smoke` 可在 CPU 上运行。smoke runner 写出
-`artifacts/smoke/dashboard.html`（带 ANNOTATION、FEEDBACK、PEOPLE、SMOKE 标签、
-示例账号登录、账号切换与按角色限制标签权限的账号菜单、参考规模遥测的八阶段双语 dashboard）；
+`artifacts/smoke/dashboard.html`（带 ANNOTATION、FEEDBACK、PEOPLE、SMOKE、DOCS 标签、
+示例账号登录、账号切换与按角色限制标签权限的账号菜单、本轮本地遥测与双语子文档的八阶段双语 dashboard）；
 FEEDBACK 标签提交到本地反馈采集器
 （`python -m rtlcodingagent.harness.user_feedback_collector serve`，
 `http://127.0.0.1:8787/feedback`）。已核验且同意的提交导出为数据增强候选。训练与推理
@@ -66,11 +68,12 @@ FEEDBACK 标签提交到本地反馈采集器
   人与AI分工、期望结果与验收条件
 - `docs/architecture.zh.md` - 组件、rollout/验证/训练解耦、同步 vs 异步
 - `docs/distributed.zh.md` - Ray 集群拓扑、并行轴、容量数学、故障模式
-- `docs/tutorial.zh.md` - 完整演练：clone -> 沙盒 -> 数据 -> SFT/RFT/OPD/RL -> 评测 -> 运维
+- `docs/tutorial.zh.md` - 完整演练：clone -> 沙盒 -> 数据 -> SFT/OPD/RL -> 评测 -> 运维
 - `docs/model-selection.zh.md` - 双线基模、教师分级、蒸馏合法性、Pro/Flash 关系
-- `docs/training-objectives.zh.md` - SFT / RFT / OPD / RLVR 阶梯、KL 形式化、多 harness RLVR、MiMo 组件栈、消融
+- `docs/training-objectives.zh.md` - SFT / OPD / RLVR 阶梯、KL 形式化、多 harness RLVR、MiMo 组件栈、消融
 - `docs/reward-design.zh.md` - 递进稠密 reward 阶梯、反 hacking、标定
 - `docs/data-spec.zh.md` - 样本 schema、端口元数据、PPA 约束、split、SFT 蒸馏视图
+- `docs/data-splits.zh.md` - 任务划分清单、难度与模块字段、数据集复用规则
 - `docs/scale-and-units.zh.md` - 单位口径与各阶段体量目标
 - `docs/dataset-budget.zh.md` - 子集统计估算（条数、token、内存、单条大小）与配比方法
 - `docs/eda-semantic-delta.zh.md` - 开源 vs 商业 EDA 语义、适配器契约
