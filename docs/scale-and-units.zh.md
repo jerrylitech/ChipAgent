@@ -1,4 +1,3 @@
-> English: [scale-and-units.md](scale-and-units.md)
 
 # 规模与单位
 

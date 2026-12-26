@@ -1,4 +1,4 @@
-# RTL Coding Agent
+# 💻 概述
 
 [![CI](https://github.com/jerrylitech/RTLCodingAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/jerrylitech/RTLCodingAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 
@@ -20,7 +20,7 @@ RTL Coding Agent 把开放 RTL 语料变成经过验证的代码模型。生命�
 | Harness | `rtlcodingagent/harness/`, `rtlcodingagent/sandbox/` | 多 harness 注册表（我们的 loop、mimoagent、pi、mini-swe-agent），同一种 EpisodeTrace，Docker EDA 沙盒 (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
 | 评测 | `rtlcodingagent/eval/` | VerilogEval, RTLLM, CVDP（开源 split），pass@k reporter 带失败归因 |
 | 安全 | `docs/safety-playbook.zh.md` | 发布前红蓝对抗门：reward hacking、验证器漏洞、硬件木马、污染检查；分层门，每个攻击都变成回归测试 |
-| 运维 | `rtlcodingagent/telemetry/`, `rtlcodingagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, 带标注 / 反馈 / SMOKE 标签的八阶段 smoke dashboard, 本地反馈采集器, 数据/评测看板, 发布门 |
+| 运维 | `rtlcodingagent/telemetry/`, `rtlcodingagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, 带标注 / 反馈 / 测试标签的八阶段 smoke dashboard, 本地反馈采集器, 数据/评测看板, 发布门 |
 
 ## 快速开始
 
@@ -49,7 +49,7 @@ make test lint typecheck   # 纯 CPU 检查：lint、类型、单元测试
 ```
 
 `make test lint typecheck` 与 `make smoke` 可在 CPU 上运行。smoke runner 写出
-`artifacts/smoke/dashboard.html`（带 ANNOTATION、FEEDBACK、PEOPLE、SMOKE、DOCS 标签、
+`artifacts/smoke/dashboard.html`（带 ANNOTATION、FEEDBACK、PEOPLE、DOCS、TEST 标签、
 示例账号登录、账号切换与按角色限制标签权限的账号菜单、本轮本地遥测与双语子文档的八阶段双语 dashboard）；
 FEEDBACK 标签提交到本地反馈采集器
 （`python -m rtlcodingagent.harness.user_feedback_collector serve`，

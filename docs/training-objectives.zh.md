@@ -1,4 +1,3 @@
-> English: [training-objectives.md](training-objectives.md)
 
 # 训练目标
 

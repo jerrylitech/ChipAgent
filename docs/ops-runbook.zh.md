@@ -1,4 +1,3 @@
-> English: [ops-runbook.md](ops-runbook.md)
 
 # 运维手册
 

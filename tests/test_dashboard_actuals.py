@@ -21,7 +21,15 @@ def test_actual_data_snapshot_reads_local_pipeline_artifacts():
     assert values["RL task pool"] == "16"
     stages = [row["stage_en"] for row in snapshot["stages"]["rows"]]
     assert stages[0] == "ingest"
-    assert stages[-1] == "RL task pool"
+    assert stages[-1] == "split"
+    previous = None
+    for row in snapshot["stages"]["rows"]:
+        upstream = int(row["input"].replace(",", ""))
+        downstream = int(row["output"].replace(",", ""))
+        assert downstream <= upstream
+        if previous is not None:
+            assert upstream == previous
+        previous = downstream
     assert len(snapshot["samples"]["rows"]) == 16
     assert {row["scope"] for row in snapshot["samples"]["rows"]} == {
         "single-module",

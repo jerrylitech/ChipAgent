@@ -1,4 +1,3 @@
-> English: [data-spec.md](data-spec.md)
 
 # 数据规范
 
@@ -8,7 +7,7 @@
 |---|---|---|
 | `id` | str | 与内容无关的稳定 id |
 | `source` | str | 来源数据集 / 仓库 |
-| `spec` | str | 设计规格，由教师从参考 RTL 反向生成 |
+| `spec` | str | 五要素指令规范，由教师从参考 RTL 反向生成 |
 | `rtl` | str | 参考（黄金）RTL |
 | `tb` | str | 黑盒测试平台，由教师从参考 RTL 正向生成 |
 | `tb_kind` | enum | `cocotb`（开源可执行）或 `uvm`（仅生成轨） |
@@ -67,7 +66,8 @@ train 加轨迹视图（`rtlcodingagent/data/build_sft_train_set.py`）；
 本仓库的黄金代码指样本的参考 `rtl` 与由它生成的黑盒 `tb`。它锚定数据构造与验证，
 不复制进训练目标，也不做字符串相似度比较。
 
-- `spec` 由参考 RTL 反向生成，`tb` 由参考 RTL 正向生成。
+- `spec` 由参考 RTL 按五要素 instruction 规范（`功能定义` / `接口契约` / `关键行为` / `关键约束` /
+  `设计意图`）反向生成，`tb` 由参考 RTL 正向生成。
 - 漏斗第 5 道门仅当 TB 在参考 RTL 上通过 Icarus 与 Verilator 且判定一致、Verilator 对参考 RTL
   的 branch/toggle 覆盖率不低于 `TB_COVERAGE_MIN`、且 TB 对参考 RTL 的算子变异体击杀率不低于
   `TB_MUTATION_MIN` 时保留样本（`rtlcodingagent/data/tb_reliability.py`）。只过双仿真不够：

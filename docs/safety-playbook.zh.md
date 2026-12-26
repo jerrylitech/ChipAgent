@@ -1,6 +1,5 @@
 # 安全门禁
 
-> English: [safety-playbook.md](safety-playbook.md)
 
 安全是生命周期的一个阶段，不是勾选框：它在评测之后、运维之前。下面每个门都通过，
 金丝雀才可能开始；金丝雀与回滚机制本身在运维（`docs/ops-runbook.zh.md`）。

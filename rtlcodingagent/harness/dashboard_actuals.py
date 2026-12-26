@@ -111,7 +111,7 @@ def _read_text(path: pathlib.Path) -> str:
 
 
 def _shell_default(text: str, name: str) -> str:
-    match = re.search(rf'\$\{{{name}:-([^}}]+)\}}', text)
+    match = re.search(rf"\$\{{{name}:-([^}}]+)\}}", text)
     return match.group(1) if match else "-"
 
 
@@ -133,8 +133,7 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
     verified = len(verified_rows)
 
     sft_counts = {
-        split: _count_lines(art / "sft" / f"{split}.jsonl")
-        for split in ("train", "val", "test")
+        split: _count_lines(art / "sft" / f"{split}.jsonl") for split in ("train", "val", "test")
     }
     sft_train_set = _count_lines(art / "sft" / "train_set.jsonl")
     trajectories = _count_lines(art / "sft" / "trajectories" / "train.jsonl")
@@ -247,8 +246,8 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
                         "value": str(row.get("difficulty", "")),
                     },
                     {
-                        "label_en": "Testbench",
-                        "label_zh": "测试平台",
+                        "label_en": "Testbench kind",
+                        "label_zh": "测试平台类型",
                         "value": str(row.get("tb_kind", "")),
                     },
                     {
@@ -267,14 +266,29 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
                         "value": sample["spec_chars"],
                     },
                     {
-                        "label_en": "RTL chars",
-                        "label_zh": "RTL 字符",
+                        "label_en": "Design code chars",
+                        "label_zh": "设计代码 字符",
                         "value": sample["rtl_chars"],
                     },
                     {
                         "label_en": "License",
                         "label_zh": "许可证",
                         "value": str(row.get("license", "")),
+                    },
+                    {
+                        "label_en": "Design code",
+                        "label_zh": "设计代码",
+                        "value": str(row.get("rtl", "")),
+                    },
+                    {
+                        "label_en": "Spec",
+                        "label_zh": "规格",
+                        "value": str(row.get("spec", "")),
+                    },
+                    {
+                        "label_en": "Test code",
+                        "label_zh": "测试代码",
+                        "value": str(row.get("tb", "")),
                     },
                 ],
             }
@@ -370,10 +384,10 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
             {
                 "stage_en": "ingest",
                 "stage_zh": "入库",
-                "input": "0",
+                "input": f"{raw:,}",
                 "output": f"{raw:,}",
                 "dropped": "0",
-                "note": "artifacts/raw.jsonl",
+                "note": _frac(raw, raw),
             },
             {
                 "stage_en": "normalize",
@@ -425,30 +439,6 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
                     f"train {sft_counts['train']} | val {sft_counts['val']} | test {sft_counts['test']}"
                 ),
             },
-            {
-                "stage_en": "rejection sampling",
-                "stage_zh": "拒绝采样",
-                "input": f"{sample_total:,}",
-                "output": f"{trajectories:,}",
-                "dropped": f"{max(0, sample_total - trajectories):,}",
-                "note": f"G=2 | pass {_frac(pass_total, sample_total)}",
-            },
-            {
-                "stage_en": "SFT train set",
-                "stage_zh": "SFT 训练集",
-                "input": f"{sft_counts['train'] + trajectories:,}",
-                "output": f"{sft_train_set:,}",
-                "dropped": "0",
-                "note": "plain + trajectory view",
-            },
-            {
-                "stage_en": "RL task pool",
-                "stage_zh": "RL 任务池",
-                "input": f"{verified:,}",
-                "output": f"{rl_total:,}",
-                "dropped": f"{max(0, verified - rl_total):,}",
-                "note": "parquet + ms-swift JSONL",
-            },
         ],
     )
 
@@ -479,7 +469,7 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
             _col("coverage", "coverage", "覆盖率"),
             _col("mutation", "mutation", "变异分数"),
             _col("spec_chars", "spec chars", "规格字符"),
-            _col("rtl_chars", "RTL chars", "RTL 字符"),
+            _col("rtl_chars", "Design code chars", "设计代码 字符"),
         ],
         sample_rows,
     )
@@ -501,8 +491,8 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
             "color": "#1a7f37",
         },
         {
-            "title_en": "RTL length distribution (chars)",
-            "title_zh": "RTL 长度分布（字符）",
+            "title_en": "Design code length distribution (chars)",
+            "title_zh": "设计代码长度分布（字符）",
             "bins": _bin_counts(rtl_lengths, [200, 300, 400, 500], " chars"),
             "color": "#8250df",
         },
@@ -538,7 +528,7 @@ def build_actual_data_snapshot(root: pathlib.Path | None = None) -> dict:
             _col("coverage", "coverage", "覆盖率", "num"),
             _col("mutation", "mutation", "变异分数", "num"),
             _col("spec_chars", "spec chars", "规格字符", "num"),
-            _col("rtl_chars", "RTL chars", "RTL 字符", "num"),
+            _col("rtl_chars", "Design code chars", "设计代码 字符", "num"),
         ],
         "filters": [
             {
@@ -746,7 +736,7 @@ def _config_lr(cfg: dict) -> str:
     actor_cfg = ((cfg.get("actor_rollout_ref") or {}).get("actor") or {}).get("optim") or {}
     if actor_cfg.get("lr") is not None:
         return str(actor_cfg["lr"])
-    hyper = ((cfg.get("training") or {}).get("hyper_parameters") or {})
+    hyper = (cfg.get("training") or {}).get("hyper_parameters") or {}
     if hyper.get("learning_rate") is not None:
         return str(hyper["learning_rate"])
     return "-"
@@ -1048,6 +1038,7 @@ def build_actual_training_snapshot(root: pathlib.Path | None = None) -> dict:
         "rl": rl,
     }
 
+
 def _fmt_float(value: object) -> str:
     if isinstance(value, (int, float)):
         return f"{float(value):.4f}"
@@ -1080,17 +1071,16 @@ def build_actual_model_snapshot(root: pathlib.Path | None = None) -> dict:
         if lr is None:
             lr = ((actor_cfg.get("actor") or {}).get("optim") or {}).get("lr")
         if lr is None:
-            lr = (((cfg.get("training") or {}).get("hyper_parameters") or {}).get("learning_rate"))
+            lr = ((cfg.get("training") or {}).get("hyper_parameters") or {}).get("learning_rate")
         trainer = cfg.get("trainer") or {}
         resources = (cfg.get("training") or {}).get("resources") or {}
         if trainer.get("nnodes") and trainer.get("n_gpus_per_node"):
             scale = f"{trainer['nnodes']} nodes x {trainer['n_gpus_per_node']} GPUs"
         elif resources.get("mtu_spec_code"):
-            scale = (
-                f"{resources.get('mtu_spec_code')} | capacity {resources.get('mtu_capacity')}"
-            )
+            scale = f"{resources.get('mtu_spec_code')} | capacity {resources.get('mtu_capacity')}"
         else:
             scale = "-"
+        config_text = _read_text(path)
         config_rows.append(
             {
                 "config": str(path.relative_to(base)),
@@ -1099,11 +1089,14 @@ def build_actual_model_snapshot(root: pathlib.Path | None = None) -> dict:
                 "data": str(dataset),
                 "lr": str(lr) if lr is not None else "-",
                 "scale": scale,
+                "Original config": config_text,
             }
         )
 
     report = _read_json(base / "artifacts" / "opd" / "local" / "opsd_report.json")
-    stage = (_read_json(base / "artifacts" / "smoke" / "smoke-report.json").get("stage_smokes") or {}).get("model") or {}
+    stage = (
+        _read_json(base / "artifacts" / "smoke" / "smoke-report.json").get("stage_smokes") or {}
+    ).get("model") or {}
     bailian_key_set = bool(os.environ.get("DASHSCOPE_API_KEY"))
     student_model = "-"
     teacher_model = "-"
@@ -1116,9 +1109,9 @@ def build_actual_model_snapshot(root: pathlib.Path | None = None) -> dict:
             student_model = str((cfg.get("model") or {}).get("name") or "-")
             teacher_model = str(cfg.get("teacher_model") or "-")
             break
-    adapter_exists = bool(report.get("adapter_path")) and (
-        base / str(report.get("adapter_path"))
-    ).exists()
+    adapter_exists = (
+        bool(report.get("adapter_path")) and (base / str(report.get("adapter_path"))).exists()
+    )
     kpis = [
         {
             "label_en": "Model stage",
@@ -1183,6 +1176,7 @@ def build_actual_model_snapshot(root: pathlib.Path | None = None) -> dict:
                 if report
                 else "artifacts/opd/local/opsd_report.json missing"
             ),
+            "Report": json.dumps(report, ensure_ascii=False, indent=2),
         },
         {
             "run": "Alibaba Cloud Bailian OPD",
@@ -1199,6 +1193,7 @@ def build_actual_model_snapshot(root: pathlib.Path | None = None) -> dict:
                 "run": f"Config {row['config']}",
                 "model": row["model"],
                 "detail": f"data {row['data']} | lr {row['lr']} | {row['scale']}",
+                "Original config": row["Original config"],
             }
         )
     runs = _table(
@@ -1249,6 +1244,7 @@ def build_actual_inference_snapshot(root: pathlib.Path | None = None) -> dict:
             "max_model_len": student_max_len,
             "gpu_mem": student_gpu_mem,
             "notes": "launch_vllm.sh defaults",
+            "Original script": student_sh,
         },
         {
             "service": "teacher vLLM",
@@ -1257,6 +1253,7 @@ def build_actual_inference_snapshot(root: pathlib.Path | None = None) -> dict:
             "max_model_len": teacher_max_len,
             "gpu_mem": teacher_gpu_mem,
             "notes": f"launch_teacher.sh defaults | max-num-seqs {teacher_seqs}",
+            "Original script": teacher_sh,
         },
         {
             "service": "throughput client",
@@ -1265,6 +1262,7 @@ def build_actual_inference_snapshot(root: pathlib.Path | None = None) -> dict:
             "max_model_len": "-",
             "gpu_mem": "-",
             "notes": f"{bench_base} | concurrency {bench_concurrency} | requests {bench_requests}",
+            "Original script": bench_py,
         },
     ]
     endpoints = _table(
@@ -1280,23 +1278,55 @@ def build_actual_inference_snapshot(root: pathlib.Path | None = None) -> dict:
     )
 
     rollout_rows = []
+    opd_cfg_text = _read_text(base / "rtlcodingagent" / "train" / "configs" / "opd.yaml")
     try:
-        opd_cfg = yaml.safe_load(_read_text(base / "rtlcodingagent" / "train" / "configs" / "opd.yaml")) or {}
+        opd_cfg = yaml.safe_load(opd_cfg_text) or {}
     except yaml.YAMLError:
         opd_cfg = {}
     if isinstance(opd_cfg, dict):
         rollout = (opd_cfg.get("actor_rollout_ref") or {}).get("rollout") or {}
-        for key in ("name", "mode", "n", "temperature", "tensor_model_parallel_size", "enable_expert_parallel"):
+        for key in (
+            "name",
+            "mode",
+            "n",
+            "temperature",
+            "tensor_model_parallel_size",
+            "enable_expert_parallel",
+        ):
             if key in rollout:
-                rollout_rows.append({"setting": f"rollout.{key}", "value": str(rollout[key])})
+                rollout_rows.append(
+                    {
+                        "setting": f"rollout.{key}",
+                        "value": str(rollout[key]),
+                        "Original config": opd_cfg_text,
+                    }
+                )
         agent_cfg = rollout.get("agent") or {}
         if "max_turns" in agent_cfg:
-            rollout_rows.append({"setting": "rollout.agent.max_turns", "value": str(agent_cfg["max_turns"])})
+            rollout_rows.append(
+                {
+                    "setting": "rollout.agent.max_turns",
+                    "value": str(agent_cfg["max_turns"]),
+                    "Original config": opd_cfg_text,
+                }
+            )
         if "loop" in agent_cfg:
-            rollout_rows.append({"setting": "rollout.agent.loop", "value": str(agent_cfg["loop"])})
+            rollout_rows.append(
+                {
+                    "setting": "rollout.agent.loop",
+                    "value": str(agent_cfg["loop"]),
+                    "Original config": opd_cfg_text,
+                }
+            )
         adv = (opd_cfg.get("algorithm") or {}).get("adv_estimator")
         if adv:
-            rollout_rows.append({"setting": "algorithm.adv_estimator", "value": str(adv)})
+            rollout_rows.append(
+                {
+                    "setting": "algorithm.adv_estimator",
+                    "value": str(adv),
+                    "Original config": opd_cfg_text,
+                }
+            )
     rollout = _table(
         [_col("setting", "setting", "设置"), _col("value", "value", "值")],
         rollout_rows,
@@ -1355,6 +1385,7 @@ def build_actual_harness_snapshot(root: pathlib.Path | None = None) -> dict:
     stage = (report.get("stage_smokes") or {}).get("harness") or {}
     trace = _read_json(base / "artifacts" / "smoke" / "episode-trace.json")
     turns = trace.get("turns") or []
+    final_rtl = str(trace.get("final_rtl", ""))
     turn_rows = []
     for index, item in enumerate(turns, 1):
         call = item.get("call") or {}
@@ -1372,6 +1403,9 @@ def build_actual_harness_snapshot(root: pathlib.Path | None = None) -> dict:
                 "tool": str(call.get("name") or ""),
                 "detail": " | ".join(detail_parts) or "-",
                 "status": str(ret.get("status") or "-"),
+                "Tool call": json.dumps(call, ensure_ascii=False, indent=2),
+                "Tool result": json.dumps(ret, ensure_ascii=False, indent=2),
+                "Final RTL": final_rtl,
             }
         )
     turns_table = _table(
@@ -1498,7 +1532,9 @@ def build_actual_eval_snapshot(root: pathlib.Path | None = None) -> dict:
     suite_rows = []
     for item in baseline.get("suites") or []:
         suite_name = str(item.get("suite") or "")
-        parquet_rows = len(_parquet_rows(art / "smoke" / "stage_runs" / "eval" / f"{suite_name}.parquet"))
+        parquet_rows = len(
+            _parquet_rows(art / "smoke" / "stage_runs" / "eval" / f"{suite_name}.parquet")
+        )
         suite_rows.append(
             {
                 "suite": suite_name,

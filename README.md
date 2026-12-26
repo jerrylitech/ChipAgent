@@ -1,10 +1,10 @@
-# RTL Coding Agent
+# 💻 Overview
 
 [![CI](https://github.com/jerrylitech/RTLCodingAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/jerrylitech/RTLCodingAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 
 English | [中文](README.zh.md)
 
-**A [Coding Agent](https://github.com/jerrylitech/CodingAgent) subproject: an open eight-stage lifecycle for RTL (Verilog / SystemVerilog) code models.**
+**A subproject of [Coding Agent](https://github.com/jerrylitech/CodingAgent): an open-source lifecycle for RTL (Verilog / SystemVerilog) coding agents.**
 
 RTL Coding Agent turns open RTL corpora into verified code models. Every lifecycle stage has
 scripts, configs, bilingual design docs, and acceptance criteria in this repository, with
@@ -21,7 +21,7 @@ data -> model -> training -> inference -> harness -> evaluation -> safety -> ope
 | Harness | `rtlcodingagent/harness/`, `rtlcodingagent/sandbox/` | multi-harness registry (our loop, mimoagent, pi, mini-swe-agent) over one EpisodeTrace, Docker EDA sandbox (Icarus + Verilator + cocotb + Yosys + OpenSTA) |
 | Evaluation | `rtlcodingagent/eval/` | VerilogEval, RTLLM, CVDP (open split), pass@k reporter with failure attribution |
 | Safety | `docs/safety-playbook.md` | pre-release red/blue gates: reward hacking, verifier loopholes, hardware Trojans, contamination checks; layered gates, every attack becomes a regression test |
-| Operations | `rtlcodingagent/telemetry/`, `rtlcodingagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, eight-stage smoke dashboard with annotation / feedback / smoke tabs, local feedback collector, data / eval kanban, release gates |
+| Operations | `rtlcodingagent/telemetry/`, `rtlcodingagent/dashboard/` | OpenTelemetry, Prometheus, Grafana, trace store, eight-stage smoke dashboard with annotation / feedback / test tabs, local feedback collector, data / eval kanban, release gates |
 
 ## Quickstart
 
@@ -51,7 +51,7 @@ make test lint typecheck   # CPU-only checks: lint, types, unit tests
 
 `make test lint typecheck` and `make smoke` run on CPU. The smoke runner writes
 `artifacts/smoke/dashboard.html` (eight-stage bilingual dashboard with ANNOTATION,
-FEEDBACK, PEOPLE, SMOKE and DOCS tabs, an account menu with demo sign-in, account switching
+FEEDBACK, PEOPLE, DOCS and TEST tabs, an account menu with demo sign-in, account switching
 and role-based tab access, this run's local telemetry, and bilingual documentation sub-documents); the FEEDBACK tab posts to the local
 feedback collector
 (`python -m rtlcodingagent.harness.user_feedback_collector serve`,

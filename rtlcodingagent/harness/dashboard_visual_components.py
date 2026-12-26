@@ -27,7 +27,7 @@ SAMPLE_ROLES: dict[str, dict[str, str | list[str] | None]] = {
             "harness",
             "eval",
             "safety",
-            "smoke",
+            "test",
             "docs",
         ],
         "description_en": "Model assets, training, inference, Harness debugging and safety evaluation.",
@@ -43,11 +43,11 @@ SAMPLE_ROLES: dict[str, dict[str, str | list[str] | None]] = {
             "safety",
             "ops",
             "feedback",
-            "smoke",
+            "test",
             "docs",
         ],
-        "description_en": "Operations monitoring, feedback handling and smoke checks.",
-        "description_zh": "查看运行指标、处理反馈与执行 smoke 检查。",
+        "description_en": "Operations monitoring, feedback handling and unit test runs.",
+        "description_zh": "查看运行指标、处理反馈与执行单元测试。",
     },
     "reviewer": {
         "label_en": "Reviewer",
@@ -79,6 +79,7 @@ SAMPLE_USERS: list[dict[str, object]] = [
         "name_zh": "陈杰",
         "account": "chen.jie@demo.local",
         "role": "admin",
+        "status": "enabled",
         "permission_overrides": None,
     },
     {
@@ -87,6 +88,7 @@ SAMPLE_USERS: list[dict[str, object]] = [
         "name_zh": "周涛",
         "account": "zhou.tao@demo.local",
         "role": "researcher",
+        "status": "enabled",
         "permission_overrides": None,
     },
     {
@@ -95,6 +97,7 @@ SAMPLE_USERS: list[dict[str, object]] = [
         "name_zh": "吴磊",
         "account": "wu.lei@demo.local",
         "role": "operator",
+        "status": "enabled",
         "permission_overrides": None,
     },
     {
@@ -103,6 +106,7 @@ SAMPLE_USERS: list[dict[str, object]] = [
         "name_zh": "林雨",
         "account": "lin.yu@demo.local",
         "role": "annotator",
+        "status": "enabled",
         "permission_overrides": None,
     },
     {
@@ -111,6 +115,7 @@ SAMPLE_USERS: list[dict[str, object]] = [
         "name_zh": "孙伟",
         "account": "sun.wei@demo.local",
         "role": "annotator",
+        "status": "enabled",
         "permission_overrides": None,
     },
     {
@@ -119,6 +124,7 @@ SAMPLE_USERS: list[dict[str, object]] = [
         "name_zh": "赵敏",
         "account": "zhao.min@demo.local",
         "role": "reviewer",
+        "status": "enabled",
         "permission_overrides": None,
     },
     {
@@ -127,6 +133,7 @@ SAMPLE_USERS: list[dict[str, object]] = [
         "name_zh": "王浩",
         "account": "wang.hao@demo.local",
         "role": "experiencer",
+        "status": "enabled",
         "permission_overrides": None,
     },
 ]
@@ -536,15 +543,6 @@ h1 {
   box-shadow: var(--shadow-sm);
 }
 
-.section-jump-label {
-  margin: 4px 6px 5px;
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .section-jump-btn {
   display: block;
   width: 100%;
@@ -845,6 +843,23 @@ figure.chart svg { display: block; width: 100%; height: auto; border-radius: 6px
   background: var(--surface-subtle);
 }
 
+.spec-manager { display: grid; gap: 10px; }
+.spec-editor {
+  width: 100%;
+  min-height: 360px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--pre-bg);
+  color: var(--pre-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.spec-manager .actions { margin: 0; }
+.test-description { margin: 0 0 10px; }
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -860,6 +875,7 @@ figure.chart svg { display: block; width: 100%; height: auto; border-radius: 6px
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
@@ -973,8 +989,24 @@ textarea:focus-visible, summary:focus-visible, .back-to-top:focus-visible {
   text-align: center;
 }
 
-.dataset-row { cursor: pointer; }
-.dataset-row:hover, .annotation-task-row:hover, .annotation-member-row:hover { background: var(--surface-inset); }
+.dataset-row, .detail-row { cursor: pointer; }
+.dataset-row:hover, .detail-row:hover, .annotation-task-row:hover, .annotation-member-row:hover { background: var(--surface-inset); }
+.detail-row:focus-visible { outline: 2px solid var(--accent-border); outline-offset: -2px; }
+.detail-value {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .ui-toast {
   position: fixed;
@@ -1066,9 +1098,11 @@ textarea:focus-visible, summary:focus-visible, .back-to-top:focus-visible {
 .dataset-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .btn-sm { padding: 5px 9px; font-size: 11.5px; }
 .dataset-dialog-body { max-height: 66vh; overflow-y: auto; padding: 6px 16px 14px; }
-.dataset-dialog-body table { font-size: 12px; }
+.dataset-dialog-body table { font-size: 12px; table-layout: fixed; }
 .dataset-dialog-body th {
+  position: static;
   width: 34%;
+  vertical-align: top;
   border-bottom-color: var(--border);
   background: transparent;
   color: var(--muted);
@@ -1077,8 +1111,82 @@ textarea:focus-visible, summary:focus-visible, .back-to-top:focus-visible {
   text-transform: none;
   white-space: nowrap;
 }
+.dataset-dialog-body td { vertical-align: top; overflow-wrap: anywhere; }
 
 .login-dialog { width: min(520px, calc(100vw - 32px)); }
+.row-detail-dialog { width: min(820px, calc(100vw - 32px)); }
+.mermaid-diagram {
+  margin: 12px 0 14px;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.mermaid-stage { position: relative; margin: 0 auto; }
+.mermaid-stage svg.mermaid-edges { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.mermaid-edge { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.mermaid-edge.dashed { stroke-dasharray: 5 4; }
+.mermaid-arrow { fill: var(--muted); }
+
+.mermaid-group {
+  position: absolute;
+  z-index: 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--surface-subtle);
+}
+
+.mermaid-group-label {
+  position: absolute;
+  top: 7px;
+  left: 11px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.mermaid-node {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mermaid-edge-label {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  max-width: 230px;
+  padding: 2px 5px;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .login-options { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
 
 .login-option {
@@ -1341,7 +1449,6 @@ html[lang="en"] .doc-lang[lang="zh"] { display: none; }
     border-radius: 10px;
     scrollbar-width: thin;
   }
-  .section-jump-label { flex: 0 0 auto; margin: 0 4px; white-space: nowrap; }
   .section-jump-btn { width: auto; white-space: nowrap; }
   .docs-browser { grid-template-columns: 1fr; gap: 10px; }
   .docs-nav {
@@ -1395,6 +1502,7 @@ SCRIPT = """
   const sessionKey = config.session_key || "dashboard-session";
   const roleOverrideKey = sessionKey + "-roles";
   const permissionOverrideKey = sessionKey + "-permissions";
+  const statusOverrideKey = sessionKey + "-statuses";
   const languageKey = sessionKey + "-language";
   const themeKey = sessionKey + "-theme";
   const taskKey = sessionKey + "-task";
@@ -1409,6 +1517,7 @@ SCRIPT = """
   const accountSwitchList = document.getElementById("account-switch-list");
   const loginDialog = document.getElementById("login-dialog");
   const loginForm = document.getElementById("login-form");
+  const rowDetailDialog = document.getElementById("row-detail-dialog");
   const signedOutNotice = document.getElementById("signed-out");
   const noAccessNotice = document.getElementById("no-access");
   const translatable = [...document.querySelectorAll("[data-en][data-zh]")];
@@ -1424,6 +1533,8 @@ SCRIPT = """
   let currentUserId = null;
   let feedbackStatusKey = "";
   let feedbackStatusClass = "";
+  let activeDetailRow = null;
+  let mermaidCounter = 0;
   const STATUS_TEXT = {
     submitted: ["Submitted. Feedback ID: ", "已提交。反馈编号："],
     queued: [
@@ -1589,6 +1700,32 @@ SCRIPT = """
     }
     try {
       localStorage.setItem(permissionOverrideKey, JSON.stringify(overrides));
+    } catch (error) {
+      return;
+    }
+  }
+  function loadStatusOverrides() {
+    try {
+      const overrides = JSON.parse(localStorage.getItem(statusOverrideKey) || "{}");
+      if (!overrides || typeof overrides !== "object") {
+        return;
+      }
+      for (const user of users) {
+        if (overrides[user.id] === "enabled" || overrides[user.id] === "disabled") {
+          user.status = overrides[user.id];
+        }
+      }
+    } catch (error) {
+      return;
+    }
+  }
+  function saveStatusOverrides() {
+    const overrides = {};
+    for (const user of users) {
+      overrides[user.id] = user.status === "disabled" ? "disabled" : "enabled";
+    }
+    try {
+      localStorage.setItem(statusOverrideKey, JSON.stringify(overrides));
     } catch (error) {
       return;
     }
@@ -1819,6 +1956,29 @@ SCRIPT = """
     }
     return id;
   }
+  function pad2(value) {
+    return String(value).padStart(2, "0");
+  }
+  function testTaskName(date = new Date()) {
+    return (
+      date.getFullYear() +
+      pad2(date.getMonth() + 1) +
+      pad2(date.getDate()) +
+      "-" +
+      pad2(date.getHours()) +
+      pad2(date.getMinutes()) +
+      "-test"
+    );
+  }
+  function createTestTask() {
+    const id = testTaskName();
+    if (!taskMenu || taskChoices.some((choice) => choice.dataset.taskChoice === id)) {
+      return id;
+    }
+    ensureCustomTask({ id: id, en: id, zh: id });
+    saveCustomTasks();
+    return id;
+  }
   function loadTask() {
     if (!task) {
       task = (taskChoices[0] && taskChoices[0].dataset.taskChoice) || "";
@@ -1869,11 +2029,13 @@ SCRIPT = """
         jump.remove();
       }
       panel.classList.remove("has-section-jump");
+      sectionJumpState.delete(panel);
     }
     const current = stages.find((panel) => !panel.hidden);
     if (current) {
       ensureSectionJump(current);
     }
+    requestSectionJumpUpdate();
   }
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
@@ -1881,32 +2043,6 @@ SCRIPT = """
       saveTheme();
       applyTheme();
     });
-  }
-  function resetDemoData() {
-    try {
-      localStorage.removeItem(roleOverrideKey);
-      localStorage.removeItem(permissionOverrideKey);
-    } catch (error) {
-      return;
-    }
-    const originals = config.users || [];
-    for (const user of users) {
-      const original = originals.find((item) => item.id === user.id);
-      if (!original) {
-        continue;
-      }
-      user.role = original.role;
-      user.permission_overrides = Array.isArray(original.permission_overrides)
-        ? [...original.permission_overrides]
-        : null;
-    }
-    if (currentUserId && !users.some((user) => user.id === currentUserId)) {
-      currentUserId = defaultUserId || (users[0] && users[0].id) || null;
-    }
-    saveCurrentUser();
-    setAccountMenu(false);
-    applyAccess();
-    showToast(uiText("Demo roles and permissions reset", "已重置示例角色与权限"));
   }
   function renderAccount() {
     const user = currentUser();
@@ -1983,17 +2119,11 @@ SCRIPT = """
       checkbox.disabled = false;
       checkbox.checked = userPermissions(user).includes(checkbox.value);
     }
-    for (const badge of document.querySelectorAll("[data-user-status]")) {
-      const targetUser = users.find((item) => item.id === badge.dataset.userStatus);
-      const isCurrent = badge.dataset.userStatus === currentUserId;
-      const isCustom = targetUser ? !permissionsMatchRole(targetUser) : false;
-      const baseText = isCurrent
-        ? uiText("Signed in", "已登录")
-        : uiText("Available", "可登录");
-      badge.textContent = isCustom
-        ? baseText + uiText(" | Custom", " | 已自定义")
-        : baseText;
-      badge.className = "pill" + (isCurrent ? " pass" : "");
+    for (const select of document.querySelectorAll("[data-user-status]")) {
+      const user = users.find((item) => item.id === select.dataset.userStatus);
+      if (user) {
+        select.value = user.status === "disabled" ? "disabled" : "enabled";
+      }
     }
   }
   function applyLanguage() {
@@ -2027,23 +2157,21 @@ SCRIPT = """
     for (const panel of document.querySelectorAll("[data-stage-panel]")) {
       const jump = panel.querySelector(".section-jump");
       if (jump) {
-        const label = jump.querySelector(".section-jump-label");
-        if (label) {
-          label.textContent = uiText("On this page", "本页");
-          label.dataset.en = "On this page";
-          label.dataset.zh = "本页";
-        }
         for (const btn of jump.querySelectorAll(".section-jump-btn")) {
           btn.textContent = lang === "en" ? btn.dataset.en || "" : btn.dataset.zh || "";
         }
       }
     }
+    requestSectionJumpUpdate();
     const backBtn = document.getElementById("back-to-top");
     if (backBtn) {
       const label = uiText("Back to top", "返回顶部");
       backBtn.textContent = "↑";
       backBtn.setAttribute("aria-label", label);
       backBtn.setAttribute("title", label);
+    }
+    if (rowDetailDialog && rowDetailDialog.open && activeDetailRow) {
+      renderDetailBody(activeDetailRow);
     }
   }
   function filterDataset(browser) {
@@ -2452,8 +2580,6 @@ SCRIPT = """
         openLoginDialog();
       } else if (action.dataset.accountAction === "logout") {
         signOut();
-      } else if (action.dataset.accountAction === "reset") {
-        resetDemoData();
       } else if (action.dataset.accountAction === "switch") {
         event.stopPropagation();
         setAccountSwitchList(Boolean(accountSwitchList && accountSwitchList.hidden));
@@ -2515,13 +2641,24 @@ SCRIPT = """
   });
   for (const btn of document.querySelectorAll("[data-copy]")) {
     btn.addEventListener("click", async () => {
+      const createdTask = btn.dataset.testRun ? createTestTask() : "";
       let label;
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
         label = lang === "en" ? "copied" : "已复制";
-        showToast(uiText("Copied to clipboard", "已复制到剪贴板"));
+        showToast(
+          createdTask
+            ? uiText(
+                "Copied to clipboard | Task created: " + createdTask,
+                "已复制到剪贴板 | 已创建任务：" + createdTask
+              )
+            : uiText("Copied to clipboard", "已复制到剪贴板")
+        );
       } catch (error) {
         label = lang === "en" ? "copy failed" : "复制失败";
+        if (createdTask) {
+          showToast(uiText("Task created: " + createdTask, "已创建任务：" + createdTask));
+        }
       }
       btn.textContent = label;
       setTimeout(() => { btn.textContent = btn.dataset[lang] || ""; }, 1200);
@@ -2612,12 +2749,84 @@ SCRIPT = """
     if (activePanel) {
       ensureSectionJump(activePanel);
     }
+    requestSectionJumpUpdate();
     try {
       history.replaceState(null, "", "#" + name);
     } catch (error) {
       window.location.hash = name;
     }
   }
+  const sectionJumpState = new WeakMap();
+  function setSectionJumpActive(panel, index) {
+    const state = sectionJumpState.get(panel);
+    if (!state || index < 0 || index >= state.buttons.length) {
+      return;
+    }
+    state.buttons.forEach((btn, btnIndex) => {
+      const active = btnIndex === index;
+      btn.classList.toggle("active", active);
+      if (active) {
+        btn.setAttribute("aria-current", "true");
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+    });
+    const nav = state.jump;
+    const btn = state.buttons[index];
+    const navRect = nav.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    if (nav.scrollHeight > nav.clientHeight + 1) {
+      if (btnRect.top < navRect.top + 4) {
+        nav.scrollTop -= navRect.top + 4 - btnRect.top;
+      } else if (btnRect.bottom > navRect.bottom - 4) {
+        nav.scrollTop += btnRect.bottom - navRect.bottom + 4;
+      }
+    }
+    if (nav.scrollWidth > nav.clientWidth + 1) {
+      if (btnRect.left < navRect.left + 4) {
+        nav.scrollLeft -= navRect.left + 4 - btnRect.left;
+      } else if (btnRect.right > navRect.right - 4) {
+        nav.scrollLeft += btnRect.right - navRect.right + 4;
+      }
+    }
+  }
+  function updateSectionJump() {
+    for (const panel of document.querySelectorAll("[data-stage-panel]")) {
+      if (panel.hidden) {
+        continue;
+      }
+      const state = sectionJumpState.get(panel);
+      if (!state || !state.headings.length) {
+        continue;
+      }
+      const nav = document.querySelector(".stage-tabs");
+      const offset = (nav ? nav.offsetHeight : 0) + 18;
+      let activeIndex = 0;
+      for (let index = 0; index < state.headings.length; index += 1) {
+        if (state.headings[index].getBoundingClientRect().top <= offset) {
+          activeIndex = index;
+        }
+      }
+      const atBottom = window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        activeIndex = state.headings.length - 1;
+      }
+      setSectionJumpActive(panel, activeIndex);
+    }
+  }
+  let sectionJumpFrame = 0;
+  function requestSectionJumpUpdate() {
+    if (sectionJumpFrame) {
+      return;
+    }
+    sectionJumpFrame = window.requestAnimationFrame(() => {
+      sectionJumpFrame = 0;
+      updateSectionJump();
+    });
+  }
+  window.addEventListener("scroll", requestSectionJumpUpdate, { passive: true });
+  window.addEventListener("resize", requestSectionJumpUpdate);
   function ensureSectionJump(panel) {
     if (!panel || panel.querySelector(".section-jump")) {
       return;
@@ -2639,14 +2848,9 @@ SCRIPT = """
     jump.className = "section-jump";
     jump.setAttribute("role", "navigation");
     jump.setAttribute("aria-label", "Section navigation");
-    const label = document.createElement("span");
-    label.className = "section-jump-label";
-    label.dataset.en = "On this page";
-    label.dataset.zh = "本页";
-    label.textContent = uiText("On this page", "本页");
-    jump.appendChild(label);
     const nav = document.querySelector(".stage-tabs");
     const jumpButtons = [];
+    const activate = (index) => setSectionJumpActive(panel, index);
     for (const h2 of headings) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -2655,9 +2859,7 @@ SCRIPT = """
       btn.dataset.zh = h2.dataset.zh || h2.textContent || "";
       btn.textContent = lang === "en" ? btn.dataset.en : btn.dataset.zh;
       btn.addEventListener("click", () => {
-        for (const item of jumpButtons) {
-          item.classList.toggle("active", item === btn);
-        }
+        activate(jumpButtons.indexOf(btn));
         const offset = (nav ? nav.offsetHeight : 0) + 14;
         const top = h2.getBoundingClientRect().top + window.scrollY - offset;
         window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
@@ -2665,11 +2867,12 @@ SCRIPT = """
       jumpButtons.push(btn);
       jump.appendChild(btn);
     }
-    if (jumpButtons.length) {
-      jumpButtons[0].classList.add("active");
-    }
     panel.classList.add("has-section-jump");
     panel.prepend(jump);
+    sectionJumpState.set(panel, { jump, headings, buttons: jumpButtons });
+    if (jumpButtons.length) {
+      activate(0);
+    }
   }
   const backToTopBtn = document.createElement("button");
   backToTopBtn.id = "back-to-top";
@@ -2760,6 +2963,11 @@ SCRIPT = """
       visible[next].focus();
     });
   });
+  for (const btn of document.querySelectorAll("[data-stage-jump]")) {
+    btn.addEventListener("click", () => {
+      showStage(btn.dataset.stageJump || "", { reveal: true });
+    });
+  }
   loadLanguage();
   loadTheme();
   applyTheme();
@@ -2768,6 +2976,7 @@ SCRIPT = """
   applyTask();
   loadRoleOverrides();
   loadPermissionOverrides();
+  loadStatusOverrides();
   loadCurrentUser();
   if (tabs.length) {
     const requested = window.location.hash.slice(1);
@@ -2788,6 +2997,16 @@ SCRIPT = """
       saveRoleOverrides();
       savePermissionOverrides();
       applyAccess();
+    });
+  }
+  for (const select of document.querySelectorAll("[data-user-status]")) {
+    select.addEventListener("change", () => {
+      const user = users.find((item) => item.id === select.dataset.userStatus);
+      if (!user || !["enabled", "disabled"].includes(select.value)) {
+        return;
+      }
+      user.status = select.value;
+      saveStatusOverrides();
     });
   }
   for (const checkbox of document.querySelectorAll("[data-user-permission]")) {
@@ -3092,6 +3311,161 @@ SCRIPT = """
       }
     });
   }
+  function detailRowsFor(row) {
+    const table = row.closest("table");
+    return table ? [...table.querySelectorAll("[data-detail-row]")] : [row];
+  }
+  function detailItemsFor(row) {
+    try {
+      const items = JSON.parse(row.dataset.detailJson || "[]");
+      return Array.isArray(items) ? items : [];
+    } catch (error) {
+      return [];
+    }
+  }
+  function updateDetailNav(row) {
+    if (!rowDetailDialog) {
+      return;
+    }
+    const rows = detailRowsFor(row);
+    const index = rows.indexOf(row);
+    const prevBtn = rowDetailDialog.querySelector("[data-row-detail-prev]");
+    const nextBtn = rowDetailDialog.querySelector("[data-row-detail-next]");
+    if (prevBtn) {
+      prevBtn.disabled = index <= 0;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = index < 0 || index >= rows.length - 1;
+    }
+  }
+  function renderDetailBody(row) {
+    const body = document.getElementById("row-detail-body");
+    const title = document.getElementById("row-detail-title");
+    if (!body || !title) {
+      return;
+    }
+    title.textContent = row.dataset.detailTitle || "";
+    const table = document.createElement("table");
+    const items = detailItemsFor(row);
+    for (const item of items) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.textContent =
+        lang === "en"
+          ? item.label_en || item.label_zh || ""
+          : item.label_zh || item.label_en || "";
+      const td = document.createElement("td");
+      const value = String(item.value ?? "");
+      if (item.code || value.length > 80 || value.includes("\\n")) {
+        const pre = document.createElement("pre");
+        pre.className = "detail-value";
+        pre.textContent = value;
+        td.appendChild(pre);
+      } else {
+        td.textContent = value;
+      }
+      tr.append(th, td);
+      table.appendChild(tr);
+    }
+    body.replaceChildren(table);
+    updateDetailNav(row);
+  }
+  function openDetailRow(row) {
+    if (!row || !rowDetailDialog || typeof rowDetailDialog.showModal !== "function") {
+      return;
+    }
+    activeDetailRow = row;
+    renderDetailBody(row);
+    if (!rowDetailDialog.open) {
+      rowDetailDialog.showModal();
+    }
+  }
+  function stepDetailRow(delta) {
+    if (!activeDetailRow) {
+      return;
+    }
+    const rows = detailRowsFor(activeDetailRow);
+    const target = rows[rows.indexOf(activeDetailRow) + delta];
+    if (target) {
+      openDetailRow(target);
+    }
+  }
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const row = target ? target.closest("[data-detail-row]") : null;
+    if (!row) {
+      return;
+    }
+    const selection = window.getSelection ? window.getSelection().toString() : "";
+    if (selection) {
+      return;
+    }
+    openDetailRow(row);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    const row = target ? target.closest("[data-detail-row]") : null;
+    if (!row || target.closest("button, a, input, select, textarea")) {
+      return;
+    }
+    event.preventDefault();
+    openDetailRow(row);
+  });
+  if (rowDetailDialog) {
+    const close = rowDetailDialog.querySelector("[data-row-detail-close]");
+    if (close) {
+      close.addEventListener("click", () => rowDetailDialog.close());
+    }
+    const prevBtn = rowDetailDialog.querySelector("[data-row-detail-prev]");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => stepDetailRow(-1));
+    }
+    const nextBtn = rowDetailDialog.querySelector("[data-row-detail-next]");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => stepDetailRow(1));
+    }
+    const copyBtn = rowDetailDialog.querySelector("[data-row-detail-copy]");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const record = {
+          title: activeDetailRow ? activeDetailRow.dataset.detailTitle || "" : "",
+          fields: {},
+        };
+        for (const item of activeDetailRow ? detailItemsFor(activeDetailRow) : []) {
+          record.fields[item.label_en || item.label_zh || ""] = item.value ?? "";
+        }
+        let label;
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(record, null, 2));
+          label = lang === "en" ? "Copied" : "已复制";
+          showToast(uiText("Copied row JSON", "已复制条目 JSON"));
+        } catch (error) {
+          label = lang === "en" ? "Copy failed" : "复制失败";
+        }
+        copyBtn.textContent = label;
+        setTimeout(() => {
+          copyBtn.textContent = lang === "en" ? copyBtn.dataset.en || "" : copyBtn.dataset.zh || "";
+        }, 1200);
+      });
+    }
+    rowDetailDialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        stepDetailRow(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        stepDetailRow(1);
+      }
+    });
+    rowDetailDialog.addEventListener("click", (event) => {
+      if (event.target === rowDetailDialog) {
+        rowDetailDialog.close();
+      }
+    });
+  }
   const form = document.getElementById("feedback-form");
   if (form) {
     const endpoint = form.dataset.feedbackEndpoint;
@@ -3302,6 +3676,1028 @@ SCRIPT = """
     const initial = navButtons.find(btn => btn.classList.contains("active")) || navButtons[0];
     showDoc(initial.dataset.docTarget);
   }
+  function mermaidLines(label) {
+    return String(label || "")
+      .split(/<br\\s*\\/?>/i)
+      .map((line) => line.trim())
+      .filter((line) => line.length);
+  }
+  function parseMermaid(source) {
+    const nodes = new Map();
+    const groups = new Map();
+    const groupOrder = [];
+    const edges = [];
+    const stack = [];
+    let direction = "TB";
+    const ensureNode = (raw) => {
+      const token = String(raw || "").trim().replace(/;$/, "");
+      if (!token) {
+        return null;
+      }
+      const match = token.match(
+        /^([A-Za-z_][A-Za-z0-9_\\-]*)\\s*(?:\\[\\s*"([\\s\\S]*)"\\s*\\]|\\[\\s*([^\\]]*?)\\s*\\]|\\(\\s*"([\\s\\S]*)"\\s*\\))?$/
+      );
+      if (!match) {
+        return null;
+      }
+      const id = match[1];
+      const label = match[2] ?? match[3] ?? match[4];
+      if (label === undefined && !nodes.has(id) && groups.has(id)) {
+        return "group:" + id;
+      }
+      let node = nodes.get(id);
+      const group = stack.length ? stack[stack.length - 1] : null;
+      if (!node) {
+        node = { id, label: label || id, group };
+        nodes.set(id, node);
+      } else if (label) {
+        node.label = label;
+      }
+      if (node.group && groups.has(node.group)) {
+        const members = groups.get(node.group).members;
+        if (!members.includes(id)) {
+          members.push(id);
+        }
+      }
+      return id;
+    };
+    for (const rawLine of String(source || "").split(/\\r?\\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("%%")) {
+        continue;
+      }
+      const head = line.match(/^(?:flowchart|graph)\\s+(TB|TD|BT|RL|LR)\\b/i);
+      if (head) {
+        direction = head[1].toUpperCase();
+        continue;
+      }
+      const sub = line.match(
+        /^subgraph\\s+([A-Za-z_][A-Za-z0-9_\\-]*)(?:\\s*\\[\\s*"(.*)"\\s*\\])?/i
+      );
+      if (sub) {
+        const id = sub[1];
+        if (!groups.has(id)) {
+          groups.set(id, { id, label: sub[2] || id, members: [] });
+          groupOrder.push(id);
+        }
+        stack.push(id);
+        continue;
+      }
+      if (/^end$/i.test(line)) {
+        stack.pop();
+        continue;
+      }
+      const arrowRe = /(?:-->|-\\.->|==>|---)(?:\\|"([^"]*)"\\||\\|([^|]*)\\|)?/g;
+      const matches = [...line.matchAll(arrowRe)];
+      if (!matches.length) {
+        ensureNode(line);
+        continue;
+      }
+      const segments = [];
+      let cursor = 0;
+      for (const match of matches) {
+        segments.push(line.slice(cursor, match.index));
+        cursor = match.index + match[0].length;
+      }
+      segments.push(line.slice(cursor));
+      const ids = segments.map((segment) => ensureNode(segment));
+      for (let index = 0; index < matches.length; index += 1) {
+        if (!ids[index] || !ids[index + 1]) {
+          continue;
+        }
+        const arrow = matches[index][0];
+        edges.push({
+          from: ids[index],
+          to: ids[index + 1],
+          label: matches[index][1] ?? matches[index][2] ?? "",
+          dashed: arrow.startsWith("-."),
+        });
+      }
+    }
+    const groupList = groupOrder
+      .map((id) => groups.get(id))
+      .filter((group) => group.members.length);
+    return { direction, nodes, edges, groups: groupList };
+  }
+  function assignMermaidLayers(ids, edges) {
+    const allowed = new Set(ids);
+    const adjacency = new Map(ids.map((id) => [id, []]));
+    for (const edge of edges) {
+      if (!allowed.has(edge.from) || !allowed.has(edge.to) || edge.from === edge.to) {
+        continue;
+      }
+      adjacency.get(edge.from).push(edge);
+    }
+    const state = new Map();
+    const dagEdges = [];
+    const visit = (id) => {
+      state.set(id, 1);
+      for (const edge of adjacency.get(id) || []) {
+        const targetState = state.get(edge.to) || 0;
+        if (targetState === 1) {
+          continue;
+        }
+        dagEdges.push(edge);
+        if (targetState === 0) {
+          visit(edge.to);
+        }
+      }
+      state.set(id, 2);
+    };
+    for (const id of ids) {
+      if (!state.get(id)) {
+        visit(id);
+      }
+    }
+    const incoming = new Map(ids.map((id) => [id, []]));
+    const outgoing = new Map(ids.map((id) => [id, []]));
+    for (const edge of dagEdges) {
+      incoming.get(edge.to).push(edge.from);
+      outgoing.get(edge.from).push(edge.to);
+    }
+    const layers = new Map(ids.map((id) => [id, 0]));
+    const remaining = new Map(ids.map((id) => [id, incoming.get(id).length]));
+    const queue = ids.filter((id) => remaining.get(id) === 0);
+    let head = 0;
+    while (head < queue.length) {
+      const id = queue[head++];
+      for (const next of outgoing.get(id)) {
+        layers.set(next, Math.max(layers.get(next), layers.get(id) + 1));
+        remaining.set(next, remaining.get(next) - 1);
+        if (remaining.get(next) === 0) {
+          queue.push(next);
+        }
+      }
+    }
+    return layers;
+  }
+  function layoutMermaidLayers(ids, edges, sizes, direction) {
+    const layers = assignMermaidLayers(ids, edges);
+    const buckets = [];
+    for (const id of ids) {
+      const index = layers.get(id) || 0;
+      if (!buckets[index]) {
+        buckets[index] = [];
+      }
+      buckets[index].push(id);
+    }
+    const gapAlong = 64;
+    const gapAcross = 28;
+    const positions = new Map();
+    const horizontal = direction === "LR" || direction === "RL";
+    if (horizontal) {
+      const columns = [];
+      let cursor = 0;
+      let maxHeight = 0;
+      for (const bucket of buckets) {
+        if (!bucket || !bucket.length) {
+          continue;
+        }
+        const layerWidth = Math.max(...bucket.map((id) => sizes.get(id).w));
+        const totalHeight =
+          bucket.reduce((sum, id) => sum + sizes.get(id).h, 0) +
+          gapAcross * (bucket.length - 1);
+        columns.push({ bucket, x: cursor, layerWidth, totalHeight });
+        maxHeight = Math.max(maxHeight, totalHeight);
+        cursor += layerWidth + gapAlong;
+      }
+      for (const column of columns) {
+        let y = (maxHeight - column.totalHeight) / 2;
+        for (const id of column.bucket) {
+          const size = sizes.get(id);
+          positions.set(id, {
+            x: column.x + (column.layerWidth - size.w) / 2,
+            y,
+          });
+          y += size.h + gapAcross;
+        }
+      }
+      return { positions, width: Math.max(0, cursor - gapAlong), height: maxHeight };
+    }
+    const rows = [];
+    let cursor = 0;
+    let maxWidth = 0;
+    for (const bucket of buckets) {
+      if (!bucket || !bucket.length) {
+        continue;
+      }
+      const layerHeight = Math.max(...bucket.map((id) => sizes.get(id).h));
+      const totalWidth =
+        bucket.reduce((sum, id) => sum + sizes.get(id).w, 0) +
+        gapAcross * (bucket.length - 1);
+      rows.push({ bucket, y: cursor, layerHeight, totalWidth });
+      maxWidth = Math.max(maxWidth, totalWidth);
+      cursor += layerHeight + gapAlong;
+    }
+    for (const row of rows) {
+      let x = (maxWidth - row.totalWidth) / 2;
+      for (const id of row.bucket) {
+        const size = sizes.get(id);
+        positions.set(id, {
+          x,
+          y: row.y + (row.layerHeight - size.h) / 2,
+        });
+        x += size.w + gapAcross;
+      }
+    }
+    return { positions, width: maxWidth, height: Math.max(0, cursor - gapAlong) };
+  }
+  function routeMermaidEdge(from, to, direction) {
+    const horizontal = direction === "LR" || direction === "RL";
+    const fromCx = from.x + from.w / 2;
+    const fromCy = from.y + from.h / 2;
+    const toCx = to.x + to.w / 2;
+    const toCy = to.y + to.h / 2;
+    const backward = horizontal ? toCx < fromCx - 4 : toCy < fromCy - 4;
+    let p0;
+    let p1;
+    let p2;
+    let p3;
+    if (backward) {
+      if (horizontal) {
+        const bottom = Math.max(from.y + from.h, to.y + to.h) + 44;
+        p0 = { x: fromCx, y: from.y + from.h };
+        p1 = { x: fromCx, y: bottom };
+        p2 = { x: toCx, y: bottom };
+        p3 = { x: toCx, y: to.y + to.h };
+      } else {
+        const right = Math.max(from.x + from.w, to.x + to.w) + 44;
+        p0 = { x: from.x + from.w, y: fromCy };
+        p1 = { x: right, y: fromCy };
+        p2 = { x: right, y: toCy };
+        p3 = { x: to.x + to.w, y: toCy };
+      }
+    } else if (horizontal) {
+      if (Math.abs(toCx - fromCx) < 20) {
+        const below = toCy >= fromCy;
+        const start = below ? from.y + from.h : from.y;
+        const end = below ? to.y : to.y + to.h;
+        const control = Math.max(26, Math.abs(end - start) * 0.45);
+        p0 = { x: fromCx, y: start };
+        p1 = { x: fromCx, y: start + (below ? 1 : -1) * control };
+        p2 = { x: toCx, y: end - (below ? 1 : -1) * control };
+        p3 = { x: toCx, y: end };
+      } else {
+        const right = toCx >= fromCx;
+        const start = right ? from.x + from.w : from.x;
+        const end = right ? to.x : to.x + to.w;
+        const control = Math.max(26, Math.abs(end - start) * 0.45);
+        p0 = { x: start, y: fromCy };
+        p1 = { x: start + (right ? 1 : -1) * control, y: fromCy };
+        p2 = { x: end - (right ? 1 : -1) * control, y: toCy };
+        p3 = { x: end, y: toCy };
+      }
+    } else if (Math.abs(toCy - fromCy) < 20) {
+      const right = toCx >= fromCx;
+      const start = right ? from.x + from.w : from.x;
+      const end = right ? to.x : to.x + to.w;
+      const control = Math.max(26, Math.abs(end - start) * 0.45);
+      p0 = { x: start, y: fromCy };
+      p1 = { x: start + (right ? 1 : -1) * control, y: fromCy };
+      p2 = { x: end - (right ? 1 : -1) * control, y: toCy };
+      p3 = { x: end, y: toCy };
+    } else {
+      const below = toCy >= fromCy;
+      const start = below ? from.y + from.h : from.y;
+      const end = below ? to.y : to.y + to.h;
+      const control = Math.max(26, Math.abs(end - start) * 0.45);
+      p0 = { x: fromCx, y: start };
+      p1 = { x: fromCx, y: start + (below ? 1 : -1) * control };
+      p2 = { x: toCx, y: end - (below ? 1 : -1) * control };
+      p3 = { x: toCx, y: end };
+    }
+    return {
+      kind: "cubic",
+      p0,
+      p1,
+      p2,
+      p3,
+      d: "M " + p0.x + " " + p0.y + " C " + p1.x + " " + p1.y + ", " + p2.x + " " + p2.y + ", " + p3.x + " " + p3.y,
+    };
+  }
+  function mermaidCubicPoint(route, ratio) {
+    const t = Math.max(0, Math.min(1, ratio));
+    const u = 1 - t;
+    const a = u * u * u;
+    const b = 3 * u * u * t;
+    const c = 3 * u * t * t;
+    const d = t * t * t;
+    return {
+      x: a * route.p0.x + b * route.p1.x + c * route.p2.x + d * route.p3.x,
+      y: a * route.p0.y + b * route.p1.y + c * route.p2.y + d * route.p3.y,
+    };
+  }
+  function mermaidSegmentPoint(points, ratio) {
+    const lengths = [];
+    let total = 0;
+    for (let index = 1; index < points.length; index += 1) {
+      const length = Math.hypot(
+        points[index].x - points[index - 1].x,
+        points[index].y - points[index - 1].y
+      );
+      lengths.push(length);
+      total += length;
+    }
+    if (!total) {
+      return { x: points[0].x, y: points[0].y, tx: 1, ty: 0 };
+    }
+    let distance = Math.max(0, Math.min(1, ratio)) * total;
+    for (let index = 0; index < lengths.length; index += 1) {
+      const start = points[index];
+      const end = points[index + 1];
+      if (distance <= lengths[index] || index === lengths.length - 1) {
+        const local = lengths[index] ? distance / lengths[index] : 0;
+        return {
+          x: start.x + (end.x - start.x) * local,
+          y: start.y + (end.y - start.y) * local,
+          tx: end.x - start.x,
+          ty: end.y - start.y,
+        };
+      }
+      distance -= lengths[index];
+    }
+    return { x: points[points.length - 1].x, y: points[points.length - 1].y, tx: 1, ty: 0 };
+  }
+  function mermaidRouteSample(route, ratio) {
+    if (route.kind === "cubic") {
+      const t = Math.max(0, Math.min(1, ratio));
+      const point = mermaidCubicPoint(route, t);
+      const u = 1 - t;
+      return {
+        x: point.x,
+        y: point.y,
+        tx:
+          3 * u * u * (route.p1.x - route.p0.x) +
+          6 * u * t * (route.p2.x - route.p1.x) +
+          3 * t * t * (route.p3.x - route.p2.x),
+        ty:
+          3 * u * u * (route.p1.y - route.p0.y) +
+          6 * u * t * (route.p2.y - route.p1.y) +
+          3 * t * t * (route.p3.y - route.p2.y),
+      };
+    }
+    return mermaidSegmentPoint(route.points, ratio);
+  }
+  function mermaidRouteHits(route, boxes, margin) {
+    for (let step = 1; step < 28; step += 1) {
+      const point = mermaidRouteSample(route, step / 28);
+      for (const box of boxes) {
+        if (
+          point.x > box.x - margin &&
+          point.x < box.x + box.w + margin &&
+          point.y > box.y - margin &&
+          point.y < box.y + box.h + margin
+        ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  function mermaidCompactPoints(points) {
+    const filtered = [];
+    for (const point of points) {
+      const last = filtered[filtered.length - 1];
+      if (!last || Math.abs(last.x - point.x) > 0.5 || Math.abs(last.y - point.y) > 0.5) {
+        filtered.push({ x: point.x, y: point.y });
+      }
+    }
+    const result = [];
+    for (const point of filtered) {
+      while (result.length >= 2) {
+        const a = result[result.length - 2];
+        const b = result[result.length - 1];
+        const sameX =
+          Math.abs(a.x - b.x) < 0.5 &&
+          Math.abs(b.x - point.x) < 0.5 &&
+          (b.y - a.y) * (point.y - b.y) >= 0;
+        const sameY =
+          Math.abs(a.y - b.y) < 0.5 &&
+          Math.abs(b.y - point.y) < 0.5 &&
+          (b.x - a.x) * (point.x - b.x) >= 0;
+        if (sameX || sameY) {
+          result.pop();
+        } else {
+          break;
+        }
+      }
+      result.push(point);
+    }
+    return result;
+  }
+  function mermaidPolylineD(points) {
+    return points
+      .map((point, index) => (index ? "L " : "M ") + point.x + " " + point.y)
+      .join(" ");
+  }
+  function mermaidOrthogonalRoute(from, to, direction, obstacles, stageWidth, stageHeight) {
+    const horizontal = direction === "LR" || direction === "RL";
+    const fromCx = from.x + from.w / 2;
+    const fromCy = from.y + from.h / 2;
+    const toCx = to.x + to.w / 2;
+    const toCy = to.y + to.h / 2;
+    let start;
+    let startOut;
+    let end;
+    let endOut;
+    if (horizontal) {
+      const right = toCx >= fromCx;
+      start = { x: right ? from.x + from.w : from.x, y: fromCy };
+      end = { x: right ? to.x : to.x + to.w, y: toCy };
+      startOut = { x: start.x + (right ? 1 : -1) * 14, y: start.y };
+      endOut = { x: end.x - (right ? 1 : -1) * 14, y: end.y };
+    } else {
+      const below = toCy >= fromCy;
+      start = { x: fromCx, y: below ? from.y + from.h : from.y };
+      end = { x: toCx, y: below ? to.y : to.y + to.h };
+      startOut = { x: start.x, y: start.y + (below ? 1 : -1) * 14 };
+      endOut = { x: end.x, y: end.y - (below ? 1 : -1) * 14 };
+    }
+    const inset = 6;
+    const clearance = 9;
+    const xs = [inset, stageWidth - inset, start.x, startOut.x, end.x, endOut.x];
+    const ys = [inset, stageHeight - inset, start.y, startOut.y, end.y, endOut.y];
+    for (const box of obstacles) {
+      xs.push(box.x - clearance, box.x + box.w + clearance);
+      ys.push(box.y - clearance, box.y + box.h + clearance);
+    }
+    const uniqueSorted = (values, low, high) => {
+      const sorted = values
+        .filter((value) => value >= low && value <= high)
+        .sort((a, b) => a - b);
+      const result = [];
+      for (const value of sorted) {
+        if (!result.length || Math.abs(value - result[result.length - 1]) > 0.5) {
+          result.push(value);
+        }
+      }
+      return result;
+    };
+    const xLines = uniqueSorted(xs, inset, stageWidth - inset);
+    const yLines = uniqueSorted(ys, inset, stageHeight - inset);
+    if (!xLines.length || !yLines.length) {
+      return null;
+    }
+    const nx = xLines.length;
+    const ny = yLines.length;
+    const findLine = (lines, value) => {
+      let best = 0;
+      let bestDiff = Infinity;
+      for (let index = 0; index < lines.length; index += 1) {
+        const diff = Math.abs(lines[index] - value);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          best = index;
+        }
+      }
+      return best;
+    };
+    const startIx = findLine(xLines, startOut.x);
+    const startIy = findLine(yLines, startOut.y);
+    const endIx = findLine(xLines, endOut.x);
+    const endIy = findLine(yLines, endOut.y);
+    const segmentBlocked = (ax, ay, bx, by) => {
+      const minX = Math.min(ax, bx);
+      const maxX = Math.max(ax, bx);
+      const minY = Math.min(ay, by);
+      const maxY = Math.max(ay, by);
+      for (const box of obstacles) {
+        if (
+          maxX > box.x - clearance + 0.5 &&
+          minX < box.x + box.w + clearance - 0.5 &&
+          maxY > box.y - clearance + 0.5 &&
+          minY < box.y + box.h + clearance - 0.5
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+    const moves = [
+      { ix: 1, iy: 0, dir: 0 },
+      { ix: -1, iy: 0, dir: 1 },
+      { ix: 0, iy: 1, dir: 2 },
+      { ix: 0, iy: -1, dir: 3 },
+    ];
+    const heap = [];
+    const push = (item) => {
+      heap.push(item);
+      let index = heap.length - 1;
+      while (index > 0) {
+        const parent = (index - 1) >> 1;
+        if (heap[parent].f <= item.f) {
+          break;
+        }
+        heap[index] = heap[parent];
+        index = parent;
+      }
+      heap[index] = item;
+    };
+    const pop = () => {
+      const top = heap[0];
+      const last = heap.pop();
+      if (heap.length && last) {
+        let index = 0;
+        heap[0] = last;
+        while (true) {
+          const left = index * 2 + 1;
+          const right = left + 1;
+          let smallest = index;
+          if (left < heap.length && heap[left].f < heap[smallest].f) {
+            smallest = left;
+          }
+          if (right < heap.length && heap[right].f < heap[smallest].f) {
+            smallest = right;
+          }
+          if (smallest === index) {
+            break;
+          }
+          const temp = heap[smallest];
+          heap[smallest] = heap[index];
+          heap[index] = temp;
+          index = smallest;
+        }
+      }
+      return top;
+    };
+    const stateKey = (ix, iy, dir) => (iy * nx + ix) * 5 + (dir + 1);
+    const startKey = stateKey(startIx, startIy, -1);
+    const gScores = new Map();
+    const cameFrom = new Map();
+    const closed = new Set();
+    gScores.set(startKey, 0);
+    push({
+      key: startKey,
+      ix: startIx,
+      iy: startIy,
+      dir: -1,
+      f: Math.abs(xLines[startIx] - xLines[endIx]) + Math.abs(yLines[startIy] - yLines[endIy]),
+    });
+    let endKey = -1;
+    while (heap.length) {
+      const current = pop();
+      if (closed.has(current.key)) {
+        continue;
+      }
+      closed.add(current.key);
+      if (current.ix === endIx && current.iy === endIy) {
+        endKey = current.key;
+        break;
+      }
+      const currentG = gScores.get(current.key) || 0;
+      for (const move of moves) {
+        const nextIx = current.ix + move.ix;
+        const nextIy = current.iy + move.iy;
+        if (nextIx < 0 || nextIx >= nx || nextIy < 0 || nextIy >= ny) {
+          continue;
+        }
+        const ax = xLines[current.ix];
+        const ay = yLines[current.iy];
+        const bx = xLines[nextIx];
+        const by = yLines[nextIy];
+        if (segmentBlocked(ax, ay, bx, by)) {
+          continue;
+        }
+        const key = stateKey(nextIx, nextIy, move.dir);
+        if (closed.has(key)) {
+          continue;
+        }
+        const turn = current.dir === -1 || current.dir === move.dir ? 0 : 0.3;
+        const nextG = currentG + Math.hypot(bx - ax, by - ay) + turn;
+        if (nextG >= (gScores.get(key) ?? Infinity)) {
+          continue;
+        }
+        gScores.set(key, nextG);
+        cameFrom.set(key, current.key);
+        const heuristic = Math.abs(bx - xLines[endIx]) + Math.abs(by - yLines[endIy]);
+        push({
+          key,
+          ix: nextIx,
+          iy: nextIy,
+          dir: move.dir,
+          f: nextG + heuristic,
+        });
+      }
+    }
+    if (endKey === -1) {
+      return null;
+    }
+    const gridPath = [];
+    let cursor = endKey;
+    while (cursor !== startKey && cursor !== undefined) {
+      const cell = Math.floor(cursor / 5);
+      const ix = cell % nx;
+      const iy = Math.floor(cell / nx);
+      gridPath.push({ x: xLines[ix], y: yLines[iy] });
+      cursor = cameFrom.get(cursor);
+    }
+    gridPath.push({ x: xLines[startIx], y: yLines[startIy] });
+    gridPath.reverse();
+    const points = mermaidCompactPoints([start, ...gridPath, end]);
+    return { kind: "polyline", points, d: mermaidPolylineD(points) };
+  }
+  function mermaidPlaceLabel(route, width, height, nodeBoxes, placedBoxes, stageWidth, stageHeight) {
+    const fractions = [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73, 0.2, 0.8, 0.14, 0.86];
+    const offsets = [0, height / 2 + 5, -(height / 2 + 5), height + 8, -(height + 8)];
+    const candidates = [];
+    for (const ratio of fractions) {
+      const sample = mermaidRouteSample(route, ratio);
+      const length = Math.hypot(sample.tx, sample.ty) || 1;
+      const nx = -sample.ty / length;
+      const ny = sample.tx / length;
+      for (const offset of offsets) {
+        candidates.push({ x: sample.x + nx * offset, y: sample.y + ny * offset });
+      }
+    }
+    const overlapScore = (candidate) => {
+      const rect = {
+        x: candidate.x - width / 2,
+        y: candidate.y - height / 2,
+        w: width,
+        h: height,
+      };
+      let score = 0;
+      if (
+        rect.x < 4 ||
+        rect.y < 4 ||
+        rect.x + rect.w > stageWidth - 4 ||
+        rect.y + rect.h > stageHeight - 4
+      ) {
+        score += 100;
+      }
+      for (const box of nodeBoxes) {
+        if (
+          rect.x < box.x + box.w + 3 &&
+          rect.x + rect.w > box.x - 3 &&
+          rect.y < box.y + box.h + 3 &&
+          rect.y + rect.h > box.y - 3
+        ) {
+          score += 10;
+        }
+      }
+      for (const box of placedBoxes) {
+        if (
+          rect.x < box.x + box.w + 4 &&
+          rect.x + rect.w > box.x - 4 &&
+          rect.y < box.y + box.h + 4 &&
+          rect.y + rect.h > box.y - 4
+        ) {
+          score += 20;
+        }
+      }
+      return score;
+    };
+    let best = candidates[0];
+    let bestScore = overlapScore(best);
+    if (bestScore > 0) {
+      for (const candidate of candidates) {
+        const score = overlapScore(candidate);
+        if (score < bestScore) {
+          best = candidate;
+          bestScore = score;
+          if (!score) {
+            break;
+          }
+        }
+      }
+    }
+    return best;
+  }
+  function renderMermaid(container) {
+    const sourceEl = container.querySelector(".mermaid-source");
+    const source = sourceEl ? sourceEl.textContent || "" : "";
+    const parsed = parseMermaid(source);
+    if (!parsed.nodes.size) {
+      return;
+    }
+    const { direction, nodes, edges, groups } = parsed;
+    const measureContext = document.createElement("canvas").getContext("2d");
+    if (measureContext) {
+      measureContext.font = "12px ui-sans-serif, system-ui, sans-serif";
+    }
+    const labelWidth = (text) => {
+      const maxWidth = 230;
+      if (!measureContext) {
+        return Math.min(maxWidth, text.length * 7 + 14);
+      }
+      measureContext.font = "10.5px ui-sans-serif, system-ui, sans-serif";
+      const measured = Math.ceil(measureContext.measureText(text).width) + 14;
+      measureContext.font = "12px ui-sans-serif, system-ui, sans-serif";
+      return Math.min(maxWidth, measured);
+    };
+    const sizes = new Map();
+    for (const node of nodes.values()) {
+      const lines = mermaidLines(node.label || node.id);
+      let textWidth = 0;
+      for (const line of lines) {
+        textWidth = Math.max(
+          textWidth,
+          measureContext ? measureContext.measureText(line).width : line.length * 7.5
+        );
+      }
+      sizes.set(node.id, {
+        w: Math.max(92, Math.min(360, Math.ceil(textWidth + 28))),
+        h: Math.max(38, lines.length * 16 + 20),
+      });
+    }
+    const macros = new Map();
+    const macroOrder = [];
+    const macroForNode = new Map();
+    for (const group of groups) {
+      const members = group.members.filter((id) => nodes.has(id));
+      if (!members.length) {
+        continue;
+      }
+      const internalEdges = edges.filter(
+        (edge) => members.includes(edge.from) && members.includes(edge.to)
+      );
+      const inner = layoutMermaidLayers(members, internalEdges, sizes, direction);
+      const pad = 18;
+      const titleHeight = 30;
+      const macro = {
+        key: `group:${group.id}`,
+        group,
+        members,
+        inner,
+        w: Math.max(inner.width + pad * 2, 150),
+        h: inner.height + titleHeight + pad,
+        pad,
+        titleHeight,
+      };
+      macros.set(macro.key, macro);
+      macroOrder.push(macro.key);
+      macroForNode.set(macro.key, macro.key);
+      for (const id of members) {
+        macroForNode.set(id, macro.key);
+      }
+    }
+    for (const id of nodes.keys()) {
+      if (macroForNode.has(id)) {
+        continue;
+      }
+      const size = sizes.get(id);
+      const key = `node:${id}`;
+      macros.set(key, { key, node: id, w: size.w, h: size.h });
+      macroOrder.push(key);
+      macroForNode.set(id, key);
+    }
+    const macroEdges = [];
+    for (const edge of edges) {
+      const from = macroForNode.get(edge.from);
+      const to = macroForNode.get(edge.to);
+      if (from && to && from !== to) {
+        macroEdges.push({ from, to });
+      }
+    }
+    const macroSizes = new Map(
+      macroOrder.map((key) => {
+        const macro = macros.get(key);
+        return [key, { w: macro.w, h: macro.h }];
+      })
+    );
+    const macroLayout = layoutMermaidLayers(macroOrder, macroEdges, macroSizes, direction);
+    const padding = 22;
+    const positions = new Map();
+    const groupBoxes = new Map();
+    for (const key of macroOrder) {
+      const macro = macros.get(key);
+      const base = macroLayout.positions.get(key) || { x: 0, y: 0 };
+      const mx = base.x + padding;
+      const my = base.y + padding;
+      if (macro.group) {
+        groupBoxes.set(macro.group.id, {
+          x: mx,
+          y: my,
+          w: macro.w,
+          h: macro.h,
+          label: macro.group.label,
+        });
+        positions.set(macro.key, { x: mx, y: my, w: macro.w, h: macro.h });
+        for (const id of macro.members) {
+          const inner = macro.inner.positions.get(id) || { x: 0, y: 0 };
+          const size = sizes.get(id);
+          positions.set(id, {
+            x: mx + macro.pad + inner.x,
+            y: my + macro.titleHeight + inner.y,
+            w: size.w,
+            h: size.h,
+          });
+        }
+      } else {
+        const size = sizes.get(macro.node);
+        positions.set(macro.node, { x: mx, y: my, w: size.w, h: size.h });
+      }
+    }
+    let maxX = 0;
+    let maxY = 0;
+    for (const pos of positions.values()) {
+      maxX = Math.max(maxX, pos.x + pos.w);
+      maxY = Math.max(maxY, pos.y + pos.h);
+    }
+    for (const box of groupBoxes.values()) {
+      maxX = Math.max(maxX, box.x + box.w);
+      maxY = Math.max(maxY, box.y + box.h);
+    }
+    const stageWidth = Math.ceil(maxX + padding + 92);
+    const stageHeight = Math.ceil(maxY + padding + 46);
+    const nodeBoxes = [];
+    for (const node of nodes.values()) {
+      const pos = positions.get(node.id);
+      if (pos) {
+        nodeBoxes.push({ id: node.id, x: pos.x, y: pos.y, w: pos.w, h: pos.h });
+      }
+    }
+    const stage = document.createElement("div");
+    stage.className = "mermaid-stage";
+    stage.style.width = `${stageWidth}px`;
+    stage.style.height = `${stageHeight}px`;
+    for (const box of groupBoxes.values()) {
+      const el = document.createElement("div");
+      el.className = "mermaid-group";
+      el.style.left = `${box.x}px`;
+      el.style.top = `${box.y}px`;
+      el.style.width = `${box.w}px`;
+      el.style.height = `${box.h}px`;
+      const label = document.createElement("div");
+      label.className = "mermaid-group-label";
+      label.textContent = box.label;
+      el.appendChild(label);
+      stage.appendChild(el);
+    }
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "mermaid-edges");
+    svg.setAttribute("width", String(stageWidth));
+    svg.setAttribute("height", String(stageHeight));
+    svg.setAttribute("viewBox", `0 0 ${stageWidth} ${stageHeight}`);
+    const markerId = `mermaid-arrow-${(mermaidCounter += 1)}`;
+    const defs = document.createElementNS(svgNS, "defs");
+    defs.innerHTML =
+      `<marker id="${markerId}" viewBox="0 0 10 10" refX="8.5" refY="5" ` +
+      'markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+      '<path d="M0 0 L10 5 L0 10 z" class="mermaid-arrow"></path></marker>';
+    svg.appendChild(defs);
+    const pendingLabels = [];
+    for (const edge of edges) {
+      const from = positions.get(edge.from);
+      const to = positions.get(edge.to);
+      if (!from || !to) {
+        continue;
+      }
+      const obstacles = nodeBoxes.filter(
+        (box) => box.id !== edge.from && box.id !== edge.to
+      );
+      let route = routeMermaidEdge(from, to, direction);
+      if (mermaidRouteHits(route, obstacles, 6)) {
+        const detour = mermaidOrthogonalRoute(
+          from,
+          to,
+          direction,
+          obstacles,
+          stageWidth,
+          stageHeight
+        );
+        if (detour) {
+          route = detour;
+        }
+      }
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", route.d);
+      path.setAttribute("class", `mermaid-edge${edge.dashed ? " dashed" : ""}`);
+      path.setAttribute("marker-end", `url(#${markerId})`);
+      svg.appendChild(path);
+      if (edge.label) {
+        pendingLabels.push({ label: edge.label, route });
+      }
+    }
+    stage.insertBefore(svg, stage.firstChild);
+    for (const node of nodes.values()) {
+      const pos = positions.get(node.id);
+      if (!pos) {
+        continue;
+      }
+      const el = document.createElement("div");
+      el.className = "mermaid-node";
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y}px`;
+      el.style.width = `${pos.w}px`;
+      el.style.height = `${pos.h}px`;
+      const text = document.createElement("span");
+      mermaidLines(node.label || node.id).forEach((line, index) => {
+        if (index) {
+          text.appendChild(document.createElement("br"));
+        }
+        text.appendChild(document.createTextNode(line));
+      });
+      el.appendChild(text);
+      stage.appendChild(el);
+    }
+    const placedLabelBoxes = [];
+    const labelHeight = 22;
+    for (const item of pendingLabels) {
+      const width = labelWidth(item.label);
+      const position = mermaidPlaceLabel(
+        item.route,
+        width,
+        labelHeight,
+        nodeBoxes,
+        placedLabelBoxes,
+        stageWidth,
+        stageHeight
+      );
+      const label = document.createElement("div");
+      label.className = "mermaid-edge-label";
+      label.textContent = item.label;
+      label.style.left = `${position.x}px`;
+      label.style.top = `${position.y}px`;
+      stage.appendChild(label);
+      placedLabelBoxes.push({
+        x: position.x - width / 2,
+        y: position.y - labelHeight / 2,
+        w: width,
+        h: labelHeight,
+      });
+    }
+    for (const stale of container.querySelectorAll(".mermaid-stage")) {
+      stale.remove();
+    }
+    container.appendChild(stage);
+  }
+  function initInstructionSpecManager() {
+    const manager = document.querySelector("[data-spec-manager]");
+    if (!manager) {
+      return;
+    }
+    const editor = manager.querySelector(".spec-editor");
+    const status = manager.querySelector("[data-spec-status]");
+    if (!editor) {
+      return;
+    }
+    const storageKey = manager.dataset.specStorageKey || "instruction-spec";
+    const defaultSpec = editor.value;
+    const setStatus = (message) => {
+      if (status) {
+        status.textContent = message;
+      }
+    };
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        editor.value = saved;
+        setStatus(uiText("Loaded saved local spec draft.", "已加载本地保存的规范草稿。"));
+      }
+    } catch (error) {
+      // localStorage may be unavailable in file:// contexts
+    }
+    manager.addEventListener("click", async (event) => {
+      const target = event.target instanceof Element ? event.target.closest("[data-spec-action]") : null;
+      if (!target || !manager.contains(target)) {
+        return;
+      }
+      const action = target.dataset.specAction;
+      if (action === "save") {
+        try {
+          localStorage.setItem(storageKey, editor.value);
+          setStatus(uiText("Saved local spec draft.", "已保存本地规范草稿。"));
+          showToast(uiText("Saved instruction spec draft", "已保存指令规范草稿"));
+        } catch (error) {
+          setStatus(uiText("Could not save local spec draft.", "无法保存本地规范草稿。"));
+        }
+      } else if (action === "restore") {
+        editor.value = defaultSpec;
+        try {
+          localStorage.removeItem(storageKey);
+        } catch (error) {
+          // restore the in-page value even when localStorage is unavailable
+        }
+        setStatus(uiText("Restored repository spec.", "已恢复仓库规范。"));
+        showToast(uiText("Restored default instruction spec", "已恢复默认指令规范"));
+      } else if (action === "copy") {
+        try {
+          await navigator.clipboard.writeText(editor.value);
+          showToast(uiText("Copied instruction spec", "已复制指令规范"));
+        } catch (error) {
+          setStatus(uiText("Copy failed.", "复制失败。"));
+        }
+      } else if (action === "download") {
+        const blob = new Blob([editor.value], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "instruction-spec.md";
+        anchor.click();
+        URL.revokeObjectURL(url);
+        setStatus(uiText("Downloaded instruction-spec.md.", "已下载 instruction-spec.md。"));
+      }
+    });
+    editor.addEventListener("input", () => {
+      setStatus(uiText("Unsaved local draft.", "本地草稿未保存。"));
+    });
+  }
+  initInstructionSpecManager();
+  for (const diagram of document.querySelectorAll("[data-mermaid]")) {
+    renderMermaid(diagram);
+  }
   applyLanguage();
 })();
 """
@@ -3421,10 +4817,82 @@ def kv_table(
     )
 
 
-def data_table(headers: list[tuple[str, str]], rows: list[list[str]]) -> str:
+def data_table(
+    headers: list[tuple[str, str]],
+    rows: list[list[str]],
+    details: list[list[dict[str, str]]] | None = None,
+    detail_titles: list[str] | None = None,
+) -> str:
     head = "".join(f"<th>{bi('span', en, zh)}</th>" for en, zh in headers)
-    body = "\n".join("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>" for row in rows)
+    body_parts = []
+    for index, row in enumerate(rows):
+        attrs = ""
+        if details is not None:
+            payload = details[index] if index < len(details) else []
+            title = (
+                detail_titles[index]
+                if detail_titles is not None and index < len(detail_titles)
+                else str(index + 1)
+            )
+            attrs = (
+                ' class="detail-row" tabindex="0" role="button"'
+                f' data-detail-row="{index}"'
+                f' data-detail-title="{esc(title)}"'
+                f' data-detail-json="{esc(json.dumps(payload, ensure_ascii=False))}"'
+            )
+        body_parts.append(f"<tr{attrs}>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>")
+    body = "\n".join(body_parts)
     return f'<div class="table-wrap">\n<table>\n<tr>{head}</tr>\n{body}\n</table>\n</div>'
+
+
+def _detail_items_from_row(columns: list[dict], row: dict) -> list[dict[str, str]]:
+    items: list[dict[str, str]] = []
+    column_keys: set[str] = set()
+    for column in columns:
+        key = str(column["key"])
+        column_keys.add(key)
+        if column.get("format") == "bilingual":
+            value = f"{row.get(f'{key}_en', '')} | {row.get(f'{key}_zh', '')}"
+        else:
+            value = row.get(key, "")
+        items.append(
+            {
+                "label_en": str(column["label_en"]),
+                "label_zh": str(column["label_zh"]),
+                "value": str(value),
+            }
+        )
+    for key, value in row.items():
+        if key in column_keys or key.endswith(("_en", "_zh")):
+            continue
+        if isinstance(value, (dict, list)):
+            value = json.dumps(value, ensure_ascii=False, indent=2)
+        items.append({"label_en": str(key), "label_zh": str(key), "value": str(value)})
+    return items
+
+
+def _detail_title_from_row(columns: list[dict], row: dict, index: int) -> str:
+    if not columns:
+        return f"#{index + 1}"
+    first = columns[0]
+    key = str(first["key"])
+    if first.get("format") == "bilingual":
+        value = row.get(f"{key}_en", "")
+    else:
+        value = row.get(key, "")
+    text = str(value).strip()
+    return text or f"#{index + 1}"
+
+
+def _table_details(table: dict) -> tuple[list[list[dict[str, str]]], list[str]]:
+    columns = list(table["columns"])
+    details = []
+    titles = []
+    for index, raw_row in enumerate(table["rows"]):
+        row = dict(raw_row)
+        details.append(_detail_items_from_row(columns, row))
+        titles.append(_detail_title_from_row(columns, row, index))
+    return details, titles
 
 
 def _format_table_cell(row: dict, column: dict) -> str:
@@ -3482,14 +4950,37 @@ def funnel_table(table: dict, kept_key: str, dropped_key: str) -> str:
             else:
                 cells.append(_format_table_cell(row, column))
         body.append(cells)
-    return data_table(headers, body)
+    details, titles = _table_details(table)
+    return data_table(headers, body, details, titles)
 
 
 def render_table(table: dict) -> str:
     columns = list(table["columns"])
     headers = [(str(column["label_en"]), str(column["label_zh"])) for column in columns]
     body = [[_format_table_cell(dict(row), column) for column in columns] for row in table["rows"]]
-    return data_table(headers, body)
+    details, titles = _table_details(table)
+    return data_table(headers, body, details, titles)
+
+
+def row_detail_dialog() -> str:
+    return (
+        '<dialog class="dataset-dialog row-detail-dialog" id="row-detail-dialog" '
+        'aria-label="Row details">'
+        '<div class="dataset-dialog-head">'
+        '<h3><span id="row-detail-title"></span> | '
+        '<span data-en="Row details" data-zh="条目详情">Row details</span></h3>'
+        '<div class="dataset-dialog-actions">'
+        '<button class="btn btn-sm" type="button" data-row-detail-prev '
+        'data-en="Prev" data-zh="上一条">Prev</button>'
+        '<button class="btn btn-sm" type="button" data-row-detail-next '
+        'data-en="Next" data-zh="下一条">Next</button>'
+        '<button class="btn btn-sm" type="button" data-row-detail-copy '
+        'data-en="Copy JSON" data-zh="复制 JSON">Copy JSON</button>'
+        '<button class="btn btn-sm" type="button" data-row-detail-close '
+        'data-en="Close" data-zh="关闭">Close</button>'
+        "</div></div>"
+        '<div class="dataset-dialog-body" id="row-detail-body"></div></dialog>'
+    )
 
 
 def dashboard_header(title_en: str, title_zh: str, controls: str) -> str:
@@ -3528,6 +5019,40 @@ def subsection(
 
 def action_bar(items: list[str]) -> str:
     return '<div class="actions">\n' + "\n".join(items) + "\n</div>"
+
+
+def instruction_spec_manager(
+    spec_text: str,
+    source_path: str = "data/instruction-spec.md",
+) -> str:
+    return (
+        '<div class="spec-manager" data-spec-manager '
+        'data-spec-storage-key="rtl-instruction-spec">'
+        f'<div class="file-source"><code>{esc(source_path)}</code></div>'
+        + bi(
+            "label",
+            "Instruction spec editor",
+            "指令规范编辑器",
+            'class="muted" for="instruction-spec-editor"',
+        )
+        + f'<textarea id="instruction-spec-editor" class="spec-editor" '
+        f'spellcheck="false">{esc(spec_text)}</textarea>'
+        + action_bar(
+            [
+                button("save spec", "保存规范", 'data-spec-action="save"'),
+                button("restore default", "恢复默认", 'data-spec-action="restore"'),
+                button("copy spec", "复制规范", 'data-spec-action="copy"'),
+                button("download spec", "下载规范", 'data-spec-action="download"'),
+            ]
+        )
+        + bi(
+            "p",
+            f"Source: {source_path}",
+            f"规范源文件：{source_path}",
+            'class="muted" data-spec-status',
+        )
+        + "</div>"
+    )
 
 
 def _fmt_axis(value: float) -> str:
@@ -3759,8 +5284,8 @@ def annotation_platform(platform: dict) -> str:
         )
     member_header = (
         f"<tr>{bi('th', 'Annotator', '标注人员')}{bi('th', 'Track', '标注分工')}"
-        f"{bi('th', 'Assigned', '分配', 'class=\"num\"')}{bi('th', 'Completed', '已完成', 'class=\"num\"')}"
-        f"{bi('th', 'Completion', '完成率', 'class=\"num\"')}{bi('th', 'Quality', '质量', 'class=\"num\"')}"
+        f"{bi('th', 'Assigned', '分配', 'class="num"')}{bi('th', 'Completed', '已完成', 'class="num"')}"
+        f"{bi('th', 'Completion', '完成率', 'class="num"')}{bi('th', 'Quality', '质量', 'class="num"')}"
         f"{bi('th', 'Status', '状态')}</tr>"
     )
     roster_table = (
@@ -3785,7 +5310,7 @@ def annotation_platform(platform: dict) -> str:
             f"<td>{bi('span', str(role['label_en']), str(role['label_zh']))}</td>"
             f'<td class="num">{esc(task["progress"])}</td>'
             f"<td>{esc(task['reviewer'])}</td>"
-            f'<td data-annotation-status-cell>{status_badge(str(task["status"]))}</td></tr>'
+            f"<td data-annotation-status-cell>{status_badge(str(task['status']))}</td></tr>"
         )
         pre_text = str(
             task.get("pre_annotation")
@@ -3834,7 +5359,7 @@ def annotation_platform(platform: dict) -> str:
     task_header = (
         f"<tr>{bi('th', 'Task', '任务')}{bi('th', 'Batch', '批次')}"
         f"{bi('th', 'Annotator', '标注人员')}{bi('th', 'Track', '标注分工')}"
-        f"{bi('th', 'Progress', '进度', 'class=\"num\"')}{bi('th', 'Reviewer', '审核人员')}"
+        f"{bi('th', 'Progress', '进度', 'class="num"')}{bi('th', 'Reviewer', '审核人员')}"
         f"{bi('th', 'Status', '状态')}</tr>"
     )
     task_table = (
@@ -3867,6 +5392,13 @@ def annotation_platform(platform: dict) -> str:
     )
 
 
+def _dataset_detail_html(value: object) -> str:
+    text = str(value)
+    if "\n" in text or len(text) > 120:
+        return f'<pre class="detail-value">{esc(text)}</pre>'
+    return esc(text)
+
+
 def dataset_browser(browser: dict) -> str:
     key = str(browser.get("key", "dataset"))
     columns = list(browser.get("columns", []))
@@ -3889,7 +5421,7 @@ def dataset_browser(browser: dict) -> str:
             f"{''.join(options)}</select></div>"
         )
     head = "".join(
-        f"<th{' class=\"num\"' if column.get('format') == 'num' else ''}>"
+        f"<th{' class="num"' if column.get('format') == 'num' else ''}>"
         f"{bi('span', str(column['label_en']), str(column['label_zh']))}</th>"
         for column in columns
     )
@@ -3930,7 +5462,7 @@ def dataset_browser(browser: dict) -> str:
         sample_id = str(sample["sample_id"])
         rows = "".join(
             f"<tr><th>{bi('span', str(detail['label_en']), str(detail['label_zh']))}</th>"
-            f"<td>{esc(detail['value'])}</td></tr>"
+            f"<td>{_dataset_detail_html(detail['value'])}</td></tr>"
             for detail in sample.get("details", [])
         )
         dialogs.append(
@@ -3947,7 +5479,7 @@ def dataset_browser(browser: dict) -> str:
             f'data-en="Copy JSON" data-zh="复制 JSON">Copy JSON</button>'
             f'<button class="btn btn-sm" type="button" data-dataset-close '
             f'data-en="Close" data-zh="关闭">Close</button>'
-            f'</div></div>'
+            f"</div></div>"
             f'<div class="dataset-dialog-body"><table>{rows}</table></div></dialog>'
         )
     search_box = (
@@ -4008,6 +5540,21 @@ def _role_select_options(selected_role: str) -> str:
     return "".join(options)
 
 
+def _user_status_options(selected_status: str) -> str:
+    options = []
+    for key, label_en, label_zh in (
+        ("enabled", "Enabled", "启用"),
+        ("disabled", "Disabled", "停用"),
+    ):
+        selected = " selected" if key == selected_status else ""
+        options.append(
+            f'<option value="{key}"{selected} '
+            f'data-en="{label_en}" data-zh="{label_zh}">'
+            f"{label_en}</option>"
+        )
+    return "".join(options)
+
+
 def account_switcher() -> str:
     switch_options = []
     for user in SAMPLE_USERS:
@@ -4061,9 +5608,6 @@ def account_switcher() -> str:
         '<button class="account-option" id="account-logout" type="button" role="menuitem" '
         'data-account-action="logout">'
         f"{bi('span', 'Log out', '退出登录')}</button>"
-        '<button class="account-option" id="account-reset" type="button" role="menuitem" '
-        'data-account-action="reset">'
-        f"{bi('span', 'Reset demo roles and permissions', '重置示例角色与权限')}</button>"
         "</div></div>"
     )
 
@@ -4116,9 +5660,7 @@ def no_access_notice() -> str:
     return (
         '<div class="signed-out" id="no-access" hidden>'
         f"<h2>{bi('span', 'No accessible tabs', '当前账号没有可访问的标签')}</h2>"
-        f"{bi('p', 'This account has no tab permissions. Grant permissions in People or reset the demo roles and permissions.', '当前账号没有任何标签权限。可在人员管理中授予权限，或重置示例角色与权限。')}"
-        '<button class="btn" type="button" data-account-action="reset">'
-        f"{bi('span', 'Reset demo roles and permissions', '重置示例角色与权限')}</button>"
+        f"{bi('p', 'This account has no tab permissions. Grant permissions in People.', '当前账号没有任何标签权限。可在人员管理中授予权限。')}"
         "</div>"
     )
 
@@ -4169,7 +5711,11 @@ def personnel_management(tab_names: dict[str, tuple[str, str]]) -> str:
                     f"{_role_select_options(role_key)}</select>"
                 ),
                 f'<div class="permission-options">{"".join(permission_options)}</div>',
-                f'<span class="pill" data-user-status="{esc(user["id"])}">Available</span>',
+                (
+                    f'<select class="role-select" data-user-status="{esc(user["id"])}" '
+                    f'aria-label="Status for {esc(user["name_en"])}">'
+                    f"{_user_status_options(str(user.get('status') or 'enabled'))}</select>"
+                ),
             ]
         )
     user_table = data_table(
@@ -4198,26 +5744,8 @@ def personnel_management(tab_names: dict[str, tuple[str, str]]) -> str:
     )
     return "\n".join(
         [
-            section(
-                "Personnel management",
-                "人员管理",
-                user_table,
-                "Demo accounts, role assignments and per-user permissions are stored "
-                "in browser localStorage; this static dashboard has no server database. "
-                "Changes only affect the local demo session.",
-                "示例账号、身份分配与人员权限保存在浏览器 localStorage；当前静态 "
-                "dashboard 未接入服务端数据库，变更只影响本地示例会话。",
-            ),
+            section("Personnel management", "人员管理", user_table),
             section("Role permissions", "身份权限", role_table),
-            action_bar(
-                [
-                    button(
-                        "Reset demo roles and permissions",
-                        "重置示例角色与权限",
-                        'data-account-action="reset"',
-                    )
-                ]
-            ),
         ]
     )
 
@@ -4319,9 +5847,7 @@ def stage_tabs(
             f"</button>"
         )
         if break_after and key == break_after:
-            tabs.append(
-                '<span class="stage-tab-sep" data-stage-sep aria-hidden="true"></span>'
-            )
+            tabs.append('<span class="stage-tab-sep" data-stage-sep aria-hidden="true"></span>')
     return '<nav class="stage-tabs" role="tablist">\n' + "\n".join(tabs) + "\n</nav>"
 
 
@@ -4487,9 +6013,7 @@ def _resolve_doc_href(
     if slug is None:
         base_name = posixpath.basename(resolved)
         matches = {
-            value
-            for key, value in slug_by_relpath.items()
-            if posixpath.basename(key) == base_name
+            value for key, value in slug_by_relpath.items() if posixpath.basename(key) == base_name
         }
         if len(matches) == 1:
             slug = next(iter(matches))
@@ -4508,11 +6032,31 @@ def markdown_to_html(
 ) -> str:
     from markdown_it import MarkdownIt
 
-    renderer = MarkdownIt(
-        "commonmark",
-        {"html": False, "linkify": False, "typographer": False},
-    ).enable("table").enable("strikethrough")
+    renderer = (
+        MarkdownIt(
+            "commonmark",
+            {"html": False, "linkify": False, "typographer": False},
+        )
+        .enable("table")
+        .enable("strikethrough")
+    )
     rendered = renderer.render(text)
+
+    def wrap_mermaid(match: re.Match[str]) -> str:
+        code = match.group(1)
+        return (
+            '<div class="mermaid-diagram" data-mermaid>'
+            f'<pre class="mermaid-source" hidden>'
+            f'<code class="language-mermaid">{code}</code></pre>'
+            "</div>"
+        )
+
+    rendered = re.sub(
+        r'<pre><code class="language-mermaid">(.*?)</code></pre>',
+        wrap_mermaid,
+        rendered,
+        flags=re.DOTALL,
+    )
 
     def open_heading(match: re.Match[str]) -> str:
         level = min(6, int(match.group(1)) + 2)
@@ -4536,6 +6080,9 @@ def markdown_to_html(
         return f'<a href="{esc(new_href)}"{attrs}>'
 
     return _DOC_LINK_TAG.sub(replace_link, rendered)
+
+
+_DOC_LANGUAGE_HINT_RE = re.compile(r"^\s*>\s*(?:English|中文)\s*[:：].*(?:\n|$)", re.MULTILINE)
 
 
 def load_docs_sections(
@@ -4570,6 +6117,8 @@ def load_docs_sections(
             en_text = zh_text
         if not zh_text:
             zh_text = en_text
+        en_text = _DOC_LANGUAGE_HINT_RE.sub("", en_text).lstrip("\n")
+        zh_text = _DOC_LANGUAGE_HINT_RE.sub("", zh_text).lstrip("\n")
         en_title, en_body = _split_doc_title(en_text)
         zh_title, zh_body = _split_doc_title(zh_text)
         en_rel = en_path.relative_to(base).as_posix() if en_path.exists() else ""
@@ -4629,7 +6178,7 @@ def docs_browser(groups: list[dict], sections: list[dict], repo_url: str) -> str
                 f'data-doc-target="{esc(slug)}" aria-pressed="{pressed}" '
                 f'data-en="{esc(section["title_en"])}" '
                 f'data-zh="{esc(section["title_zh"])}">'
-                f'{esc(section["title_en"])}</button>'
+                f"{esc(section['title_en'])}</button>"
             )
         group_title = bi(
             "div",
@@ -4637,9 +6186,7 @@ def docs_browser(groups: list[dict], sections: list[dict], repo_url: str) -> str
             str(group.get("title_zh", "")),
             'class="docs-group-title"',
         )
-        nav_parts.append(
-            '<div class="docs-group">' + group_title + "\n".join(buttons) + "</div>"
-        )
+        nav_parts.append('<div class="docs-group">' + group_title + "\n".join(buttons) + "</div>")
     panel_parts = []
     for slug in ordered:
         section = by_slug[slug]
@@ -4662,10 +6209,6 @@ def docs_browser(groups: list[dict], sections: list[dict], repo_url: str) -> str
         )
     return (
         '<div class="docs-browser" data-docs-root>'
-        '<aside class="docs-nav" aria-label="Documentation">'
-        + "".join(nav_parts)
-        + "</aside>"
-        '<div class="docs-content">'
-        + "".join(panel_parts)
-        + "</div></div>"
+        '<aside class="docs-nav" aria-label="Documentation">' + "".join(nav_parts) + "</aside>"
+        '<div class="docs-content">' + "".join(panel_parts) + "</div></div>"
     )

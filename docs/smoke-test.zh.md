@@ -1,6 +1,5 @@
 # Smoke 测试
 
-> English: [smoke-test.md](smoke-test.md)
 
 本地 smoke 用一个小 RTL 任务把 episode 通路跑通，验证接线与延迟量级。它不验证
 质量门：pass@k 与奖励校准需要语料规模与算力（`docs/eval-signoff.zh.md`）。三条
@@ -64,29 +63,30 @@
   `tests/test_open100_smoke.py` 断言数量、来源字段与切分 manifest。
 - `artifacts/smoke/dashboard.html` 是本次运行渲染的临时 dashboard，固定标题
   "RTL Coding Agent Dashboard"，八阶段布局（数据 / 模型 / 训练 / 推理 /
-  Harness / 评测 / 安全 / 运维）加 ANNOTATION、FEEDBACK、PEOPLE、SMOKE、DOCS 标签，
+  Harness / 评测 / 安全 / 运维）加 ANNOTATION、FEEDBACK、PEOPLE、DOCS、TEST 标签，
   做成横向可点击的标签卡，不带阶段序号（每次只显示一个面板），地球图标语言菜单
   可选择 English / 中文，地球图标右侧的人形图标账号按键弹出登录 / 切换账号 /
-  退出登录 / 重置示例角色与权限操作，切换账号展开可切换用户列表。
+  退出登录操作，切换账号展开可切换用户列表。
   登录弹窗提供三个示例用户：陈杰（管理员）、林雨（标注员）、王浩（体验官）。
-  登录会话、角色覆盖、人员权限与语言选择保存在浏览器 `localStorage`；当前静态
+  登录会话、角色覆盖、人员权限、人员状态与语言选择保存在浏览器 `localStorage`；当前静态
   dashboard 未接入服务端数据库。当前标签写入 URL hash，刷新后恢复；吸顶标签栏
   会把当前标签滚动到可视区域，切换标签后阶段面板对齐在标签栏下方。角色默认权限：管理员逐项列出全部标签；
-  研究员：data、model、training、inference、harness、eval、safety、smoke、docs；
-  运维员：inference、harness、eval、safety、ops、feedback、smoke、docs；审核员：
+  研究员：data、model、training、inference、harness、eval、safety、test、docs；
+  运维员：inference、harness、eval、safety、ops、feedback、test、docs；审核员：
   data、annotation、eval、docs；标注员：data、annotation、docs；体验官：
   feedback、docs。人员管理
   为每个用户按权限项直接渲染可编辑 checkbox；角色默认权限初始勾选，所有权限项
-  都可独立切换。
+  都可独立切换。人员状态下拉框只有启用与停用两个选项。
   退出登录后隐藏全部标签并显示登录提示；已登录账号权限被全部移除后显示无权限
-  提示并提供重置按键；键盘切换标签（ArrowLeft / ArrowRight / Home / End）。DATA 标签
+  提示；键盘切换标签（ArrowLeft / ArrowRight / Home / End）。DATA 标签
   展示本轮读取 `artifacts/` 的本地数据流程（阶段计数、切分计数、已验证样本）、
-  五张分布图（模块范围、spec 长度、RTL 长度、拒绝采样难度、每个训练任务的工具轮次）、
+  五要素指令规范管理器（`data/instruction-spec.md`）、
+  五张分布图（模块范围、spec 长度、设计代码长度、拒绝采样难度、每个训练任务的工具轮次）、
   基于验证语料的可筛选样本浏览器（按范围、切分、测试平台筛选，点击行打开详情弹窗）、
-  配比与产物表，以及内联展示的切分 manifest、SFT 训练集行与 RL 训练池行。
+  配比表、训练数据视图，以及内联展示的切分 manifest、SFT 训练集行与 RL 训练池行。
   MODEL 标签展示 YAML 训练配置与本地 OPSD / 百炼运行状态，并内联展示本地 OPSD
   报告与训练配置文件。TRAINING 标签展示本地 OPSD smoke 报告
-  （`artifacts/opd/local/opsd_report.json`）与训练数据视图。INFERENCE 标签展示
+  （`artifacts/opd/local/opsd_report.json`）。INFERENCE 标签展示
   推理脚本默认值与 OPD rollout 配置，并内联展示启动脚本、吞吐基准与 smoke
   报告。HARNESS 标签展示 episode 轮次、注册的 harness、工具 schema，并内联展示
   episode trace JSON、smoke 报告与 harness 源码。EVAL 标签展示基线套件、冻结内部
@@ -101,9 +101,11 @@
   也不嵌入 `site/docs.html`。
   PEOPLE 标签（仅管理员）管理人员身份权限，包含用户表（角色选择、权限、状态）
   与角色权限矩阵，不包含切换账号或退出登录操作。操作按键可复制重跑命令、展开 /
-  收起最终 RTL 与 trace JSON。SMOKE 标签聚合各阶段单次 smoke 结果，并为每个阶段
-  提供单独运行按键。CLI 把它的 `file://` 链接打印到终端，现代终端可直接点击打开。
-  每次运行重新生成，已 git 忽略。
+  收起最终 RTL 与 trace JSON。TEST 标签把单元测试排成表格，表头为阶段、说明、
+  测试与结果。测试列只有一个 `Test` 按键，复制命令并创建名为
+  `yyyymmdd-hhmm-test` 的任务；结果列是 `View` 按键，跳转到对应生命周期阶段视图。
+  初始 smoke 任务使用同样的时间戳格式。CLI 把它的 `file://` 链接打印到终端，
+  现代终端可直接点击打开。每次运行重新生成，已 git 忽略。
 - `site/index.html` 与 `site/dashboard.html` 是同一 dashboard 的已提交发布页；
   `site/docs.html` 保留原项目主页作为独立页面。dashboard、遥测、数据或训练产物
   变更后运行 `make site-dashboard` 刷新。

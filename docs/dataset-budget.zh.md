@@ -1,6 +1,5 @@
 # 数据集预算
 
-> English: [dataset-budget.md](dataset-budget.md)
 
 本文档给出每个数据子集的统计估算（条数、token、内存、单条大小），并定义训练池的
 数据配比方法。所有数字都是规划估算，依据公开语料规模与 `docs/scale-and-units.md`

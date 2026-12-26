@@ -77,37 +77,38 @@ data stage runs 100 real open-source RTL samples), and
 - `artifacts/smoke/dashboard.html` is a temporary dashboard rendered from the
   run with the fixed title "RTL Coding Agent Dashboard" and the eight-stage
   layout (data / model / training / inference / harness / eval / safety / ops)
-  plus ANNOTATION, FEEDBACK, PEOPLE, SMOKE and DOCS tabs as horizontal clickable tabs
+  plus ANNOTATION, FEEDBACK, PEOPLE, DOCS and TEST tabs as horizontal clickable tabs
   without stage numbers (one panel visible at a time), a globe icon language menu
   that selects English or 中文, and a person icon account button to the right of
   the globe whose menu carries sign in, switch account with a user list,
-  log out, and reset demo roles and permissions actions. The sign-in dialog
+  and log out actions. The sign-in dialog
   lists three demo users: Chen Jie (admin), Lin Yu (annotator) and Wang Hao
-  (Experiencer). Sessions, role overrides, per-user permissions and language
-  choice persist in browser `localStorage`; the static dashboard has no server
-  database. The active tab is written to the URL hash and restored on reload;
+  (Experiencer). Sessions, role overrides, per-user permissions, user status
+  and language choice persist in browser `localStorage`; the static dashboard
+  has no server database. The active tab is written to the URL hash and restored on reload;
   sticky tab navigation keeps the active tab in view and aligns the stage panel
   below the tab bar. Role
   defaults: admin lists every tab explicitly; researcher: data, model, training,
-  inference, harness, eval, safety, smoke, docs; operator: inference, harness, eval,
-  safety, ops, feedback, smoke, docs; reviewer: data, annotation, eval, docs;
+  inference, harness, eval, safety, test, docs; operator: inference, harness, eval,
+  safety, ops, feedback, test, docs; reviewer: data, annotation, eval, docs;
   annotator: data, annotation, docs; Experiencer: feedback, docs. Personnel management renders one
   editable checkbox per permission per user; role defaults start checked and
-  every checkbox can be toggled independently.
+  every checkbox can be toggled independently. Each user status is an
+  Enabled / Disabled select option; there are no other status values.
   Signing out hides the tabs and shows a sign-in notice; an account whose
-  permissions are all removed shows a no-access notice with a reset button;
+  permissions are all removed shows a no-access notice;
   keyboard tab navigation (ArrowLeft / ArrowRight / Home / End).
   The DATA tab shows this run's local data pipeline read from `artifacts/`
-  (stage counts, split counts, verified samples), five distribution charts
-  (module scope, spec length, RTL length, rejection-sampling difficulty and
+  (stage counts, split counts, verified samples), the five-element instruction
+  spec manager (`data/instruction-spec.md`), five distribution charts
+  (module scope, spec length, design code length, rejection-sampling difficulty and
   tool turns per train task), a filterable sample browser over the verified
   corpus (scope, split and testbench filters with clickable row detail
-  dialogs), the mixing and artifacts table, the split manifest, the SFT train
-  set rows and the RL train pool rows rendered inline. The MODEL tab shows YAML
-  training configs plus local OPSD and Model Studio run status, with the local
-  OPSD report and training config files rendered inline. The TRAINING tab shows
-  the local OPSD smoke report (`artifacts/opd/local/opsd_report.json`) and
-  training data views. The INFERENCE tab shows serving script defaults, OPD
+  dialogs), the mixing table, training data views, the split manifest, the SFT
+  train set rows and the RL train pool rows rendered inline. The MODEL tab
+  shows YAML training configs plus local OPSD and Model Studio run status, with
+  the local OPSD report and training config files rendered inline. The TRAINING
+  tab shows the local OPSD smoke report (`artifacts/opd/local/opsd_report.json`). The INFERENCE tab shows serving script defaults, OPD
   rollout settings, launch scripts, the throughput benchmark and the smoke
   report inline. The HARNESS tab shows episode turns, the harness registry,
   tool schemas, episode trace JSON, smoke report and harness source inline. The
@@ -128,9 +129,12 @@ data stage runs 100 real open-source RTL samples), and
   selector, permissions, status) and a role permission matrix; no account
   switch or logout actions live in PEOPLE. Action buttons copy rerun commands
   and show / hide final RTL and trace JSON.
-  The SMOKE tab aggregates each stage's single-run smoke result and carries one
-  run button per stage. The CLI prints its `file://` link to the terminal,
-  clickable in modern terminals. The page is regenerated each run and
+  The TEST tab renders unit tests as a table with stage, description, test and
+  result columns. Each test button is a single `Test` button that copies the
+  command and creates a task named `yyyymmdd-hhmm-test`; each result cell is a
+  `View` button that opens the matching lifecycle stage view. The initial smoke
+  task uses the same timestamp format. The CLI prints its `file://` link to the
+  terminal, clickable in modern terminals. The page is regenerated each run and
   git-ignored.
 - `site/index.html` and `site/dashboard.html` are committed publishes of the same
   dashboard; `site/docs.html` preserves the previous project homepage as a

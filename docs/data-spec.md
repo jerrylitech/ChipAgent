@@ -8,7 +8,7 @@ One sample carries everything both training paradigms need:
 |---|---|---|
 | `id` | str | stable content-independent id |
 | `source` | str | origin dataset / repo |
-| `spec` | str | design specification, reverse-generated from reference RTL by the teacher |
+| `spec` | str | five-element instruction specification, reverse-generated from reference RTL by the teacher |
 | `rtl` | str | reference (golden) RTL |
 | `tb` | str | black-box testbench, forward-generated from reference RTL by the teacher |
 | `tb_kind` | enum | `cocotb` (executable open-source) or `uvm` (generation track only) |
@@ -74,7 +74,8 @@ Golden code in this repository means the sample's reference `rtl` plus the
 black-box `tb` generated from it. It anchors data construction and verification;
 it is not copied into training targets or compared for string similarity.
 
-- The spec is reverse-generated from the reference RTL, and the TB is
+- The spec is reverse-generated from the reference RTL as a five-element Chinese
+  instruction (`功能定义` / `接口契约` / `关键行为` / `关键约束` / `设计意图`), and the TB is
   forward-generated from the reference RTL.
 - Funnel gate 5 keeps a sample only when its TB passes on the reference RTL
   under Icarus and Verilator with agreeing verdicts, Verilator branch/toggle coverage of the

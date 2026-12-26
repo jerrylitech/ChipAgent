@@ -22,9 +22,15 @@ from openai import OpenAI
 
 from rtlcodingagent.data import funnel_counters
 from rtlcodingagent.data.align_ports import aligned
-from rtlcodingagent.data.annotate import SPEC_PROMPT, TB_PROMPT
+from rtlcodingagent.data.annotate import TB_PROMPT
 from rtlcodingagent.data.deduplicate import _minhash
-from rtlcodingagent.data.normalize import normalize, parse_ports
+from rtlcodingagent.data.instruction_spec import (
+    build_spec_prompt,
+    has_required_sections,
+    parse_instruction_response,
+    strip_code_fence,
+)
+from rtlcodingagent.data.normalize import module_name, normalize, parse_ports
 from rtlcodingagent.sandbox.client import Sandbox
 
 IN = os.environ.get("RAY_DATA_IN", "artifacts/raw.jsonl")
@@ -127,25 +133,30 @@ class Annotate:
         self.model = os.environ.get("TEACHER_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct")
 
     def _ask(self, prompt: str) -> str:
-        return (
-            self.client.chat.completions.create(
-                model=self.model,
-                messages=[{"role": "user", "content": prompt}],
-            )
-            .choices[0]
-            .message.content
-        )
+        message = self.client.chat.completions.create(
+            model=self.model,
+            messages=[{"role": "user", "content": prompt}],
+        ).choices[0].message
+        return (message.content or "").strip()
 
     def __call__(self, df: pd.DataFrame) -> pd.DataFrame:
         out, kept, dropped = [], 0, 0
         for rec in df.to_dict("records"):
+            top = rec.get("module") or module_name(rec["rtl"])
             try:
-                rec["spec"] = self._ask(SPEC_PROMPT.format(rtl=rec["rtl"]))
-                rec["tb"] = self._ask(TB_PROMPT.format(rtl=rec["rtl"]))
-                rec["tb_kind"] = "cocotb"
+                spec_raw = self._ask(build_spec_prompt(top, rec["rtl"]))
+                tb_raw = self._ask(TB_PROMPT.format(top=top, rtl=rec["rtl"]))
             except Exception:  # noqa: BLE001 - any teacher API failure drops the sample
                 dropped += 1
                 continue
+            spec = parse_instruction_response(spec_raw)
+            tb = strip_code_fence(tb_raw)
+            if not spec or not has_required_sections(spec) or not tb:
+                dropped += 1
+                continue
+            rec["spec"] = spec
+            rec["tb"] = tb
+            rec["tb_kind"] = "cocotb"
             kept += 1
             out.append(rec)
         self.stats.inc.remote("annotate", kept, dropped)

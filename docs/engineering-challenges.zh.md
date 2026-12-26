@@ -1,6 +1,5 @@
-# 工程难点
+# 分析
 
-> English: [engineering-challenges.md](engineering-challenges.md)
 
 本仓库定义面向 RTL / IC 设计 Agent 的开放生命周期：把开放 RTL 语料与
 开放 EDA 流程变成芯片设计 Agent——进来是规格，出去是可综合 RTL 与

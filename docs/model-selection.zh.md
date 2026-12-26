@@ -1,4 +1,3 @@
-> English: [model-selection.md](model-selection.md)
 
 # 模型选型
 

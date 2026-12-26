@@ -1,4 +1,3 @@
-> English: [eda-semantic-delta.md](eda-semantic-delta.md)
 
 # EDA 语义与适配器
 

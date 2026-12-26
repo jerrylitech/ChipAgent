@@ -1,27 +1,25 @@
-"""Stage 4: teacher annotation - reverse spec and forward black-box cocotb testbench."""
+"""Stage 4: teacher annotation - five-element spec and black-box cocotb testbench."""
 
 from __future__ import annotations
 
 import json
 import os
 import pathlib
-import re
 import sys
 
 from rtlcodingagent.data import funnel_counters
+from rtlcodingagent.data.instruction_spec import (
+    build_spec_prompt,
+    has_required_sections,
+    parse_instruction_response,
+    strip_code_fence,
+)
 from rtlcodingagent.data.normalize import module_name
 from rtlcodingagent.data.teacher_client import teacher_client, teacher_extra_body
 
 IN = pathlib.Path("artifacts/deduped.jsonl")
 OUT = pathlib.Path("artifacts/annotated.jsonl")
-FENCE_RE = re.compile(r"```[A-Za-z0-9_+-]*[ \t]*\r?\n(.*?)\r?\n```", re.DOTALL)
 
-SPEC_PROMPT = (
-    "Reverse-engineer a concise design specification from this RTL. "
-    "The top-level module is `{top}`. List every top-level port with name, direction "
-    "and width, then describe behavior. Return plain text without markdown fences. "
-    "RTL:\n{rtl}"
-)
 TB_PROMPT = (
     "Write a black-box cocotb testbench (Python, cocotb 2.x) for the top-level module "
     "`{top}` in this RTL. Drive clocks/resets, check outputs against the behavior, "
@@ -29,14 +27,6 @@ TB_PROMPT = (
     "vectors for small inputs). Return only the Python file content, without markdown "
     "fences. RTL:\n{rtl}"
 )
-
-
-def strip_code_fence(text: str) -> str:
-    """Unwrap fenced teacher output; an unclosed fence is a truncated completion."""
-    if "```" not in text:
-        return text.strip()
-    m = FENCE_RE.search(text)
-    return m.group(1).strip() if m else ""
 
 
 def _chat(client, model: str, prompt: str) -> str:
@@ -81,15 +71,14 @@ def main() -> None:
                 continue
             top = rec.get("module") or module_name(rec["rtl"])
             try:
-                spec = _chat(client, model, SPEC_PROMPT.format(top=top, rtl=rec["rtl"]))
+                spec_raw = _chat(client, model, build_spec_prompt(top, rec["rtl"]))
                 tb = _chat(client, model, TB_PROMPT.format(top=top, rtl=rec["rtl"]))
             except Exception:  # noqa: BLE001 - any teacher API failure drops the sample
                 dropped += 1
                 continue
-            if spec.strip().startswith("```"):
-                spec = strip_code_fence(spec)
+            spec = parse_instruction_response(spec_raw)
             tb = strip_code_fence(tb)
-            if not spec or not tb:
+            if not spec or not has_required_sections(spec) or not tb:
                 dropped += 1
                 continue
             rec.update(spec=spec, tb=tb, tb_kind="cocotb")

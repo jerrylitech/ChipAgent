@@ -1,4 +1,3 @@
-> English: [architecture.md](architecture.md)
 
 # 架构
 

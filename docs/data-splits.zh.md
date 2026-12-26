@@ -1,4 +1,3 @@
-> English: [data-splits.md](data-splits.md)
 
 # 数据划分
 
