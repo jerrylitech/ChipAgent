@@ -254,7 +254,13 @@ header.top {
   overflow: visible;
 }
 
-.header-copy { min-width: 0; }
+.header-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
 
 h1 {
   margin: 0;
@@ -263,6 +269,40 @@ h1 {
   font-weight: 750;
   line-height: 1.15;
   letter-spacing: -0.03em;
+}
+
+.header-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.header-github:hover,
+.header-github:focus-visible {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.github-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 .header-controls {
@@ -1421,7 +1461,9 @@ html[lang="en"] .doc-lang[lang="zh"] { display: none; }
 @media (max-width: 760px) {
   body { padding: 16px 14px 40px; }
   header.top { display: block; padding: 18px; border-radius: 12px; }
+  .header-copy { display: block; }
   h1 { padding-right: 178px; font-size: 23px; }
+  .header-github { margin-top: 8px; }
   .header-controls { position: absolute; top: 16px; right: 16px; margin-left: 0; }
   .stage-tabs { top: 4px; margin: 12px 0 14px; padding: 5px; border-radius: 10px; }
   .stage-tab { padding: 6px 10px; font-size: 11px; }
@@ -4983,10 +5025,25 @@ def row_detail_dialog() -> str:
     )
 
 
-def dashboard_header(title_en: str, title_zh: str, controls: str) -> str:
+def dashboard_header(title_en: str, title_zh: str, controls: str, github_url: str = "") -> str:
+    repo_name = github_url.rstrip("/").rsplit("/", 1)[-1] if github_url else ""
+    github_link = (
+        f'<a class="header-github" href="{esc(github_url)}" target="_blank" '
+        f'rel="noreferrer" aria-label="{esc(repo_name)} on GitHub">'
+        '<svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        '<path d="M12 .7C5.7.7.7 5.7.7 12c0 5 3.3 9.2 7.8 10.7.6.1.8-.3.8-.6v-2.2'
+        "c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 "
+        "1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.8 "
+        "0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 "
+        "3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 "
+        "1.1.8 2.2v3.3c0 .3.2.7.8.6 4.5-1.5 7.8-5.7 7.8-10.7C23.3 5.7 18.3.7 12 .7z"
+        f'"></path></svg><span>{esc(repo_name)}</span></a>'
+        if github_url
+        else ""
+    )
     return (
         '<header class="top"><div class="header-copy">'
-        f"{bi('h1', title_en, title_zh)}"
+        f"{bi('h1', title_en, title_zh)}{github_link}"
         f'</div><div class="header-controls">{controls}</div></header>'
     )
 

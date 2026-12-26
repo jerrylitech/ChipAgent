@@ -80,6 +80,12 @@ def test_dashboard_renders_report_and_file_link(tmp_path):
     assert report["tier"] in page
     assert "<title>💻 RTL Coding Agent</title>" in page
     assert '<header class="top"><div class="header-copy">' in page
+    assert (
+        '<a class="header-github" href="https://github.com/jerrylitech/RTLCodingAgent" '
+        'target="_blank" rel="noreferrer" aria-label="RTLCodingAgent on GitHub">'
+        '<svg class="github-icon"'
+    ) in page
+    assert "</svg><span>RTLCodingAgent</span></a>" in page
     assert 'class="page-eyebrow"' not in page and 'class="run-meta"' not in page
     assert 'class="page-subtitle"' not in page
     assert "Profile local-smoke" not in page
@@ -144,7 +150,7 @@ def test_dashboard_renders_report_and_file_link(tmp_path):
     ):
         assert group_label in page
     assert ">打开 " not in ui_page
-    assert 'target="_blank"' not in ui_page
+    assert ui_page.count('target="_blank"') == 1
     assert "episode-trace.json" in page
     assert "opsd_report.json" in page
     assert "launch_vllm.sh" in page

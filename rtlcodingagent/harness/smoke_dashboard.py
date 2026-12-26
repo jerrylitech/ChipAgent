@@ -1051,6 +1051,7 @@ def render_smoke_dashboard(
         + language_switcher()
         + task_switcher([(active_task, active_task, active_task)])
         + account_switcher(),
+        github_url=REPO_URL,
     )
     return f"""<!doctype html>
 <html lang="en">
